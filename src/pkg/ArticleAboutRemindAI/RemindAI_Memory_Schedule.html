@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RemindAI Memory & Schedule 系统图</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1a1a2e; --card-bg: #f8f9fa;
+  --border: #dee2e6; --shadow: rgba(0,0,0,0.08);
+  --svg-bg: #ffffff; --text-muted: #6b7280;
+  --mem-fill: #ede9fe; --mem-stroke: #8b5cf6;
+  --sched-fill: #d1fae5; --sched-stroke: #10b981;
+  --wt-fill: #fef3c7; --wt-stroke: #f59e0b;
+  --sec-fill: #fce7f3; --sec-stroke: #ec4899;
+}
+[data-theme="dark"] {
+  --bg: #0f172a; --fg: #e2e8f0; --card-bg: #1e293b;
+  --border: #334155; --shadow: rgba(0,0,0,0.3);
+  --svg-bg: #0f172a; --text-muted: #94a3b8;
+  --mem-fill: #312e81; --mem-stroke: #a78bfa;
+  --sched-fill: #14532d; --sched-stroke: #34d399;
+  --wt-fill: #5c4b1f; --wt-stroke: #fbbf24;
+  --sec-fill: #5b1a3a; --sec-stroke: #f472b6;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--fg); transition:background 0.3s,color 0.3s; min-height:100vh; }
+.toolbar { position:sticky; top:0; z-index:100; display:flex; align-items:center; gap:12px; padding:12px 24px; background:var(--card-bg); border-bottom:1px solid var(--border); backdrop-filter:blur(10px); flex-wrap:wrap; }
+.toolbar h1 { font-size:1.25rem; font-weight:700; background:linear-gradient(135deg,#8b5cf6,#ec4899); -webkit-background-clip:text; -webkit-text-fill-color:transparent; margin-right:auto; }
+.toolbar button,.toolbar select { padding:8px 16px; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--fg); cursor:pointer; font-size:0.875rem; font-weight:500; transition:all 0.2s; }
+.toolbar button:hover { border-color:#8b5cf6; color:#8b5cf6; }
+main { max-width:1400px; margin:0 auto; padding:24px; }
+.diagram-container { background:var(--svg-bg); border:1px solid var(--border); border-radius:16px; box-shadow:0 4px 24px var(--shadow); overflow-x:auto; padding:20px; }
+.legend { display:flex; flex-wrap:wrap; gap:16px; margin-top:16px; padding:12px 20px; background:var(--card-bg); border-radius:12px; border:1px solid var(--border); font-size:0.8rem; }
+.legend-item { display:flex; align-items:center; gap:6px; }
+.legend-dot { width:14px; height:14px; border-radius:4px; }
+.toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:#8b5cf6; color:#fff; padding:10px 24px; border-radius:8px; font-size:0.875rem; opacity:0; transition:opacity 0.3s; pointer-events:none; z-index:200; }
+.toast.show { opacity:1; }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <h1>🧠 RemindAI Memory & Schedule 系统架构</h1>
+  <button onclick="toggleTheme()">🌓 主题</button>
+  <select id="exportFormat"><option value="png">PNG</option><option value="jpeg">JPEG</option><option value="webp">WebP</option><option value="svg">SVG</option></select>
+  <button onclick="exportDiagram()">📥 导出</button>
+  <button onclick="resetZoom()">🔍 重置</button>
+  <span style="font-size:0.75rem;color:var(--text-muted)">滚轮缩放 | 拖拽平移</span>
+</div>
+<main>
+<div class="diagram-container" id="diagramContainer">
+<svg id="mainDiagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1150" width="1400" height="1150">
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="5" refY="10" orient="auto"><path d="M0,0 L5,10 L10,0" fill="#6b7280"/></marker>
+  <marker id="arrowPurple" markerWidth="10" markerHeight="10" refX="5" refY="10" orient="auto"><path d="M0,0 L5,10 L10,0" fill="#8b5cf6"/></marker>
+  <marker id="arrowGreen" markerWidth="10" markerHeight="10" refX="5" refY="10" orient="auto"><path d="M0,0 L5,10 L10,0" fill="#10b981"/></marker>
+  <filter id="shadow"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-opacity="0.1"/></filter>
+  <filter id="shadowDeep"><feDropShadow dx="0" dy="4" stdDeviation="8" flood-opacity="0.15"/></filter>
+</defs>
+
+<rect width="1400" height="1150" fill="var(--svg-bg)"/>
+
+<text x="700" y="40" text-anchor="middle" font-size="26" font-weight="800" fill="var(--fg)">Memory 记忆系统 & Schedule 计划管理系统</text>
+<text x="700" y="65" text-anchor="middle" font-size="13" fill="var(--text-muted)">持久记忆 (MIND) · 上下文召回 (REMIND) · 工作计划 (Schedule) · 隔离实验 (Worktree)</text>
+
+<!-- ===== LEFT HALF: MEMORY SYSTEM ===== -->
+<rect x="20" y="90" width="670" height="620" rx="14" fill="var(--mem-fill)" stroke="var(--mem-stroke)" stroke-width="2.5" filter="url(#shadowDeep)"/>
+<rect x="20" y="90" width="670" height="45" rx="14" fill="var(--mem-stroke)" opacity="0.15"/>
+<text x="355" y="120" text-anchor="middle" font-size="17" font-weight="700" fill="var(--fg)">🧠 Memory System (记忆系统)</text>
+<text x="355" y="140" text-anchor="middle" font-size="11" fill="var(--text-muted)">核心: SQLite (.toolshell/memory.db) + 可选向量检索 (Qdrant)</text>
+
+<!-- Memory Config -->
+<rect x="40" y="155" width="300" height="80" rx="8" fill="var(--bg)" stroke="var(--mem-stroke)" stroke-width="1.5" filter="url(#shadow)"/>
+<text x="190" y="180" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">📋 memory.json 配置</text>
+<line x1="60" y1="190" x2="320" y2="190" stroke="var(--border)" stroke-width="0.5"/>
+<text x="190" y="210" text-anchor="middle" font-size="10" fill="var(--fg)">MODE: normal/auto</text>
+<text x="190" y="228" text-anchor="middle" font-size="10" fill="var(--fg)">MIND: true=长期 / false=短期</text>
+
+<rect x="360" y="155" width="310" height="80" rx="8" fill="var(--bg)" stroke="var(--mem-stroke)" stroke-width="1.5" filter="url(#shadow)"/>
+<text x="515" y="180" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">🔑 记忆类型 (5种)</text>
+<line x1="380" y1="190" x2="650" y2="190" stroke="var(--border)" stroke-width="0.5"/>
+<text x="515" y="210" text-anchor="middle" font-size="10" fill="var(--fg)">fact · decision · context · error · outcome</text>
+<text x="515" y="228" text-anchor="middle" font-size="10" fill="var(--text-muted)">重要性: 0.0~1.0 (≥0.7 核心决策)</text>
+
+<!-- Memory Flow -->
+<text x="355" y="270" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">📥 记忆存储流程</text>
+
+<rect x="40" y="285" width="150" height="55" rx="8" fill="var(--bg)" stroke="var(--mem-stroke)" stroke-width="1.5"/>
+<text x="115" y="310" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">1️⃣ 触发事件</text>
+<text x="115" y="330" text-anchor="middle" font-size="9" fill="var(--text-muted)">决策/错误/事实</text>
+
+<line x1="190" y1="312" x2="230" y2="312" stroke="var(--mem-stroke)" stroke-width="1.5" marker-end="url(#arrowPurple)"/>
+
+<rect x="235" y="285" width="150" height="55" rx="8" fill="var(--bg)" stroke="var(--mem-stroke)" stroke-width="1.5"/>
+<text x="310" y="310" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">2️⃣ 重要性评分</text>
+<text x="310" y="330" text-anchor="middle" font-size="9" fill="var(--text-muted)">0.1~1.0 自动评估</text>
+
+<line x1="385" y1="312" x2="425" y2="312" stroke="var(--mem-stroke)" stroke-width="1.5" marker-end="url(#arrowPurple)"/>
+
+<rect x="430" y="285" width="150" height="55" rx="8" fill="var(--bg)" stroke="var(--mem-stroke)" stroke-width="1.5"/>
+<text x="505" y="310" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">3️⃣ SQLite 写入</text>
+<text x="505" y="330" text-anchor="middle" font-size="9" fill="var(--text-muted)">memory.db 持久化</text>
+
+<rect x="600" y="285" width="70" height="55" rx="8" fill="var(--bg)" stroke="var(--mem-stroke)" stroke-width="1" stroke-dasharray="3,2"/>
+<text x="635" y="310" text-anchor="middle" font-size="10" font-weight="600" fill="var(--fg)">4️⃣</text>
+<text x="635" y="328" text-anchor="middle" font-size="8" fill="var(--text-muted)">向量嵌入</text>
+
+<!-- Memory Recall Flow -->
+<text x="355" y="375" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">📤 记忆召回流程 (REMIND=true 时自动触发)</text>
+
+<rect x="40" y="390" width="170" height="65" rx="8" fill="var(--bg)" stroke="var(--mem-stroke)" stroke-width="1.5"/>
+<text x="125" y="415" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">1️⃣ 新任务开始</text>
+<text x="125" y="435" text-anchor="middle" font-size="9" fill="var(--text-muted)">用户提问/需求到来</text>
+<text x="125" y="450" text-anchor="middle" font-size="9" fill="var(--text-muted)">自动触发召回</text>
+
+<line x1="210" y1="422" x2="250" y2="422" stroke="var(--mem-stroke)" stroke-width="1.5" marker-end="url(#arrowPurple)"/>
+
+<rect x="255" y="390" width="200" height="65" rx="8" fill="var(--bg)" stroke="var(--mem-stroke)" stroke-width="1.5"/>
+<text x="355" y="415" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">2️⃣ 语义检索</text>
+<text x="355" y="435" text-anchor="middle" font-size="9" fill="var(--text-muted)">向量相似度 / 关键词匹配</text>
+<text x="355" y="450" text-anchor="middle" font-size="9" fill="var(--text-muted)">召回 Top-K 相关记忆</text>
+
+<line x1="455" y1="422" x2="495" y2="422" stroke="var(--mem-stroke)" stroke-width="1.5" marker-end="url(#arrowPurple)"/>
+
+<rect x="500" y="390" width="170" height="65" rx="8" fill="var(--bg)" stroke="var(--mem-stroke)" stroke-width="1.5"/>
+<text x="585" y="415" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">3️⃣ 注入上下文</text>
+<text x="585" y="435" text-anchor="middle" font-size="9" fill="var(--text-muted)">拼接到 System Prompt</text>
+<text x="585" y="450" text-anchor="middle" font-size="9" fill="var(--text-muted)">LLM 获得历史背景</text>
+
+<!-- Memory Lifecycle -->
+<text x="355" y="495" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">🔄 记忆生命周期</text>
+
+<rect x="40" y="510" width="300" height="90" rx="8" fill="var(--bg)" stroke="var(--mem-stroke)" stroke-width="1" stroke-dasharray="4,2"/>
+<text x="190" y="535" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">MIND=true (长期记忆)</text>
+<text x="190" y="555" text-anchor="middle" font-size="10" fill="var(--fg)">• 跨会话持久存储</text>
+<text x="190" y="573" text-anchor="middle" font-size="10" fill="var(--fg)">• 会话结束后保留</text>
+<text x="190" y="591" text-anchor="middle" font-size="10" fill="var(--fg)">• 累积项目知识库</text>
+
+<rect x="360" y="510" width="310" height="90" rx="8" fill="var(--bg)" stroke="var(--mem-stroke)" stroke-width="1" stroke-dasharray="4,2"/>
+<text x="515" y="535" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">MIND=false (短期记忆)</text>
+<text x="515" y="555" text-anchor="middle" font-size="10" fill="var(--fg)">• 仅当前会话有效</text>
+<text x="515" y="573" text-anchor="middle" font-size="10" fill="var(--fg)">• 会话结束生成摘要存为 fact</text>
+<text x="515" y="591" text-anchor="middle" font-size="10" fill="var(--fg)">• 清除其他记忆</text>
+
+<!-- Vector option -->
+<rect x="40" y="615" width="630" height="70" rx="8" fill="var(--bg)" stroke="var(--mem-stroke)" stroke-width="1.5"/>
+<text x="355" y="640" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">🔮 可选: 向量检索 (Qdrant)</text>
+<text x="355" y="660" text-anchor="middle" font-size="10" fill="var(--text-muted)">memory.json 提供 QDRANT_EMBED_MODEL_URL / KEY / NAME → 自动启用语义相似度排序 · 否则回退 SQLite 关键词匹配</text>
+<text x="355" y="678" text-anchor="middle" font-size="10" fill="var(--text-muted)">判断标准: 这条信息 6 个月后还有价值吗? 是 → 重要性 ≥ 0.7</text>
+
+<!-- ===== RIGHT HALF: SCHEDULE SYSTEM ===== -->
+<rect x="710" y="90" width="670" height="620" rx="14" fill="var(--sched-fill)" stroke="var(--sched-stroke)" stroke-width="2.5" filter="url(#shadowDeep)"/>
+<rect x="710" y="90" width="670" height="45" rx="14" fill="var(--sched-stroke)" opacity="0.15"/>
+<text x="1045" y="120" text-anchor="middle" font-size="17" font-weight="700" fill="var(--fg)">📋 Schedule System (计划管理)</text>
+<text x="1045" y="140" text-anchor="middle" font-size="11" fill="var(--text-muted)">核心: SCHEDULE.md 文件 · P0/P1/P2 优先级 · 自动拆解·追踪·归档</text>
+
+<!-- Schedule State Machine -->
+<text x="1045" y="175" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">📊 任务状态机 (Task State Machine)</text>
+
+<!-- States -->
+<ellipse cx="810" cy="215" rx="70" ry="25" fill="var(--bg)" stroke="var(--sched-stroke)" stroke-width="2"/>
+<text x="810" y="220" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">📥 需求到来</text>
+
+<line x1="880" y1="215" x2="940" y2="215" stroke="var(--sched-stroke)" stroke-width="1.5" marker-end="url(#arrowGreen)"/>
+
+<rect x="945" y="195" width="120" height="45" rx="8" fill="var(--bg)" stroke="var(--sched-stroke)" stroke-width="1.5"/>
+<text x="1005" y="220" text-anchor="middle" font-size="11" font-weight="600" fill="var(--fg)">📋 拆解</text>
+<text x="1005" y="235" text-anchor="middle" font-size="8" fill="var(--text-muted)">子任务拆分</text>
+
+<line x1="1065" y1="217" x2="1125" y2="217" stroke="var(--sched-stroke)" stroke-width="1.5" marker-end="url(#arrowGreen)"/>
+
+<rect x="1130" y="195" width="120" height="45" rx="8" fill="var(--bg)" stroke="var(--sched-stroke)" stroke-width="1.5"/>
+<text x="1190" y="220" text-anchor="middle" font-size="11" font-weight="600" fill="var(--fg)">🔢 优先级</text>
+<text x="1190" y="235" text-anchor="middle" font-size="8" fill="var(--text-muted)">P0/P1/P2</text>
+
+<line x1="1250" y1="217" x2="1280" y2="217" stroke="var(--sched-stroke)" stroke-width="1.5" marker-end="url(#arrowGreen)"/>
+
+<rect x="1285" y="195" width="80" height="45" rx="8" fill="var(--bg)" stroke="var(--sched-stroke)" stroke-width="1.5"/>
+<text x="1325" y="220" text-anchor="middle" font-size="11" font-weight="600" fill="var(--fg)">▶️ 执行</text>
+
+<!-- Priority Levels -->
+<text x="1045" y="275" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">🔴🟡🟢 优先级规则</text>
+
+<rect x="730" y="290" width="200" height="100" rx="8" fill="var(--bg)" stroke="#ef4444" stroke-width="2" filter="url(#shadow)"/>
+<text x="830" y="318" text-anchor="middle" font-size="14" font-weight="700" fill="#ef4444">🔴 P0 阻塞性</text>
+<line x1="750" y1="328" x2="910" y2="328" stroke="#ef4444" stroke-width="0.5"/>
+<text x="830" y="348" text-anchor="middle" font-size="10" fill="var(--fg)">• 紧急/阻塞性</text>
+<text x="830" y="366" text-anchor="middle" font-size="10" fill="var(--fg)">• 立即处理不可打断</text>
+<text x="830" y="384" text-anchor="middle" font-size="10" fill="var(--text-muted)">例: 项目核心功能</text>
+
+<rect x="950" y="290" width="200" height="100" rx="8" fill="var(--bg)" stroke="#f59e0b" stroke-width="2" filter="url(#shadow)"/>
+<text x="1050" y="318" text-anchor="middle" font-size="14" font-weight="700" fill="#f59e0b">🟡 P1 重要</text>
+<line x1="970" y1="328" x2="1130" y2="328" stroke="#f59e0b" stroke-width="0.5"/>
+<text x="1050" y="348" text-anchor="middle" font-size="10" fill="var(--fg)">• 重要但不紧急</text>
+<text x="1050" y="366" text-anchor="middle" font-size="10" fill="var(--fg)">• P0 完成后按序执行</text>
+<text x="1050" y="384" text-anchor="middle" font-size="10" fill="var(--text-muted)">例: 图表/分析</text>
+
+<rect x="1170" y="290" width="190" height="100" rx="8" fill="var(--bg)" stroke="#10b981" stroke-width="2" filter="url(#shadow)"/>
+<text x="1265" y="318" text-anchor="middle" font-size="14" font-weight="700" fill="#10b981">🟢 P2 一般</text>
+<line x1="1190" y1="328" x2="1340" y2="328" stroke="#10b981" stroke-width="0.5"/>
+<text x="1265" y="348" text-anchor="middle" font-size="10" fill="var(--fg)">• 一般/可延后</text>
+<text x="1265" y="366" text-anchor="middle" font-size="10" fill="var(--fg)">• 有空再做</text>
+<text x="1265" y="384" text-anchor="middle" font-size="10" fill="var(--text-muted)">例: 优化/美化</text>
+
+<!-- Schedule Commands -->
+<text x="1045" y="425" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">🔧 Schedule 操作命令</text>
+
+<rect x="730" y="440" width="630" height="120" rx="10" fill="var(--bg)" stroke="var(--sched-stroke)" stroke-width="1.5"/>
+<text x="800" y="465" font-size="11" font-weight="600" fill="var(--fg)">schedule_add_task</text>
+<text x="800" y="483" font-size="10" fill="var(--text-muted)">添加任务 (P0/P1/P2)</text>
+<text x="970" y="465" font-size="11" font-weight="600" fill="var(--fg)">schedule_complete</text>
+<text x="970" y="483" font-size="10" fill="var(--text-muted)">标记完成+总结</text>
+<text x="1150" y="465" font-size="11" font-weight="600" fill="var(--fg)">schedule_review</text>
+<text x="1150" y="483" font-size="10" fill="var(--text-muted)">进度报告</text>
+
+<text x="800" y="508" font-size="11" font-weight="600" fill="var(--fg)">schedule_update</text>
+<text x="800" y="526" font-size="10" fill="var(--text-muted)">修改优先级/描述</text>
+<text x="970" y="508" font-size="11" font-weight="600" fill="var(--fg)">schedule_delete</text>
+<text x="970" y="526" font-size="10" fill="var(--text-muted)">取消任务</text>
+<text x="1150" y="508" font-size="11" font-weight="600" fill="var(--fg)">schedule_archive</text>
+<text x="1150" y="526" font-size="10" fill="var(--text-muted)">归档旧任务</text>
+
+<!-- Worktree -->
+<text x="1045" y="590" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">🌳 Worktree 隔离实验</text>
+
+<rect x="730" y="605" width="630" height="90" rx="10" fill="var(--bg)" stroke="#f59e0b" stroke-width="1.5"/>
+<text x="850" y="632" font-size="12" font-weight="600" fill="var(--fg)">start → 隔离工作树实验</text>
+<text x="1050" y="632" font-size="12" font-weight="600" fill="var(--fg)">finish(action=merge)</text>
+<text x="1220" y="632" font-size="12" font-weight="600" fill="var(--fg)">finish(action=discard)</text>
+<text x="1045" y="658" font-size="10" fill="var(--text-muted)">探索性/风险改动不污染主工作目录 · 基于 Git worktree · 完成后合并或丢弃</text>
+<text x="1045" y="678" font-size="10" fill="var(--text-muted)">checkpoint 存档 → revert 回退 · 同一实验内可多次存档/回退</text>
+
+<!-- ===== BOTTOM: CROSS-CUTTING ===== -->
+<rect x="20" y="740" width="1360" height="180" rx="14" fill="var(--sec-fill)" stroke="var(--sec-stroke)" stroke-width="2.5" filter="url(#shadowDeep)"/>
+<rect x="20" y="740" width="1360" height="45" rx="14" fill="var(--sec-stroke)" opacity="0.15"/>
+<text x="700" y="770" text-anchor="middle" font-size="17" font-weight="700" fill="var(--fg)">🔒 Permission Gate & Security (权限与安全)</text>
+
+<rect x="40" y="795" width="300" height="105" rx="8" fill="var(--bg)" stroke="var(--sec-stroke)" stroke-width="1.5"/>
+<text x="190" y="820" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">Normal 模式</text>
+<line x1="60" y1="830" x2="320" y2="830" stroke="var(--border)" stroke-width="0.5"/>
+<text x="190" y="850" text-anchor="middle" font-size="10" fill="var(--fg)">• 每次破坏性操作前确认</text>
+<text x="190" y="868" text-anchor="middle" font-size="10" fill="var(--fg)">• WRITE/DELETE/EXEC 需 [y/N]</text>
+<text x="190" y="886" text-anchor="middle" font-size="10" fill="var(--fg)">• always → 切换到 Auto</text>
+
+<rect x="360" y="795" width="300" height="105" rx="8" fill="var(--bg)" stroke="var(--sec-stroke)" stroke-width="1.5"/>
+<text x="510" y="820" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">Auto 模式</text>
+<line x1="380" y1="830" x2="640" y2="830" stroke="var(--border)" stroke-width="0.5"/>
+<text x="510" y="850" text-anchor="middle" font-size="10" fill="var(--fg)">• 所有操作直接执行</text>
+<text x="510" y="868" text-anchor="middle" font-size="10" fill="var(--fg)">• 无需逐次确认</text>
+<text x="510" y="886" text-anchor="middle" font-size="10" fill="var(--fg)">• 仍遵守安全边界</text>
+
+<rect x="680" y="795" width="340" height="105" rx="8" fill="var(--bg)" stroke="var(--sec-stroke)" stroke-width="1.5"/>
+<text x="850" y="820" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">🛡️ 安全边界 (两种模式均生效)</text>
+<line x1="700" y1="830" x2="1000" y2="830" stroke="var(--border)" stroke-width="0.5"/>
+<text x="850" y="850" text-anchor="middle" font-size="10" fill="#ef4444">🚫 .git/ .env .env.* node_modules/ *.pem *.key</text>
+<text x="850" y="868" text-anchor="middle" font-size="10" fill="#ef4444">🚫 项目根目录之外的任何路径</text>
+<text x="850" y="886" text-anchor="middle" font-size="10" fill="var(--text-muted)">✅ 读写/执行受限在上述安全边界内</text>
+
+<rect x="1040" y="795" width="320" height="105" rx="8" fill="var(--bg)" stroke="var(--sec-stroke)" stroke-width="1.5"/>
+<text x="1200" y="820" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">⚡ 并行执行</text>
+<line x1="1060" y1="830" x2="1340" y2="830" stroke="var(--border)" stroke-width="0.5"/>
+<text x="1200" y="850" text-anchor="middle" font-size="10" fill="var(--fg)">• toolshell_run_parallel</text>
+<text x="1200" y="868" text-anchor="middle" font-size="10" fill="var(--fg)">• 最多 8 并发子调用</text>
+<text x="1200" y="886" text-anchor="middle" font-size="10" fill="var(--fg)">• 仅只读/查询类工具</text>
+
+<!-- Bottom -->
+<text x="700" y="960" text-anchor="middle" font-size="12" fill="var(--fg)" font-weight="600">RemindAI 关键设计原则</text>
+<text x="700" y="985" text-anchor="middle" font-size="11" fill="var(--text-muted)">1️⃣ Agent = LLM + Tools + Permissions · 2️⃣ 上下文注入: Memory + Skills + System Probe · 3️⃣ 安全可控: Normal/Auto 模式 + 安全边界</text>
+<text x="700" y="1005" text-anchor="middle" font-size="11" fill="var(--text-muted)">4️⃣ 持久记忆: MIND/REMIND 策略 · 5️⃣ 任务管理: Schedule P0→P1→P2 层级制 · 6️⃣ 隔离实验: Worktree merge/discard</text>
+<text x="700" y="1030" text-anchor="middle" font-size="10" fill="var(--text-muted)">© RemindAI Memory & Schedule System Architecture</text>
+
+</svg>
+</div>
+<div class="legend">
+  <span style="font-weight:600;margin-right:8px;">图例:</span>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--mem-fill);border:2px solid var(--mem-stroke);"></div> Memory 记忆系统</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--sched-fill);border:2px solid var(--sched-stroke);"></div> Schedule 计划管理</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--sec-fill);border:2px solid var(--sec-stroke);"></div> 权限与安全</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--wt-fill);border:2px solid var(--wt-stroke);"></div> Worktree 隔离</div>
+</div>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+function toggleTheme(){const h=document.documentElement;h.setAttribute('data-theme',h.getAttribute('data-theme')==='dark'?'light':'dark');}
+async function exportDiagram(){
+  const f=document.getElementById('exportFormat').value;
+  const svg=document.getElementById('mainDiagram');
+  if(f==='svg'){const d=new XMLSerializer().serializeToString(svg);const b=new Blob(['<?xml version="1.0"?>\n'+d],{type:'image/svg+xml'});download(b,'RemindAI_MemorySchedule.svg');return;}
+  const c=document.createElement('canvas');c.width=2800;c.height=2300;
+  const ctx=c.getContext('2d');ctx.scale(2,2);
+  const d=new XMLSerializer().serializeToString(svg);
+  const b=new Blob([d],{type:'image/svg+xml'});const u=URL.createObjectURL(b);
+  const img=new Image();
+  img.onload=function(){ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--svg-bg').trim()||'#fff';ctx.fillRect(0,0,1400,1150);ctx.drawImage(img,0,0,1400,1150);URL.revokeObjectURL(u);c.toBlob(function(bl){download(bl,`RemindAI_MemorySchedule.${f}`);},`image/${f==='jpeg'?'jpeg':f}`,0.95);};
+  img.src=u;
+}
+function download(b,f){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f;a.click();URL.revokeObjectURL(a.href);document.getElementById('toast').textContent='✅ 已导出: '+f;document.getElementById('toast').classList.add('show');setTimeout(()=>document.getElementById('toast').classList.remove('show'),2000);}
+function resetZoom(){document.getElementById('diagramContainer').style.transform='';}
+(function(){const c=document.getElementById('diagramContainer');let s=1,px=0,py=0,ip=0,sx,sy;c.addEventListener('wheel',function(e){e.preventDefault();s=Math.min(Math.max(0.3,s*(e.deltaY>0?0.9:1.1)),5);c.style.transform=`translate(${px}px,${py}px) scale(${s})`;c.style.transformOrigin='0 0';});c.addEventListener('mousedown',function(e){if(e.target.tagName==='BUTTON'||e.target.tagName==='SELECT')return;ip=1;sx=e.clientX-px;sy=e.clientY-py;c.style.cursor='grabbing';});window.addEventListener('mousemove',function(e){if(!ip)return;px=e.clientX-sx;py=e.clientY-sy;c.style.transform=`translate(${px}px,${py}px) scale(${s})`;c.style.transformOrigin='0 0';});window.addEventListener('mouseup',function(){ip=0;c.style.cursor='';});})();
+</script>
+</body>
+</html>

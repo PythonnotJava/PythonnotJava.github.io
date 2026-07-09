@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "RemindAI 核心架构",
+    "subtitle": "五层分层架构 + 四大横向支撑系统",
+    "output": "remindai-core-architecture.html"
+  },
+  "components": [
+    { "id": "chatui",      "type": "frontend",   "label": "Chat UI",         "sublabel": "对话窗口 · Slash命令",       "pos": [70, 100],  "size": [152, 56] },
+    { "id": "settingsui",  "type": "frontend",   "label": "Settings UI",     "sublabel": "主题 · 语言 · 字体",          "pos": [260, 100], "size": [152, 56] },
+    { "id": "petui",       "type": "frontend",   "label": "Pet UI",          "sublabel": "桌面宠物 · 托盘",            "pos": [450, 100], "size": [152, 56] },
+
+    { "id": "agentloop",   "type": "backend",    "label": "Agent Loop",      "sublabel": "对话循环引擎",               "pos": [70, 220],  "size": [152, 56], "tag": "核心" },
+    { "id": "contextmgr",  "type": "backend",    "label": "Context Mgr",     "sublabel": "上下文组装 · 压缩 · Hook",    "pos": [260, 220], "size": [152, 56] },
+    { "id": "llmclient",   "type": "backend",    "label": "LLM Client",      "sublabel": "Anthropic · Gemini · OpenAI", "pos": [450, 220], "size": [152, 56] },
+
+    { "id": "toolshell",   "type": "backend",    "label": "ToolShell",       "sublabel": "工具执行引擎 · Agent Loop",   "pos": [70, 340],  "size": [152, 56], "tag": "核心" },
+    { "id": "pythonrun",   "type": "backend",    "label": "Python Runner",   "sublabel": "Matplotlib · 数据分析",       "pos": [260, 340], "size": [152, 56] },
+    { "id": "jsrun",       "type": "backend",    "label": "JS Runner",       "sublabel": "Bun/Node · ECharts",          "pos": [450, 340], "size": [152, 56] },
+    { "id": "fileops",     "type": "backend",    "label": "File Ops",        "sublabel": "读写 · 搜索 · 删除",          "pos": [640, 340], "size": [152, 56] },
+
+    { "id": "skillreg",    "type": "backend",    "label": "Skill Registry",  "sublabel": "项目级 · 全局 · 注入",        "pos": [70, 460],  "size": [152, 56] },
+    { "id": "mcpclient",   "type": "external",   "label": "MCP Client",      "sublabel": "stdio · SSE · HTTP",          "pos": [260, 460], "size": [152, 56] },
+    { "id": "toolreg",     "type": "backend",    "label": "Tool Registry",   "sublabel": "插件框架 · 自动发现",         "pos": [450, 460], "size": [152, 56] },
+    { "id": "sysprobe",    "type": "cloud",      "label": "System Probe",    "sublabel": "工具链 · 环境变量探测",       "pos": [640, 460], "size": [152, 56] },
+
+    { "id": "database",    "type": "database",   "label": "Database",        "sublabel": "Drift/SQLite · DAO",          "pos": [70, 580],  "size": [152, 56] },
+    { "id": "memoryqd",    "type": "database",   "label": "Memory Store",    "sublabel": "Qdrant 向量 · SQLite 持久",   "pos": [260, 580], "size": [152, 56] },
+    { "id": "logger",      "type": "cloud",      "label": "App Logger",      "sublabel": "Zone 拦截 · 双写终端",        "pos": [450, 580], "size": [152, 56] },
+    { "id": "isolate",     "type": "cloud",      "label": "Isolate Pool",    "sublabel": "7类后台任务并行",             "pos": [640, 580], "size": [152, 56] },
+
+    { "id": "schedule",    "type": "backend",    "label": "Schedule",        "sublabel": "P0/P1/P2 任务拆解",           "pos": [870, 220], "size": [152, 56] },
+    { "id": "worktree",    "type": "cloud",      "label": "Worktree",        "sublabel": "Git 隔离实验 · 存档回溯",     "pos": [870, 340], "size": [152, 56] },
+    { "id": "security",    "type": "security",   "label": "Permissions",     "sublabel": "Normal/Auto · 安全边界",      "pos": [870, 460], "size": [152, 56] }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "表现层 Presentation",     "wraps": ["chatui", "settingsui", "petui"] },
+    { "kind": "region", "label": "智能核心层 Intelligence Core", "wraps": ["agentloop", "contextmgr", "llmclient"] },
+    { "kind": "region", "label": "工具外壳层 ToolShell",     "wraps": ["toolshell", "pythonrun", "jsrun", "fileops"] },
+    { "kind": "region", "label": "工具生态层 Tool Ecosystem",  "wraps": ["skillreg", "mcpclient", "toolreg", "sysprobe"] },
+    { "kind": "region", "label": "基础设施层 Infrastructure",  "wraps": ["database", "memoryqd", "logger", "isolate"] },
+    { "kind": "security-group", "label": "横向支撑 Cross-Cutting", "wraps": ["schedule", "worktree", "security"] }
+  ],
+  "connections": [
+    { "from": "chatui",     "to": "agentloop",  "label": "用户输入",    "variant": "emphasis", "fromSide": "bottom", "toSide": "top", "labelDy": 42 },
+    { "from": "agentloop",  "to": "contextmgr" },
+    { "from": "contextmgr", "to": "llmclient" },
+    { "from": "llmclient",  "to": "toolshell",  "label": "Tool Call",  "variant": "emphasis", "fromSide": "bottom", "toSide": "top", "labelDy": 108 },
+    { "from": "toolshell",  "to": "pythonrun" },
+    { "from": "toolshell",  "to": "fileops" },
+    { "from": "toolshell",  "to": "skillreg" },
+    { "from": "skillreg",   "to": "mcpclient" },
+    { "from": "mcpclient",  "to": "toolreg" },
+    { "from": "skillreg",   "to": "sysprobe",   "label": "环境感知",    "variant": "dashed", "labelDy": 52 },
+    { "from": "database",   "to": "memoryqd" },
+    { "from": "agentloop",  "to": "schedule",   "label": "任务规划",    "variant": "dashed",  "fromSide": "right", "toSide": "left", "labelAt": [546, 196] },
+    { "from": "schedule",   "to": "worktree" },
+    { "from": "worktree",   "to": "security" },
+    { "from": "agentloop",  "to": "chatui",     "label": "最终响应",    "variant": "emphasis", "fromSide": "left", "toSide": "left", "route": "orthogonal-v", "labelDx": -26 }
+  ],
+  "cards": [
+    { "dot": "cyan",    "title": "设计哲学",    "items": ["Agent = LLM + ToolShell + Permissions", "五层分层：垂直切分职责、水平复用能力"] },
+    { "dot": "emerald", "title": "核心引擎",    "items": ["Agent Loop：System Prompt → Context → LLM → Tool Call → Loop", "ToolShell：统一的工具执行抽象层"] },
+    { "dot": "violet",  "title": "安全边界",    "items": ["Normal 模式：每次写/删/执行前确认", "Auto 模式：全自动，仍遵守安全边界"] },
+    { "dot": "amber",   "title": "横向支撑",    "items": ["Schedule：P0/P1/P2 任务拆解与追踪", "Worktree：Git 隔离实验，merge/discard", "Memory：跨会话持久记忆 + 向量检索"] }
+  ]
+}

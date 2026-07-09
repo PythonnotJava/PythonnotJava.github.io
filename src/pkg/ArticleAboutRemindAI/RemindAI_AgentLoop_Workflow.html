@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RemindAI Agent 对话循环流程图</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1a1a2e; --card-bg: #f8f9fa;
+  --border: #dee2e6; --shadow: rgba(0,0,0,0.08);
+  --svg-bg: #ffffff; --text-muted: #6b7280;
+  --node-stroke: #374151;
+  --start-fill: #d1fae5; --start-stroke: #10b981;
+  --process-fill: #dbeafe; --process-stroke: #3b82f6;
+  --decision-fill: #fef3c7; --decision-stroke: #f59e0b;
+  --tool-fill: #ede9fe; --tool-stroke: #8b5cf6;
+  --end-fill: #fce7f3; --end-stroke: #ec4899;
+  --loop-fill: #e0e7ff; --loop-stroke: #6366f1;
+  --arrow-color: #6b7280;
+}
+[data-theme="dark"] {
+  --bg: #0f172a; --fg: #e2e8f0; --card-bg: #1e293b;
+  --border: #334155; --shadow: rgba(0,0,0,0.3);
+  --svg-bg: #0f172a; --text-muted: #94a3b8;
+  --node-stroke: #94a3b8;
+  --start-fill: #14532d; --start-stroke: #34d399;
+  --process-fill: #1e3a5f; --process-stroke: #60a5fa;
+  --decision-fill: #5c4b1f; --decision-stroke: #fbbf24;
+  --tool-fill: #312e81; --tool-stroke: #a78bfa;
+  --end-fill: #5b1a3a; --end-stroke: #f472b6;
+  --loop-fill: #1e1b4b; --loop-stroke: #818cf8;
+  --arrow-color: #64748b;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg); color: var(--fg);
+  transition: background 0.3s, color 0.3s; min-height: 100vh;
+}
+.toolbar {
+  position: sticky; top:0; z-index:100;
+  display:flex; align-items:center; gap:12px;
+  padding:12px 24px; background: var(--card-bg);
+  border-bottom:1px solid var(--border);
+  backdrop-filter: blur(10px); flex-wrap: wrap;
+}
+.toolbar h1 {
+  font-size:1.25rem; font-weight:700;
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  margin-right:auto;
+}
+.toolbar button, .toolbar select {
+  padding:8px 16px; border:1px solid var(--border);
+  border-radius:8px; background:var(--bg); color:var(--fg);
+  cursor:pointer; font-size:0.875rem; font-weight:500;
+  transition: all 0.2s;
+}
+.toolbar button:hover { border-color:#3b82f6; color:#3b82f6; }
+main { max-width:1200px; margin:0 auto; padding:24px; }
+.diagram-container {
+  background:var(--svg-bg); border:1px solid var(--border);
+  border-radius:16px; box-shadow: 0 4px 24px var(--shadow);
+  overflow-x:auto; padding:20px;
+}
+.legend { display:flex; flex-wrap:wrap; gap:16px; margin-top:16px; padding:12px 20px; background:var(--card-bg); border-radius:12px; border:1px solid var(--border); font-size:0.8rem; }
+.legend-item { display:flex; align-items:center; gap:6px; }
+.legend-dot { width:14px; height:14px; border-radius:4px; border:2px solid var(--node-stroke); }
+.toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:#3b82f6; color:#fff; padding:10px 24px; border-radius:8px; font-size:0.875rem; opacity:0; transition:opacity 0.3s; pointer-events:none; z-index:200; }
+.toast.show { opacity:1; }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <h1>🔄 RemindAI Agent 对话循环流程图</h1>
+  <button onclick="toggleTheme()">🌓 主题</button>
+  <select id="exportFormat"><option value="png">PNG</option><option value="jpeg">JPEG</option><option value="webp">WebP</option><option value="svg">SVG</option></select>
+  <button onclick="exportDiagram()">📥 导出</button>
+  <button onclick="resetZoom()">🔍 重置</button>
+  <span style="font-size:0.75rem;color:var(--text-muted)">滚轮缩放 | 拖拽平移</span>
+</div>
+<main>
+<div class="diagram-container" id="diagramContainer">
+<svg id="mainDiagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1400" width="1200" height="1400">
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="5" refY="10" orient="auto"><path d="M0,0 L5,10 L10,0" fill="var(--arrow-color)"/></marker>
+  <marker id="arrowLoop" markerWidth="10" markerHeight="10" refX="5" refY="10" orient="auto"><path d="M0,0 L5,10 L10,0" fill="#8b5cf6"/></marker>
+  <filter id="shadow"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-opacity="0.1"/></filter>
+</defs>
+
+<rect width="1200" height="1400" fill="var(--svg-bg)"/>
+
+<!-- Title -->
+<text x="600" y="40" text-anchor="middle" font-size="26" font-weight="800" fill="var(--fg)">Agent 对话循环 (Agent Loop) 完整工作流</text>
+<text x="600" y="65" text-anchor="middle" font-size="13" fill="var(--text-muted)">User → Prompt → LLM → Tool Call → Result → Loop → Response</text>
+
+<!-- ===== NODES ===== -->
+
+<!-- START: User Input -->
+<ellipse cx="600" cy="120" rx="80" ry="30" fill="var(--start-fill)" stroke="var(--start-stroke)" stroke-width="2.5" filter="url(#shadow)"/>
+<text x="600" y="125" text-anchor="middle" font-size="15" font-weight="700" fill="var(--fg)">👤 用户输入</text>
+<line x1="600" y1="150" x2="600" y2="185" stroke="var(--arrow-color)" stroke-width="2" marker-end="url(#arrow)"/>
+
+<!-- System Prompt Injection -->
+<rect x="430" y="190" width="340" height="70" rx="10" fill="var(--process-fill)" stroke="var(--process-stroke)" stroke-width="2" filter="url(#shadow)"/>
+<text x="600" y="218" text-anchor="middle" font-size="15" font-weight="700" fill="var(--fg)">📝 System Prompt 注入</text>
+<text x="600" y="242" text-anchor="middle" font-size="11" fill="var(--text-muted)">Skill 上下文 · Memory 召回 · 环境探测结果 · 工具列表</text>
+<line x1="600" y1="260" x2="600" y2="295" stroke="var(--arrow-color)" stroke-width="2" marker-end="url(#arrow)"/>
+
+<!-- Context Assembly -->
+<rect x="430" y="300" width="340" height="70" rx="10" fill="var(--process-fill)" stroke="var(--process-stroke)" stroke-width="2" filter="url(#shadow)"/>
+<text x="600" y="328" text-anchor="middle" font-size="15" font-weight="700" fill="var(--fg)">📐 Context 组装</text>
+<text x="600" y="352" text-anchor="middle" font-size="11" fill="var(--text-muted)">Token 预算控制 · 滑动窗口 · 历史压缩 · 优先级排序</text>
+<line x1="600" y1="370" x2="600" y2="405" stroke="var(--arrow-color)" stroke-width="2" marker-end="url(#arrow)"/>
+
+<!-- LLM API Call -->
+<rect x="430" y="410" width="340" height="70" rx="10" fill="var(--process-fill)" stroke="var(--process-stroke)" stroke-width="2" filter="url(#shadow)"/>
+<text x="600" y="438" text-anchor="middle" font-size="15" font-weight="700" fill="var(--fg)">🤖 LLM API 调用</text>
+<text x="600" y="462" text-anchor="middle" font-size="11" fill="var(--text-muted)">DeepSeek / Claude / GPT · 流式返回 · 推理决策</text>
+<line x1="600" y1="480" x2="600" y2="515" stroke="var(--arrow-color)" stroke-width="2" marker-end="url(#arrow)"/>
+
+<!-- Parse Response -->
+<rect x="430" y="520" width="340" height="70" rx="10" fill="var(--process-fill)" stroke="var(--process-stroke)" stroke-width="2" filter="url(#shadow)"/>
+<text x="600" y="548" text-anchor="middle" font-size="15" font-weight="700" fill="var(--fg)">📤 解析 LLM 响应</text>
+<text x="600" y="572" text-anchor="middle" font-size="11" fill="var(--text-muted)">提取文本 · 识别 Tool Call XML · 参数验证</text>
+<line x1="600" y1="590" x2="600" y2="625" stroke="var(--arrow-color)" stroke-width="2" marker-end="url(#arrow)"/>
+
+<!-- Decision: Tool Call? -->
+<polygon points="600,630 730,700 600,770 470,700" fill="var(--decision-fill)" stroke="var(--decision-stroke)" stroke-width="2" filter="url(#shadow)"/>
+<text x="600" y="698" text-anchor="middle" font-size="15" font-weight="700" fill="var(--fg)">🔀 Tool Call?</text>
+
+<!-- NO branch -> Final Response -->
+<text x="520" y="720" font-size="11" fill="var(--text-muted)">NO</text>
+<line x1="530" y1="700" x2="400" y2="700" stroke="var(--arrow-color)" stroke-width="2"/>
+<line x1="400" y1="700" x2="400" y2="830" stroke="var(--arrow-color)" stroke-width="2" marker-end="url(#arrow)"/>
+
+<text x="630" y="720" font-size="11" fill="var(--text-muted)">YES</text>
+<line x1="670" y1="700" x2="670" y2="820" stroke="var(--arrow-color)" stroke-width="2" marker-end="url(#arrow)"/>
+
+<!-- YES: Tool Execution Box -->
+<rect x="470" y="825" width="400" height="260" rx="12" fill="var(--tool-fill)" stroke="var(--tool-stroke)" stroke-width="2.5" filter="url(#shadow)"/>
+<text x="670" y="855" text-anchor="middle" font-size="16" font-weight="700" fill="var(--fg)">⚙️ ToolShell 工具执行</text>
+
+<!-- Sub-nodes inside Tool box -->
+<rect x="490" y="870" width="175" height="55" rx="8" fill="var(--bg)" stroke="var(--tool-stroke)" stroke-width="1.5"/>
+<text x="577" y="895" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">📄 文件操作</text>
+<text x="577" y="914" text-anchor="middle" font-size="10" fill="var(--text-muted)">Read/Write/Search</text>
+
+<rect x="680" y="870" width="175" height="55" rx="8" fill="var(--bg)" stroke="var(--tool-stroke)" stroke-width="1.5"/>
+<text x="767" y="895" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">💻 Shell 执行</text>
+<text x="767" y="914" text-anchor="middle" font-size="10" fill="var(--text-muted)">Bash/PS/CMD</text>
+
+<rect x="490" y="940" width="175" height="55" rx="8" fill="var(--bg)" stroke="var(--tool-stroke)" stroke-width="1.5"/>
+<text x="577" y="965" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">🐍 Python 运行</text>
+<text x="577" y="984" text-anchor="middle" font-size="10" fill="var(--text-muted)">图表/数据分析</text>
+
+<rect x="680" y="940" width="175" height="55" rx="8" fill="var(--bg)" stroke="var(--tool-stroke)" stroke-width="1.5"/>
+<text x="767" y="965" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">📜 JS 运行</text>
+<text x="767" y="984" text-anchor="middle" font-size="10" fill="var(--text-muted)">Bun/Node</text>
+
+<rect x="490" y="1010" width="365" height="30" rx="6" fill="var(--bg)" stroke="var(--tool-stroke)" stroke-width="1" stroke-dasharray="3,2"/>
+<text x="672" y="1030" text-anchor="middle" font-size="11" fill="var(--text-muted)">🔒 Permission Gate: Normal / Auto 模式检查</text>
+
+<line x1="670" y1="1085" x2="670" y2="1120" stroke="var(--arrow-color)" stroke-width="2" marker-end="url(#arrow)"/>
+
+<!-- Tool Result -->
+<rect x="530" y="1125" width="280" height="55" rx="10" fill="var(--process-fill)" stroke="var(--process-stroke)" stroke-width="2" filter="url(#shadow)"/>
+<text x="670" y="1150" text-anchor="middle" font-size="14" font-weight="700" fill="var(--fg)">📥 Tool Result → Memory</text>
+<text x="670" y="1170" text-anchor="middle" font-size="11" fill="var(--text-muted)">结果存储 · 记忆更新 · 错误记录</text>
+
+<!-- LOOP BACK -->
+<path d="M810,1152 Q950,1152 950,900 Q950,300 810,335" fill="none" stroke="#8b5cf6" stroke-width="2.5" stroke-dasharray="8,4" marker-end="url(#arrowLoop)"/>
+<text x="965" y="720" font-size="13" fill="#8b5cf6" font-weight="700">🔄 Agent Loop</text>
+<text x="965" y="740" font-size="11" fill="var(--text-muted)">结果注入 Context</text>
+<text x="965" y="758" font-size="11" fill="var(--text-muted)">再次调用 LLM</text>
+
+<!-- Final Response -->
+<rect x="300" y="835" width="220" height="55" rx="10" fill="var(--end-fill)" stroke="var(--end-stroke)" stroke-width="2" filter="url(#shadow)"/>
+<text x="410" y="860" text-anchor="middle" font-size="14" font-weight="700" fill="var(--fg)">✅ 最终响应</text>
+<text x="410" y="880" text-anchor="middle" font-size="11" fill="var(--text-muted)">文本 · 图表 · 代码 · 文件</text>
+
+<line x1="410" y1="890" x2="410" y2="930" stroke="var(--arrow-color)" stroke-width="2" marker-end="url(#arrow)"/>
+
+<!-- END -->
+<ellipse cx="410" cy="970" rx="70" ry="25" fill="var(--end-fill)" stroke="var(--end-stroke)" stroke-width="2.5" filter="url(#shadow)"/>
+<text x="410" y="975" text-anchor="middle" font-size="14" font-weight="700" fill="var(--fg)">🏁 对话结束</text>
+
+<!-- Sidebar: Cross-cutting concerns -->
+<rect x="20" y="190" width="180" height="900" rx="12" fill="none" stroke="var(--tool-stroke)" stroke-width="2" stroke-dasharray="6,3"/>
+<text x="110" y="220" text-anchor="middle" font-size="12" font-weight="700" fill="#8b5cf6">上下文注入源</text>
+
+<rect x="40" y="240" width="140" height="60" rx="6" fill="var(--bg)" stroke="var(--tool-stroke)" stroke-width="1"/>
+<text x="110" y="265" text-anchor="middle" font-size="11" font-weight="600" fill="var(--fg)">🧠 Memory</text>
+<text x="110" y="285" text-anchor="middle" font-size="9" fill="var(--text-muted)">长期/短期/向量</text>
+
+<rect x="40" y="315" width="140" height="60" rx="6" fill="var(--bg)" stroke="var(--tool-stroke)" stroke-width="1"/>
+<text x="110" y="340" text-anchor="middle" font-size="11" font-weight="600" fill="var(--fg)">🛠️ Skills</text>
+<text x="110" y="360" text-anchor="middle" font-size="9" fill="var(--text-muted)">SKILL.md 加载</text>
+
+<rect x="40" y="390" width="140" height="60" rx="6" fill="var(--bg)" stroke="var(--tool-stroke)" stroke-width="1"/>
+<text x="110" y="415" text-anchor="middle" font-size="11" font-weight="600" fill="var(--fg)">🔍 System Probe</text>
+<text x="110" y="435" text-anchor="middle" font-size="9" fill="var(--text-muted)">工具链探测</text>
+
+<rect x="40" y="465" width="140" height="60" rx="6" fill="var(--bg)" stroke="var(--tool-stroke)" stroke-width="1"/>
+<text x="110" y="490" text-anchor="middle" font-size="11" font-weight="600" fill="var(--fg)">📋 Schedule</text>
+<text x="110" y="510" text-anchor="middle" font-size="9" fill="var(--text-muted)">任务上下文</text>
+
+<rect x="40" y="540" width="140" height="60" rx="6" fill="var(--bg)" stroke="var(--tool-stroke)" stroke-width="1"/>
+<text x="110" y="565" text-anchor="middle" font-size="11" font-weight="600" fill="var(--fg)">🔌 MCP</text>
+<text x="110" y="585" text-anchor="middle" font-size="9" fill="var(--text-muted)">外部工具桥接</text>
+
+<!-- Connecting arrows from sidebar -->
+<line x1="180" y1="270" x2="430" y2="225" stroke="#a78bfa" stroke-width="1" stroke-dasharray="3,2" marker-end="url(#arrowLoop)"/>
+<line x1="180" y1="345" x2="430" y2="335" stroke="#a78bfa" stroke-width="1" stroke-dasharray="3,2" marker-end="url(#arrowLoop)"/>
+<line x1="180" y1="420" x2="430" y2="445" stroke="#a78bfa" stroke-width="1" stroke-dasharray="3,2" marker-end="url(#arrowLoop)"/>
+
+<!-- Bottom annotation -->
+<text x="600" y="1350" text-anchor="middle" font-size="11" fill="var(--text-muted)">核心循环: 用户输入 → System Prompt 注入 → Context 组装 → LLM 调用 → 解析响应 → Tool Call 判断 → 执行工具 → 结果注入 → 再次 LLM → 最终响应</text>
+<text x="600" y="1375" text-anchor="middle" font-size="10" fill="var(--text-muted)">每次 Tool Call 结果自动存储到 Memory · 错误自动记录为 error 类型记忆 · 上下文由 Token 预算和滑动窗口控制</text>
+
+</svg>
+</div>
+<div class="legend">
+  <span style="font-weight:600;margin-right:8px;">图例:</span>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--start-fill);border-color:var(--start-stroke);"></div> 开始/结束</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--process-fill);border-color:var(--process-stroke);"></div> 处理步骤</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--decision-fill);border-color:var(--decision-stroke);"></div> 决策分支</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--tool-fill);border-color:var(--tool-stroke);"></div> 工具执行</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--loop-fill);border-color:var(--loop-stroke);border-style:dashed;"></div> 循环回边</div>
+</div>
+</main>
+<div class="toast" id="toast">✅ 导出成功！</div>
+<script>
+function toggleTheme(){const h=document.documentElement;h.setAttribute('data-theme',h.getAttribute('data-theme')==='dark'?'light':'dark');}
+async function exportDiagram(){
+  const f=document.getElementById('exportFormat').value;
+  const svg=document.getElementById('mainDiagram');
+  if(f==='svg'){const d=new XMLSerializer().serializeToString(svg);const b=new Blob(['<?xml version="1.0"?>\n'+d],{type:'image/svg+xml'});download(b,'RemindAI_AgentLoop.svg');return;}
+  const c=document.createElement('canvas');c.width=2400;c.height=2800;
+  const ctx=c.getContext('2d');ctx.scale(2,2);
+  const d=new XMLSerializer().serializeToString(svg);
+  const b=new Blob([d],{type:'image/svg+xml'});const u=URL.createObjectURL(b);
+  const img=new Image();
+  img.onload=function(){ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--svg-bg').trim()||'#fff';ctx.fillRect(0,0,1200,1400);ctx.drawImage(img,0,0,1200,1400);URL.revokeObjectURL(u);c.toBlob(function(bl){download(bl,`RemindAI_AgentLoop.${f}`);},`image/${f==='jpeg'?'jpeg':f}`,0.95);};
+  img.src=u;
+}
+function download(b,f){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f;a.click();URL.revokeObjectURL(a.href);showToast('✅ 已导出: '+f);}
+function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000);}
+function resetZoom(){document.getElementById('diagramContainer').style.transform='';}
+(function(){const c=document.getElementById('diagramContainer');let s=1,px=0,py=0,ip=0,sx,sy;c.addEventListener('wheel',function(e){e.preventDefault();s=Math.min(Math.max(0.3,s*(e.deltaY>0?0.9:1.1)),5);c.style.transform=`translate(${px}px,${py}px) scale(${s})`;c.style.transformOrigin='0 0';});c.addEventListener('mousedown',function(e){if(e.target.tagName==='BUTTON'||e.target.tagName==='SELECT')return;ip=1;sx=e.clientX-px;sy=e.clientY-py;c.style.cursor='grabbing';});window.addEventListener('mousemove',function(e){if(!ip)return;px=e.clientX-sx;py=e.clientY-sy;c.style.transform=`translate(${px}px,${py}px) scale(${s})`;c.style.transformOrigin='0 0';});window.addEventListener('mouseup',function(){ip=0;c.style.cursor='';});})();
+</script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "RemindAI 记忆与调度系统",
+    "subtitle": "Memory 持久记忆 · Schedule 任务管理 · Worktree 隔离实验 — 数据流全景",
+    "output": "remindai-memory-schedule.html",
+    "viewBox": [1080, 760]
+  },
+  "stages": [
+    { "label": "事件采集" },
+    { "label": "持久存储" },
+    { "label": "检索调度" },
+    { "label": "上下文注入" }
+  ],
+  "nodes": [
+    { "id": "agent-loop",      "type": "backend",   "label": "Agent Loop",      "sublabel": "对话循环引擎",         "stage": 0, "row": 1, "tag": "事件源" },
+    { "id": "user-decision",   "type": "frontend",  "label": "用户决策",        "sublabel": "确认 · 拒绝 · 偏好",   "stage": 0, "row": 0, "tag": "事实" },
+    { "id": "error-event",     "type": "security",  "label": "错误事件",        "sublabel": "异常捕获 · 失败方案",   "stage": 0, "row": 2, "tag": "教训" },
+
+    { "id": "sqlite",          "type": "database",  "label": "SQLite 存储",     "sublabel": "fact · decision · context · error", "stage": 1, "row": 0, "tag": "持久层" },
+    { "id": "qdrant",          "type": "database",  "label": "Qdrant 向量库",   "sublabel": "语义嵌入索引 (可选)",   "stage": 1, "row": 1, "tag": "向量" },
+    { "id": "schedule-file",   "type": "cloud",     "label": "SCHEDULE.md",     "sublabel": "P0 / P1 / P2 任务计划", "stage": 1, "row": 2, "tag": "结构化" },
+
+    { "id": "memory-recall",   "type": "backend",   "label": "Memory 召回",     "sublabel": "关键词匹配 · 语义检索",  "stage": 2, "row": 0, "tag": "REMIND" },
+    { "id": "schedule-engine", "type": "backend",   "label": "Schedule 引擎",   "sublabel": "任务拆解 · 优先级排序",  "stage": 2, "row": 1, "tag": "P0/P1/P2" },
+
+    { "id": "context-inject",  "type": "backend",   "label": "Context 注入",    "sublabel": "System Prompt 组装",     "stage": 3, "row": 0, "tag": "核心" },
+    { "id": "agent-consumer",  "type": "backend",   "label": "Agent Loop",      "sublabel": "消费记忆 · 执行任务",    "stage": 3, "row": 1 },
+    { "id": "worktree",        "type": "cloud",     "label": "Worktree 隔离",   "sublabel": "Git 实验 · 存档回溯",    "stage": 3, "row": 2, "tag": "安全" }
+  ],
+  "flows": [
+    { "from": "agent-loop",     "to": "sqlite",        "label": "存储记忆",      "classification": "fact/decision/context/error", "variant": "emphasis", "labelAt": [208, 200] },
+    { "from": "agent-loop",     "to": "qdrant",        "label": "向量嵌入",      "classification": "语义索引 (可选)",              "variant": "dashed", "labelAt": [208, 250] },
+    { "from": "agent-loop",     "to": "schedule-file", "label": "任务记录",      "classification": "P0/P1/P2 拆解",               "variant": "default" },
+    { "from": "user-decision",  "to": "sqlite",        "label": "决策持久化",    "classification": "用户偏好 · 架构决策",          "variant": "emphasis" },
+    { "from": "error-event",    "to": "sqlite",        "label": "错误归档",      "classification": "失败方案 · 踩坑记录",          "variant": "security", "labelDy": 24 },
+    { "from": "sqlite",         "to": "memory-recall", "label": "关键词检索",    "classification": "SQLite LIKE 匹配",            "variant": "emphasis" },
+    { "from": "qdrant",         "to": "memory-recall", "label": "语义召回",      "classification": "向量相似度排序",               "variant": "dashed" },
+    { "from": "schedule-file",  "to": "schedule-engine","label": "加载计划",     "classification": "P0 → P1 → P2 优先级",         "variant": "emphasis" },
+    { "from": "memory-recall",  "to": "context-inject","label": "记忆注入",      "classification": "历史上下文",                   "variant": "emphasis" },
+    { "from": "schedule-engine","to": "context-inject","label": "计划注入",      "classification": "当前任务队列",                 "variant": "emphasis", "labelDy": -26 },
+    { "from": "context-inject", "to": "agent-consumer","label": "组装上下文",    "classification": "System Prompt + Memory + Schedule", "variant": "emphasis", "labelAt": [800, 210] },
+    { "from": "schedule-engine","to": "worktree",      "label": "隔离调度",      "classification": "实验性任务分流",               "variant": "dashed" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "记忆系统 (MIND/REMIND)",
+      "items": [
+        "MIND=true: 跨会话持久记忆，重要性评分 0.1–1.0",
+        "REMIND=true: 会话开始时自动召回历史记忆",
+        "五种记忆类型: fact · decision · context · error · outcome"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Schedule 计划管理",
+      "items": [
+        "P0 阻塞性: 立即处理，不可被打断",
+        "P1 重要: P0 完成后按序执行",
+        "P2 一般: 有空再做，不主动提起"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Worktree 安全隔离",
+      "items": [
+        "Git 工作树隔离: 实验性修改不污染主分支",
+        "checkpoint 存档 + revert 回退",
+        "merge 满意合并 / discard 丢弃实验"
+      ]
+    }
+  ]
+}

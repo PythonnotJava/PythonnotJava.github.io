@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "RemindAI Skill & MCP 生态系统",
+    "subtitle": "项目级技能 · 全局技能 · MCP 协议集成 · 工具链探测",
+    "output": "remindai-skill-ecosystem.html"
+  },
+  "components": [
+    { "id": "project-skill",  "type": "frontend",   "label": "项目级技能",     "sublabel": ".toolshell/skills/",        "pos": [50, 100],  "size": [160, 56], "tag": "恒定激活" },
+    { "id": "global-skill",   "type": "frontend",   "label": "全局技能",       "sublabel": "Skills/ (可开关)",           "pos": [50, 200],  "size": [160, 56], "tag": "跨项目复用" },
+    { "id": "skill-temp",     "type": "backend",    "label": "/skill-temp",    "sublabel": "创建项目级技能",             "pos": [50, 310],  "size": [160, 56] },
+    { "id": "skill-cti",      "type": "backend",    "label": "/skill-cti",     "sublabel": "创建·测试·安装全局",         "pos": [50, 420],  "size": [160, 56] },
+
+    { "id": "skill-injector", "type": "backend",    "label": "Skill 注入器",   "sublabel": "SKILL.md → System Prompt",  "pos": [280, 180], "size": [170, 56], "tag": "核心" },
+    { "id": "tool-registry",  "type": "backend",    "label": "Tool Registry",  "sublabel": "tools.json → Function 定义", "pos": [280, 320], "size": [170, 56] },
+
+    { "id": "mcp-client",     "type": "external",   "label": "MCP Client",     "sublabel": "模型上下文协议集成",          "pos": [540, 180], "size": [160, 56], "tag": "外部集成" },
+    { "id": "mcp-stdio",      "type": "cloud",      "label": "stdio 传输",     "sublabel": "子进程 stdin/stdout",       "pos": [540, 310], "size": [160, 56] },
+    { "id": "mcp-sse",        "type": "cloud",      "label": "SSE 传输",       "sublabel": "Server-Sent Events",        "pos": [540, 410], "size": [160, 56] },
+    { "id": "mcp-http",       "type": "cloud",      "label": "HTTP 传输",      "sublabel": "Streamable HTTP",           "pos": [760, 310], "size": [160, 56] },
+
+    { "id": "sysprobe",       "type": "cloud",      "label": "System Probe",   "sublabel": "工具链 · 环境变量探测",      "pos": [280, 500], "size": [170, 56] },
+    { "id": "toolshell-exec", "type": "backend",    "label": "ToolShell",      "sublabel": "统一工具执行引擎",           "pos": [540, 500], "size": [160, 56], "tag": "执行层" }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Skill 技能系统",        "wraps": ["project-skill", "global-skill", "skill-temp", "skill-cti"] },
+    { "kind": "region", "label": "注入与注册管道",         "wraps": ["skill-injector", "tool-registry"] },
+    { "kind": "region", "label": "MCP 模型上下文协议",     "wraps": ["mcp-client", "mcp-stdio", "mcp-sse", "mcp-http"] },
+    { "kind": "security-group", "label": "执行与探测层",   "wraps": ["sysprobe", "toolshell-exec"] }
+  ],
+  "connections": [
+    { "from": "project-skill",  "to": "skill-injector", "label": "SKILL.md",     "variant": "emphasis", "fromSide": "right", "toSide": "left" },
+    { "from": "global-skill",   "to": "skill-injector", "label": "SKILL.md",     "variant": "emphasis", "fromSide": "right", "toSide": "left" },
+    { "from": "skill-temp",     "to": "project-skill",  "label": "创建",         "variant": "default",  "fromSide": "top", "toSide": "bottom" },
+    { "from": "skill-cti",      "to": "global-skill",   "label": "安装",         "variant": "default",  "fromSide": "top", "toSide": "bottom" },
+    { "from": "skill-injector", "to": "tool-registry",  "label": "注册Function", "variant": "default", "labelDy": 64 },
+    { "from": "tool-registry",  "to": "mcp-client",     "label": "MCP工具发现",  "variant": "dashed",  "fromSide": "right", "toSide": "left" },
+    { "from": "mcp-client",     "to": "mcp-stdio" },
+    { "from": "mcp-client",     "to": "mcp-sse" },
+    { "from": "mcp-client",     "to": "mcp-http" },
+    { "from": "mcp-stdio",      "to": "toolshell-exec", "label": "工具调用",     "variant": "emphasis", "fromSide": "bottom", "toSide": "top", "labelAt": [620, 490] },
+    { "from": "sysprobe",       "to": "toolshell-exec", "label": "环境注入",     "variant": "default" },
+    { "from": "sysprobe",       "to": "tool-registry",  "label": "可用工具列表",  "variant": "dashed",  "fromSide": "top", "toSide": "right" }
+  ],
+  "cards": [
+    { "dot": "cyan",    "title": "Skill 分层设计", "items": ["项目级技能：恒定激活，跟随工作目录", "全局技能：用户开关，跨项目复用", "/skill-temp → 项目级, /skill-cti → 全局"] },
+    { "dot": "emerald", "title": "MCP 集成", "items": ["三种传输协议：stdio / SSE / Streamable HTTP", "MCP Server 提供 Tool + Resource + Prompt", "自动发现并注册为 ToolShell 可用工具"] },
+    { "dot": "violet",  "title": "System Probe", "items": ["探测本地工具链（Python/Node/Rust/...）", "读取环境变量（PATH/HOME/代理等）", "探测结果注入 Context 辅助 LLM 决策"] }
+  ]
+}

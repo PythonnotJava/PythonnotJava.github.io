@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RemindAI 核心架构图</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1a1a2e;
+  --card-bg: #f8f9fa;
+  --border: #dee2e6;
+  --shadow: rgba(0,0,0,0.08);
+  --layer-bg: #f0f4ff;
+  --layer-border: #b8c8e8;
+  --accent: #4f46e5;
+  --accent2: #0891b2;
+  --accent3: #7c3aed;
+  --accent4: #059669;
+  --text-muted: #6b7280;
+  --svg-bg: #ffffff;
+  --node-stroke: #374151;
+  --node-fill-layer1: #ede9fe;
+  --node-fill-layer2: #dbeafe;
+  --node-fill-layer3: #fef3c7;
+  --node-fill-layer4: #d1fae5;
+  --node-fill-layer5: #fce7f3;
+  --arrow-color: #6b7280;
+  --grid-color: #e5e7eb;
+  --label-bg: #ffffff;
+}
+[data-theme="dark"] {
+  --bg: #0f172a;
+  --fg: #e2e8f0;
+  --card-bg: #1e293b;
+  --border: #334155;
+  --shadow: rgba(0,0,0,0.3);
+  --layer-bg: #1e293b;
+  --layer-border: #475569;
+  --accent: #818cf8;
+  --accent2: #22d3ee;
+  --accent3: #a78bfa;
+  --accent4: #34d399;
+  --text-muted: #94a3b8;
+  --svg-bg: #0f172a;
+  --node-stroke: #94a3b8;
+  --node-fill-layer1: #312e81;
+  --node-fill-layer2: #1e3a5f;
+  --node-fill-layer3: #5c4b1f;
+  --node-fill-layer4: #14532d;
+  --node-fill-layer5: #5b1a3a;
+  --arrow-color: #64748b;
+  --grid-color: #1e293b;
+  --label-bg: #1e293b;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  transition: background 0.3s, color 0.3s;
+  min-height: 100vh;
+}
+
+/* Toolbar */
+.toolbar {
+  position: sticky; top:0; z-index:100;
+  display:flex; align-items:center; gap:12px;
+  padding:12px 24px;
+  background: var(--card-bg);
+  border-bottom:1px solid var(--border);
+  backdrop-filter: blur(10px);
+  flex-wrap: wrap;
+}
+.toolbar h1 {
+  font-size:1.25rem; font-weight:700;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  margin-right:auto;
+}
+.toolbar button, .toolbar select {
+  padding:8px 16px; border:1px solid var(--border);
+  border-radius:8px; background:var(--bg); color:var(--fg);
+  cursor:pointer; font-size:0.875rem; font-weight:500;
+  transition: all 0.2s;
+}
+.toolbar button:hover { border-color:var(--accent); color:var(--accent); }
+.toolbar select { min-width:100px; }
+
+/* Main */
+main { max-width:1400px; margin:0 auto; padding:24px; }
+.diagram-container {
+  background:var(--svg-bg);
+  border:1px solid var(--border);
+  border-radius:16px;
+  box-shadow: 0 4px 24px var(--shadow);
+  overflow-x:auto;
+  padding:20px;
+}
+.diagram-container svg { display:block; margin:0 auto; }
+
+/* Legend */
+.legend {
+  display:flex; flex-wrap:wrap; gap:16px;
+  margin-top:16px; padding:12px 20px;
+  background:var(--card-bg); border-radius:12px;
+  border:1px solid var(--border);
+  font-size:0.8rem;
+}
+.legend-item { display:flex; align-items:center; gap:6px; }
+.legend-dot { width:12px; height:12px; border-radius:3px; border:1px solid var(--node-stroke); }
+
+/* Toast */
+.toast {
+  position:fixed; bottom:24px; left:50%; transform:translateX(-50%);
+  background:var(--accent); color:#fff; padding:10px 24px;
+  border-radius:8px; font-size:0.875rem; opacity:0; transition:opacity 0.3s;
+  pointer-events:none; z-index:200;
+}
+.toast.show { opacity:1; }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <h1>🏗️ RemindAI 核心架构图</h1>
+  <button onclick="toggleTheme()" title="切换明暗主题">🌓 主题</button>
+  <select id="exportFormat">
+    <option value="png">PNG</option>
+    <option value="jpeg">JPEG</option>
+    <option value="webp">WebP</option>
+    <option value="svg">SVG</option>
+  </select>
+  <button onclick="exportDiagram()">📥 导出</button>
+  <button onclick="resetZoom()">🔍 重置</button>
+  <span style="font-size:0.75rem;color:var(--text-muted)">滚轮缩放 | 拖拽平移</span>
+</div>
+
+<main>
+  <div class="diagram-container" id="diagramContainer">
+    <svg id="archDiagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1200" width="1400" height="1200">
+      <defs>
+        <!-- Gradients -->
+        <linearGradient id="gLayer1" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#818cf8"/><stop offset="100%" stop-color="#6366f1"/>
+        </linearGradient>
+        <linearGradient id="gLayer2" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0ea5e9"/>
+        </linearGradient>
+        <linearGradient id="gLayer3" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#f59e0b"/>
+        </linearGradient>
+        <linearGradient id="gLayer4" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#34d399"/><stop offset="100%" stop-color="#10b981"/>
+        </linearGradient>
+        <linearGradient id="gLayer5" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#f472b6"/><stop offset="100%" stop-color="#ec4899"/>
+        </linearGradient>
+        <linearGradient id="gSide" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#a78bfa"/><stop offset="100%" stop-color="#7c3aed"/>
+        </linearGradient>
+        <!-- Arrow marker -->
+        <marker id="arrowDown" markerWidth="10" markerHeight="10" refX="5" refY="10" orient="auto">
+          <path d="M0,0 L5,10 L10,0" fill="var(--arrow-color)" stroke="none"/>
+        </marker>
+        <marker id="arrowRight" markerWidth="10" markerHeight="10" refX="10" refY="5" orient="auto">
+          <path d="M0,0 L10,5 L0,10" fill="#a78bfa" stroke="none"/>
+        </marker>
+        <marker id="arrowLeft" markerWidth="10" markerHeight="10" refX="0" refY="5" orient="auto">
+          <path d="M10,0 L0,5 L10,10" fill="#a78bfa" stroke="none"/>
+        </marker>
+        <!-- Drop shadow -->
+        <filter id="shadow" x="-5%" y="-5%" width="115%" height="115%">
+          <feDropShadow dx="0" dy="2" stdDeviation="4" flood-opacity="0.1"/>
+        </filter>
+        <filter id="shadowDeep" x="-5%" y="-5%" width="115%" height="115%">
+          <feDropShadow dx="0" dy="4" stdDeviation="8" flood-opacity="0.15"/>
+        </filter>
+      </defs>
+
+      <!-- Background Grid -->
+      <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+        <path d="M 40 0 L 0 0 0 40" fill="none" stroke="var(--grid-color)" stroke-width="0.5"/>
+      </pattern>
+      <rect width="1400" height="1200" fill="var(--svg-bg)"/>
+      <rect width="1400" height="1200" fill="url(#grid)" opacity="0.5"/>
+
+      <!-- ===== TITLE ===== -->
+      <text x="700" y="45" text-anchor="middle" font-size="28" font-weight="800" fill="var(--fg)" font-family="system-ui">RemindAI 核心架构图</text>
+      <text x="700" y="72" text-anchor="middle" font-size="14" fill="var(--text-muted)" font-family="system-ui">Agent = LLM (决策) + Tools (执行) + Permissions (权限控制)</text>
+
+      <!-- ===== LAYER 1: UI APPLICATION ===== -->
+      <rect x="80" y="100" width="1100" height="90" rx="12" fill="var(--node-fill-layer1)" stroke="url(#gLayer1)" stroke-width="2.5" filter="url(#shadowDeep)"/>
+      <rect x="80" y="100" width="200" height="90" rx="12" fill="url(#gLayer1)" opacity="0.9"/>
+      <text x="180" y="140" text-anchor="middle" font-size="13" fill="#fff" font-weight="700">LAYER 1</text>
+      <text x="180" y="160" text-anchor="middle" font-size="11" fill="#e0e7ff">表现层</text>
+      <text x="630" y="145" text-anchor="middle" font-size="18" fill="var(--fg)" font-weight="700">📱 RemindAI Application (Flutter Desktop / Mobile)</text>
+      <text x="630" y="170" text-anchor="middle" font-size="13" fill="var(--text-muted)">用户界面 · 对话窗口 · 技能管理 · 设置面板 · Markdown 渲染 · 代码高亮</text>
+
+      <!-- Arrow L1->L2 -->
+      <line x1="630" y1="190" x2="630" y2="225" stroke="var(--arrow-color)" stroke-width="2" marker-end="url(#arrowDown)"/>
+
+      <!-- ===== LAYER 2: AGENT CORE ===== -->
+      <rect x="80" y="230" width="1100" height="180" rx="12" fill="var(--node-fill-layer2)" stroke="url(#gLayer2)" stroke-width="2.5" filter="url(#shadowDeep)"/>
+      <rect x="80" y="230" width="200" height="180" rx="12" fill="url(#gLayer2)" opacity="0.9"/>
+      <text x="180" y="315" text-anchor="middle" font-size="13" fill="#fff" font-weight="700">LAYER 2</text>
+      <text x="180" y="335" text-anchor="middle" font-size="11" fill="#cffafe">智能核心层</text>
+
+      <!-- Agent Core Nodes -->
+      <!-- Prompt Engine -->
+      <rect x="320" y="255" width="230" height="130" rx="10" fill="var(--label-bg)" stroke="#0ea5e9" stroke-width="2" filter="url(#shadow)"/>
+      <text x="435" y="285" text-anchor="middle" font-size="15" fill="var(--fg)" font-weight="700">🧠 Prompt Engine</text>
+      <text x="435" y="308" text-anchor="middle" font-size="11" fill="var(--text-muted)">提示词工程</text>
+      <line x1="345" y1="318" x2="525" y2="318" stroke="var(--border)" stroke-width="0.5"/>
+      <text x="435" y="338" text-anchor="middle" font-size="11" fill="var(--fg)">• System Prompt 注入</text>
+      <text x="435" y="356" text-anchor="middle" font-size="11" fill="var(--fg)">• Skill 上下文拼接</text>
+      <text x="435" y="374" text-anchor="middle" font-size="11" fill="var(--fg)">• Memory 召回注入</text>
+
+      <!-- Context Manager -->
+      <rect x="585" y="255" width="230" height="130" rx="10" fill="var(--label-bg)" stroke="#0ea5e9" stroke-width="2" filter="url(#shadow)"/>
+      <text x="700" y="285" text-anchor="middle" font-size="15" fill="var(--fg)" font-weight="700">📐 Context Manager</text>
+      <text x="700" y="308" text-anchor="middle" font-size="11" fill="var(--text-muted)">上下文管理</text>
+      <line x1="610" y1="318" x2="790" y2="318" stroke="var(--border)" stroke-width="0.5"/>
+      <text x="700" y="338" text-anchor="middle" font-size="11" fill="var(--fg)">• Token 预算控制</text>
+      <text x="700" y="356" text-anchor="middle" font-size="11" fill="var(--fg)">• 滑动窗口裁剪</text>
+      <text x="700" y="374" text-anchor="middle" font-size="11" fill="var(--fg)">• 历史压缩摘要</text>
+
+      <!-- Agent Loop -->
+      <rect x="850" y="255" width="230" height="130" rx="10" fill="var(--label-bg)" stroke="#0ea5e9" stroke-width="2" filter="url(#shadow)"/>
+      <text x="965" y="285" text-anchor="middle" font-size="15" fill="var(--fg)" font-weight="700">🔄 Agent Loop</text>
+      <text x="965" y="308" text-anchor="middle" font-size="11" fill="var(--text-muted)">对话循环控制</text>
+      <line x1="875" y1="318" x2="1055" y2="318" stroke="var(--border)" stroke-width="0.5"/>
+      <text x="965" y="338" text-anchor="middle" font-size="11" fill="var(--fg)">• Tool Call 解析</text>
+      <text x="965" y="356" text-anchor="middle" font-size="11" fill="var(--fg)">• Result → 下一轮输入</text>
+      <text x="965" y="374" text-anchor="middle" font-size="11" fill="var(--fg)">• 终止条件判断</text>
+
+      <!-- Arrow L2->L3 -->
+      <line x1="630" y1="410" x2="630" y2="445" stroke="var(--arrow-color)" stroke-width="2" marker-end="url(#arrowDown)"/>
+
+      <!-- ===== LAYER 3: TOOLSHELL / HARNESS ===== -->
+      <rect x="80" y="450" width="1100" height="280" rx="12" fill="var(--node-fill-layer3)" stroke="url(#gLayer3)" stroke-width="2.5" filter="url(#shadowDeep)"/>
+      <rect x="80" y="450" width="200" height="280" rx="12" fill="url(#gLayer3)" opacity="0.9"/>
+      <text x="180" y="585" text-anchor="middle" font-size="13" fill="#fff" font-weight="700">LAYER 3</text>
+      <text x="180" y="605" text-anchor="middle" font-size="11" fill="#fef9c3">工具外壳层</text>
+
+      <!-- ToolShell Nodes - Row 1 -->
+      <rect x="320" y="475" width="165" height="110" rx="10" fill="var(--label-bg)" stroke="#f59e0b" stroke-width="2" filter="url(#shadow)"/>
+      <text x="402" y="502" text-anchor="middle" font-size="14" fill="var(--fg)" font-weight="700">📄 File Ops</text>
+      <text x="402" y="522" text-anchor="middle" font-size="10" fill="var(--text-muted)">文件操作</text>
+      <line x1="340" y1="530" x2="465" y2="530" stroke="var(--border)" stroke-width="0.5"/>
+      <text x="402" y="548" text-anchor="middle" font-size="10" fill="var(--fg)">Read / Write</text>
+      <text x="402" y="566" text-anchor="middle" font-size="10" fill="var(--fg)">Search / Delete</text>
+
+      <rect x="510" y="475" width="165" height="110" rx="10" fill="var(--label-bg)" stroke="#f59e0b" stroke-width="2" filter="url(#shadow)"/>
+      <text x="592" y="502" text-anchor="middle" font-size="14" fill="var(--fg)" font-weight="700">💻 Shell Exec</text>
+      <text x="592" y="522" text-anchor="middle" font-size="10" fill="var(--text-muted)">命令执行</text>
+      <line x1="530" y1="530" x2="655" y2="530" stroke="var(--border)" stroke-width="0.5"/>
+      <text x="592" y="548" text-anchor="middle" font-size="10" fill="var(--fg)">Bash / PS / CMD</text>
+      <text x="592" y="566" text-anchor="middle" font-size="10" fill="var(--fg)">Timeout 控制</text>
+
+      <rect x="700" y="475" width="165" height="110" rx="10" fill="var(--label-bg)" stroke="#f59e0b" stroke-width="2" filter="url(#shadow)"/>
+      <text x="782" y="502" text-anchor="middle" font-size="14" fill="var(--fg)" font-weight="700">🐍 Python Runner</text>
+      <text x="782" y="522" text-anchor="middle" font-size="10" fill="var(--text-muted)">Python 运行时</text>
+      <line x1="720" y1="530" x2="845" y2="530" stroke="var(--border)" stroke-width="0.5"/>
+      <text x="782" y="548" text-anchor="middle" font-size="10" fill="var(--fg)">Matplotlib 捕获</text>
+      <text x="782" y="566" text-anchor="middle" font-size="10" fill="var(--fg)">图表自动渲染</text>
+
+      <rect x="890" y="475" width="165" height="110" rx="10" fill="var(--label-bg)" stroke="#f59e0b" stroke-width="2" filter="url(#shadow)"/>
+      <text x="972" y="502" text-anchor="middle" font-size="14" fill="var(--fg)" font-weight="700">📜 JS Runner</text>
+      <text x="972" y="522" text-anchor="middle" font-size="10" fill="var(--text-muted)">JS 运行时</text>
+      <line x1="910" y1="530" x2="1035" y2="530" stroke="var(--border)" stroke-width="0.5"/>
+      <text x="972" y="548" text-anchor="middle" font-size="10" fill="var(--fg)">Bun / Node 自动检测</text>
+      <text x="972" y="566" text-anchor="middle" font-size="10" fill="var(--fg)">ECharts 渲染</text>
+
+      <!-- Row 2 -->
+      <rect x="320" y="600" width="200" height="110" rx="10" fill="var(--label-bg)" stroke="#f59e0b" stroke-width="2" filter="url(#shadow)"/>
+      <text x="420" y="627" text-anchor="middle" font-size="14" fill="var(--fg)" font-weight="700">⚡ Parallel Exec</text>
+      <text x="420" y="647" text-anchor="middle" font-size="10" fill="var(--text-muted)">并行执行</text>
+      <line x1="340" y1="655" x2="500" y2="655" stroke="var(--border)" stroke-width="0.5"/>
+      <text x="420" y="673" text-anchor="middle" font-size="10" fill="var(--fg)">最多 8 并发子调用</text>
+      <text x="420" y="691" text-anchor="middle" font-size="10" fill="var(--fg)">只读/查询批量聚合</text>
+
+      <rect x="545" y="600" width="200" height="110" rx="10" fill="var(--label-bg)" stroke="#f59e0b" stroke-width="2" filter="url(#shadow)"/>
+      <text x="645" y="627" text-anchor="middle" font-size="14" fill="var(--fg)" font-weight="700">🧠 Memory System</text>
+      <text x="645" y="647" text-anchor="middle" font-size="10" fill="var(--text-muted)">记忆系统</text>
+      <line x1="565" y1="655" x2="725" y2="655" stroke="var(--border)" stroke-width="0.5"/>
+      <text x="645" y="673" text-anchor="middle" font-size="10" fill="var(--fg)">SQLite + 向量检索</text>
+      <text x="645" y="691" text-anchor="middle" font-size="10" fill="var(--fg)">MIND / REMIND 策略</text>
+
+      <rect x="770" y="600" width="200" height="110" rx="10" fill="var(--label-bg)" stroke="#f59e0b" stroke-width="2" filter="url(#shadow)"/>
+      <text x="870" y="627" text-anchor="middle" font-size="14" fill="var(--fg)" font-weight="700">🔒 Permission Gate</text>
+      <text x="870" y="647" text-anchor="middle" font-size="10" fill="var(--text-muted)">权限控制</text>
+      <line x1="790" y1="655" x2="950" y2="655" stroke="var(--border)" stroke-width="0.5"/>
+      <text x="870" y="673" text-anchor="middle" font-size="10" fill="var(--fg)">Normal / Auto 模式</text>
+      <text x="870" y="691" text-anchor="middle" font-size="10" fill="var(--fg)">安全边界检查</text>
+
+      <!-- Arrow L3->L4 -->
+      <line x1="630" y1="730" x2="630" y2="765" stroke="var(--arrow-color)" stroke-width="2" marker-end="url(#arrowDown)"/>
+
+      <!-- ===== LAYER 4: TOOL ECOSYSTEM ===== -->
+      <rect x="80" y="770" width="1100" height="180" rx="12" fill="var(--node-fill-layer4)" stroke="url(#gLayer4)" stroke-width="2.5" filter="url(#shadowDeep)"/>
+      <rect x="80" y="770" width="200" height="180" rx="12" fill="url(#gLayer4)" opacity="0.9"/>
+      <text x="180" y="855" text-anchor="middle" font-size="13" fill="#fff" font-weight="700">LAYER 4</text>
+      <text x="180" y="875" text-anchor="middle" font-size="11" fill="#d1fae5">工具生态层</text>
+
+      <!-- Skills -->
+      <rect x="320" y="795" width="280" height="130" rx="10" fill="var(--label-bg)" stroke="#10b981" stroke-width="2" filter="url(#shadow)"/>
+      <text x="460" y="822" text-anchor="middle" font-size="15" fill="var(--fg)" font-weight="700">🛠️ Skills (技能系统)</text>
+      <line x1="345" y1="832" x2="575" y2="832" stroke="var(--border)" stroke-width="0.5"/>
+      <text x="460" y="854" text-anchor="middle" font-size="11" fill="var(--fg)">📁 项目级 (.toolshell/skills/)</text>
+      <text x="460" y="874" text-anchor="middle" font-size="11" fill="var(--fg)">🌐 全局 (Skills/) — 跨项目复用</text>
+      <text x="460" y="894" text-anchor="middle" font-size="11" fill="var(--fg)">📋 SKILL.md + tools.json 自动加载</text>
+      <text x="460" y="914" text-anchor="middle" font-size="11" fill="var(--text-muted)">触发: /skill-temp · /skill-cti · 恒定激活</text>
+
+      <!-- MCP -->
+      <rect x="630" y="795" width="250" height="130" rx="10" fill="var(--label-bg)" stroke="#10b981" stroke-width="2" filter="url(#shadow)"/>
+      <text x="755" y="822" text-anchor="middle" font-size="15" fill="var(--fg)" font-weight="700">🔌 MCP Servers</text>
+      <line x1="655" y1="832" x2="855" y2="832" stroke="var(--border)" stroke-width="0.5"/>
+      <text x="755" y="854" text-anchor="middle" font-size="11" fill="var(--fg)">Model Context Protocol</text>
+      <text x="755" y="874" text-anchor="middle" font-size="11" fill="var(--fg)">外部工具/API/数据库桥接</text>
+      <text x="755" y="894" text-anchor="middle" font-size="11" fill="var(--fg)">标准化工具接口</text>
+      <text x="755" y="914" text-anchor="middle" font-size="11" fill="var(--text-muted)">Filesystem · GitHub · Slack · DB</text>
+
+      <!-- System Probe -->
+      <rect x="910" y="795" width="230" height="130" rx="10" fill="var(--label-bg)" stroke="#10b981" stroke-width="2" filter="url(#shadow)"/>
+      <text x="1025" y="822" text-anchor="middle" font-size="15" fill="var(--fg)" font-weight="700">🔍 System Probe</text>
+      <line x1="935" y1="832" x2="1115" y2="832" stroke="var(--border)" stroke-width="0.5"/>
+      <text x="1025" y="854" text-anchor="middle" font-size="11" fill="var(--fg)">PATH 扫描 · 版本检测</text>
+      <text x="1025" y="874" text-anchor="middle" font-size="11" fill="var(--fg)">环境变量读取</text>
+      <text x="1025" y="894" text-anchor="middle" font-size="11" fill="var(--fg)">自动注入 System Prompt</text>
+      <text x="1025" y="914" text-anchor="middle" font-size="11" fill="var(--text-muted)">20+ 工具类别探测</text>
+
+      <!-- Arrow L4->L5 -->
+      <line x1="630" y1="950" x2="630" y2="985" stroke="var(--arrow-color)" stroke-width="2" marker-end="url(#arrowDown)"/>
+
+      <!-- ===== LAYER 5: INFRASTRUCTURE ===== -->
+      <rect x="80" y="990" width="1100" height="120" rx="12" fill="var(--node-fill-layer5)" stroke="url(#gLayer5)" stroke-width="2.5" filter="url(#shadowDeep)"/>
+      <rect x="80" y="990" width="200" height="120" rx="12" fill="url(#gLayer5)" opacity="0.9"/>
+      <text x="180" y="1045" text-anchor="middle" font-size="13" fill="#fff" font-weight="700">LAYER 5</text>
+      <text x="180" y="1065" text-anchor="middle" font-size="11" fill="#fce7f3">基础设施层</text>
+
+      <rect x="320" y="1010" width="120" height="75" rx="8" fill="var(--label-bg)" stroke="#ec4899" stroke-width="1.5"/>
+      <text x="380" y="1045" text-anchor="middle" font-size="13" fill="var(--fg)" font-weight="600">🐙 Git</text>
+      <text x="380" y="1065" text-anchor="middle" font-size="10" fill="var(--text-muted)">Worktree</text>
+
+      <rect x="460" y="1010" width="120" height="75" rx="8" fill="var(--label-bg)" stroke="#ec4899" stroke-width="1.5"/>
+      <text x="520" y="1045" text-anchor="middle" font-size="13" fill="var(--fg)" font-weight="600">🐍 Python</text>
+      <text x="520" y="1065" text-anchor="middle" font-size="10" fill="var(--text-muted)">3.12+</text>
+
+      <rect x="600" y="1010" width="120" height="75" rx="8" fill="var(--label-bg)" stroke="#ec4899" stroke-width="1.5"/>
+      <text x="660" y="1045" text-anchor="middle" font-size="13" fill="var(--fg)" font-weight="600">📦 Node/Bun</text>
+      <text x="660" y="1065" text-anchor="middle" font-size="10" fill="var(--text-muted)">20.x / 1.3</text>
+
+      <rect x="740" y="1010" width="120" height="75" rx="8" fill="var(--label-bg)" stroke="#ec4899" stroke-width="1.5"/>
+      <text x="800" y="1045" text-anchor="middle" font-size="13" fill="var(--fg)" font-weight="600">🐳 Docker</text>
+      <text x="800" y="1065" text-anchor="middle" font-size="10" fill="var(--text-muted)">29.x</text>
+
+      <rect x="880" y="1010" width="120" height="75" rx="8" fill="var(--label-bg)" stroke="#ec4899" stroke-width="1.5"/>
+      <text x="940" y="1045" text-anchor="middle" font-size="13" fill="var(--fg)" font-weight="600">🗄️ SQLite</text>
+      <text x="940" y="1065" text-anchor="middle" font-size="10" fill="var(--text-muted)">Memory DB</text>
+
+      <rect x="1020" y="1010" width="120" height="75" rx="8" fill="var(--label-bg)" stroke="#ec4899" stroke-width="1.5"/>
+      <text x="1080" y="1045" text-anchor="middle" font-size="13" fill="var(--fg)" font-weight="600">🖥️ GPU</text>
+      <text x="1080" y="1065" text-anchor="middle" font-size="10" fill="var(--text-muted)">推理加速</text>
+
+      <!-- ===== SIDEBAR: CROSS-CUTTING SYSTEMS ===== -->
+      <rect x="1220" y="100" width="150" height="1010" rx="12" fill="none" stroke="url(#gSide)" stroke-width="3" stroke-dasharray="8,4"/>
+      <text x="1295" y="130" text-anchor="middle" font-size="13" fill="#a78bfa" font-weight="700">横向支撑</text>
+      <text x="1295" y="150" text-anchor="middle" font-size="11" fill="var(--text-muted)">Cross-Cutting</text>
+
+      <!-- Schedule -->
+      <rect x="1240" y="170" width="110" height="70" rx="8" fill="var(--label-bg)" stroke="#a78bfa" stroke-width="1.5"/>
+      <text x="1295" y="200" text-anchor="middle" font-size="12" fill="var(--fg)" font-weight="600">📋 Schedule</text>
+      <text x="1295" y="220" text-anchor="middle" font-size="9" fill="var(--text-muted)">P0/P1/P2</text>
+
+      <rect x="1240" y="260" width="110" height="70" rx="8" fill="var(--label-bg)" stroke="#a78bfa" stroke-width="1.5"/>
+      <text x="1295" y="290" text-anchor="middle" font-size="12" fill="var(--fg)" font-weight="600">🌳 Worktree</text>
+      <text x="1295" y="310" text-anchor="middle" font-size="9" fill="var(--text-muted)">隔离实验</text>
+
+      <rect x="1240" y="350" width="110" height="70" rx="8" fill="var(--label-bg)" stroke="#a78bfa" stroke-width="1.5"/>
+      <text x="1295" y="380" text-anchor="middle" font-size="12" fill="var(--fg)" font-weight="600">🧠 Memory</text>
+      <text x="1295" y="400" text-anchor="middle" font-size="9" fill="var(--text-muted)">长期/短期</text>
+
+      <rect x="1240" y="440" width="110" height="70" rx="8" fill="var(--label-bg)" stroke="#a78bfa" stroke-width="1.5"/>
+      <text x="1295" y="470" text-anchor="middle" font-size="12" fill="var(--fg)" font-weight="600">🔒 Security</text>
+      <text x="1295" y="490" text-anchor="middle" font-size="9" fill="var(--text-muted)">安全边界</text>
+
+      <rect x="1240" y="530" width="110" height="70" rx="8" fill="var(--label-bg)" stroke="#a78bfa" stroke-width="1.5"/>
+      <text x="1295" y="560" text-anchor="middle" font-size="12" fill="var(--fg)" font-weight="600">📊 Logging</text>
+      <text x="1295" y="580" text-anchor="middle" font-size="9" fill="var(--text-muted)">审计追踪</text>
+
+      <!-- Arrows from sidebar to layers -->
+      <line x1="1240" y1="205" x2="1180" y2="205" stroke="#a78bfa" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrowLeft)"/>
+      <line x1="1240" y1="295" x2="1180" y2="295" stroke="#a78bfa" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrowLeft)"/>
+      <line x1="1240" y1="385" x2="1180" y2="385" stroke="#a78bfa" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrowLeft)"/>
+
+      <!-- ===== DATA FLOW ANNOTATIONS ===== -->
+      <text x="50" y="210" font-size="10" fill="var(--text-muted)" transform="rotate(-90,50,210)">用户输入</text>
+      <text x="50" y="630" font-size="10" fill="var(--text-muted)" transform="rotate(-90,50,630)">Tool Call</text>
+      <text x="50" y="960" font-size="10" fill="var(--text-muted)" transform="rotate(-90,50,960)">系统调用</text>
+
+      <!-- Bottom note -->
+      <text x="700" y="1160" text-anchor="middle" font-size="11" fill="var(--text-muted)">Agent = LLM (决策与推理) + ToolShell (工具执行与环境交互) + Permissions (安全可控的权限模型)</text>
+      <text x="700" y="1185" text-anchor="middle" font-size="10" fill="var(--text-muted)">© RemindAI Architecture · 五层分层架构 + 横向支撑系统 · 明暗主题 · 一键导出</text>
+
+    </svg>
+  </div>
+
+  <div class="legend">
+    <span style="font-weight:600;margin-right:8px;">图例:</span>
+    <div class="legend-item"><div class="legend-dot" style="background:#818cf8;"></div> L1 表现层</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#38bdf8;"></div> L2 智能核心层</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#fbbf24;"></div> L3 工具外壳层</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#34d399;"></div> L4 工具生态层</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#f472b6;"></div> L5 基础设施层</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#a78bfa;border-style:dashed;"></div> 横向支撑系统</div>
+  </div>
+</main>
+
+<div class="toast" id="toast">✅ 导出成功！</div>
+
+<script>
+// Theme toggle
+function toggleTheme() {
+  const html = document.documentElement;
+  const current = html.getAttribute('data-theme');
+  html.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark');
+}
+
+// Export
+async function exportDiagram() {
+  const format = document.getElementById('exportFormat').value;
+  const svg = document.getElementById('archDiagram');
+  const container = document.getElementById('diagramContainer');
+
+  if (format === 'svg') {
+    const svgData = new XMLSerializer().serializeToString(svg);
+    const blob = new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + svgData], {type:'image/svg+xml'});
+    download(blob, 'RemindAI_Architecture.svg');
+    return;
+  }
+
+  const svgData = new XMLSerializer().serializeToString(svg);
+  const canvas = document.createElement('canvas');
+  const rect = svg.getBoundingClientRect();
+  const scale = 2;
+  canvas.width = 1400 * scale;
+  canvas.height = 1200 * scale;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(scale, scale);
+
+  const img = new Image();
+  const blob = new Blob([svgData], {type:'image/svg+xml'});
+  const url = URL.createObjectURL(blob);
+
+  img.onload = function() {
+    const bgColor = getComputedStyle(document.documentElement).getPropertyValue('--svg-bg').trim();
+    ctx.fillStyle = bgColor || '#ffffff';
+    ctx.fillRect(0, 0, 1400, 1200);
+    ctx.drawImage(img, 0, 0, 1400, 1200);
+    URL.revokeObjectURL(url);
+
+    const mime = format === 'jpg' ? 'image/jpeg' : `image/${format}`;
+    canvas.toBlob(function(b) {
+      download(b, `RemindAI_Architecture.${format}`);
+    }, mime, 0.95);
+  };
+  img.src = url;
+}
+
+function download(blob, filename) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('✅ 已导出: ' + filename);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function resetZoom() {
+  const container = document.getElementById('diagramContainer');
+  container.style.transform = '';
+}
+
+// Pan & Zoom
+(function() {
+  const container = document.getElementById('diagramContainer');
+  let scale = 1, panX = 0, panY = 0, isPanning = false, startX, startY;
+
+  container.addEventListener('wheel', function(e) {
+    e.preventDefault();
+    const delta = e.deltaY > 0 ? 0.9 : 1.1;
+    scale = Math.min(Math.max(0.3, scale * delta), 5);
+    applyTransform();
+  });
+
+  container.addEventListener('mousedown', function(e) {
+    if (e.target.tagName === 'BUTTON' || e.target.tagName === 'SELECT') return;
+    isPanning = true;
+    startX = e.clientX - panX;
+    startY = e.clientY - panY;
+    container.style.cursor = 'grabbing';
+  });
+
+  window.addEventListener('mousemove', function(e) {
+    if (!isPanning) return;
+    panX = e.clientX - startX;
+    panY = e.clientY - startY;
+    applyTransform();
+  });
+
+  window.addEventListener('mouseup', function() {
+    isPanning = false;
+    container.style.cursor = '';
+  });
+
+  function applyTransform() {
+    container.style.transform = `translate(${panX}px,${panY}px) scale(${scale})`;
+    container.style.transformOrigin = '0 0';
+  }
+})();
+</script>
+</body>
+</html>

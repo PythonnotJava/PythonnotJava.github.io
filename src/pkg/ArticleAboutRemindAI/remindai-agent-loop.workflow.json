@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "RemindAI Agent 对话循环",
+    "subtitle": "从用户输入到最终响应的完整工作流 — Prompt → Context → LLM → Tool Call → Loop",
+    "output": "remindai-agent-loop.html",
+    "viewBox": [740, 720]
+  },
+  "lanes": [
+    { "id": "ui", "label": "用户界面" },
+    { "id": "agent", "label": "Agent 运行时" },
+    { "id": "policy", "label": "权限边界" },
+    { "id": "tools", "label": "工具执行" },
+    { "id": "memory", "label": "记忆与上下文" }
+  ],
+  "nodes": [
+    { "id": "user",        "lane": "ui",     "col": 0, "type": "external",   "label": "用户",          "sublabel": "输入自然语言需求" },
+    { "id": "chat",        "lane": "ui",     "col": 1, "type": "frontend",   "label": "对话窗口",       "sublabel": "Slash命令 · 附件",  "tag": "入口" },
+    { "id": "final",       "lane": "ui",     "col": 5, "type": "backend",    "label": "最终响应",       "sublabel": "答案 · 文件变更 · 图表" },
+
+    { "id": "planner",     "lane": "agent",  "col": 2, "type": "backend",    "label": "Agent Planner",  "sublabel": "System Prompt 注入",  "tag": "决策中枢" },
+    { "id": "router",      "lane": "agent",  "col": 3, "type": "backend",    "label": "Tool Router",    "sublabel": "选择能力 · 组装参数", "tag": "路由" },
+
+    { "id": "approval",    "lane": "policy", "col": 3, "type": "security",   "label": "Approval Gate",  "sublabel": "Normal确认 · Auto通行", "tag": "安全闸门" },
+
+    { "id": "toolcall",    "lane": "tools",  "col": 4, "type": "messagebus", "label": "Tool Call",      "sublabel": "Shell · File · Python · JS", "tag": "执行" },
+    { "id": "external",    "lane": "tools",  "col": 5, "type": "cloud",      "label": "MCP / API",     "sublabel": "外部服务 · 子进程" },
+
+    { "id": "context",     "lane": "memory", "col": 1, "type": "database",   "label": "Context Store",  "sublabel": "Skill注入 · 记忆召回",    "tag": "上下文" },
+    { "id": "trace",       "lane": "memory", "col": 4, "type": "database",   "label": "Trace Log",      "sublabel": "事件记录 · 结果回写" }
+  ],
+  "edges": [
+    { "from": "user",    "to": "chat",        "variant": "default" },
+    { "from": "chat",    "to": "planner",     "label": "用户消息",     "variant": "emphasis", "fromSide": "bottom", "toSide": "top", "route": "drop", "labelDy": 18 },
+    { "from": "planner", "to": "router",      "variant": "default" },
+    { "from": "router",  "to": "approval",    "label": "需要审批?",    "variant": "security", "fromSide": "bottom", "toSide": "top", "route": "drop", "labelSegment": 0, "labelDx": 34, "labelDy": 18 },
+    { "from": "approval","to": "toolcall",    "label": "已批准",       "variant": "emphasis", "fromSide": "bottom", "toSide": "top", "route": "drop", "labelSegment": 1, "labelDy": 14 },
+    { "from": "toolcall","to": "external",    "variant": "default" },
+    { "from": "external","to": "trace",       "label": "记录结果",     "variant": "dashed",  "fromSide": "bottom", "toSide": "bottom", "route": "bottom-channel", "labelSegment": 1 },
+    { "from": "trace",   "to": "final",       "label": "组装输出",     "variant": "emphasis", "fromSide": "right", "toSide": "right", "route": "outside-right", "labelSegment": 1, "labelDx": -22 },
+    { "from": "planner", "to": "context",     "label": "加载上下文",   "variant": "dashed",  "fromSide": "bottom", "toSide": "top", "route": "drop", "labelSegment": 1 },
+    { "from": "context", "to": "trace",       "label": "写入记忆",     "variant": "dashed",  "labelAt": [380, 560] }
+  ],
+  "cards": [
+    { "dot": "cyan",    "title": "对话循环六阶段", "items": ["1. 用户输入 → 对话窗口接收并组装消息体", "2. Planner 注入 System Prompt + Skill + Context", "3. LLM 返回决策：纯文本回复 OR Tool Call 指令"] },
+    { "dot": "emerald", "title": "Tool Call 子循环", "items": ["4. Router 解析 Tool Call，选择对应工具能力", "5. Approval Gate 根据模式决定确认/放行", "6. 工具执行 → 结果捕获 → 回写 Trace → 循环回 Planner"] },
+    { "dot": "rose",    "title": "关键设计决策", "items": ["Context Store 在每次循环开始时注入最新上下文", "Approval Gate 是 Normal/Auto 模式的切换点", "Trace Log 同时写入 Memory 实现跨会话持久化"] }
+  ]
+}

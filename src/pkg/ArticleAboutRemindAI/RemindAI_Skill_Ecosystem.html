@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RemindAI Skill & MCP 生态系统图</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1a1a2e; --card-bg: #f8f9fa;
+  --border: #dee2e6; --shadow: rgba(0,0,0,0.08);
+  --svg-bg: #ffffff; --text-muted: #6b7280;
+  --skill-local-fill: #dbeafe; --skill-local-stroke: #3b82f6;
+  --skill-global-fill: #d1fae5; --skill-global-stroke: #10b981;
+  --mcp-fill: #fef3c7; --mcp-stroke: #f59e0b;
+  --tool-fill: #ede9fe; --tool-stroke: #8b5cf6;
+  --sys-fill: #fce7f3; --sys-stroke: #ec4899;
+}
+[data-theme="dark"] {
+  --bg: #0f172a; --fg: #e2e8f0; --card-bg: #1e293b;
+  --border: #334155; --shadow: rgba(0,0,0,0.3);
+  --svg-bg: #0f172a; --text-muted: #94a3b8;
+  --skill-local-fill: #1e3a5f; --skill-local-stroke: #60a5fa;
+  --skill-global-fill: #14532d; --skill-global-stroke: #34d399;
+  --mcp-fill: #5c4b1f; --mcp-stroke: #fbbf24;
+  --tool-fill: #312e81; --tool-stroke: #a78bfa;
+  --sys-fill: #5b1a3a; --sys-stroke: #f472b6;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--fg); transition:background 0.3s,color 0.3s; min-height:100vh; }
+.toolbar { position:sticky; top:0; z-index:100; display:flex; align-items:center; gap:12px; padding:12px 24px; background:var(--card-bg); border-bottom:1px solid var(--border); backdrop-filter:blur(10px); flex-wrap:wrap; }
+.toolbar h1 { font-size:1.25rem; font-weight:700; background:linear-gradient(135deg,#3b82f6,#10b981); -webkit-background-clip:text; -webkit-text-fill-color:transparent; margin-right:auto; }
+.toolbar button,.toolbar select { padding:8px 16px; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--fg); cursor:pointer; font-size:0.875rem; font-weight:500; transition:all 0.2s; }
+.toolbar button:hover { border-color:#3b82f6; color:#3b82f6; }
+main { max-width:1300px; margin:0 auto; padding:24px; }
+.diagram-container { background:var(--svg-bg); border:1px solid var(--border); border-radius:16px; box-shadow:0 4px 24px var(--shadow); overflow-x:auto; padding:20px; }
+.legend { display:flex; flex-wrap:wrap; gap:16px; margin-top:16px; padding:12px 20px; background:var(--card-bg); border-radius:12px; border:1px solid var(--border); font-size:0.8rem; }
+.legend-item { display:flex; align-items:center; gap:6px; }
+.legend-dot { width:14px; height:14px; border-radius:4px; }
+.toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:#3b82f6; color:#fff; padding:10px 24px; border-radius:8px; font-size:0.875rem; opacity:0; transition:opacity 0.3s; pointer-events:none; z-index:200; }
+.toast.show { opacity:1; }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <h1>🛠️ RemindAI Skill & MCP 生态系统</h1>
+  <button onclick="toggleTheme()">🌓 主题</button>
+  <select id="exportFormat"><option value="png">PNG</option><option value="jpeg">JPEG</option><option value="webp">WebP</option><option value="svg">SVG</option></select>
+  <button onclick="exportDiagram()">📥 导出</button>
+  <button onclick="resetZoom()">🔍 重置</button>
+  <span style="font-size:0.75rem;color:var(--text-muted)">滚轮缩放 | 拖拽平移</span>
+</div>
+<main>
+<div class="diagram-container" id="diagramContainer">
+<svg id="mainDiagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 1100" width="1300" height="1100">
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="5" refY="10" orient="auto"><path d="M0,0 L5,10 L10,0" fill="#6b7280"/></marker>
+  <marker id="arrowFlow" markerWidth="10" markerHeight="10" refX="5" refY="10" orient="auto"><path d="M0,0 L5,10 L10,0" fill="#8b5cf6"/></marker>
+  <marker id="arrowGreen" markerWidth="10" markerHeight="10" refX="5" refY="10" orient="auto"><path d="M0,0 L5,10 L10,0" fill="#10b981"/></marker>
+  <filter id="shadow"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-opacity="0.1"/></filter>
+  <filter id="shadowDeep"><feDropShadow dx="0" dy="4" stdDeviation="8" flood-opacity="0.15"/></filter>
+</defs>
+
+<rect width="1300" height="1100" fill="var(--svg-bg)"/>
+
+<text x="650" y="40" text-anchor="middle" font-size="26" font-weight="800" fill="var(--fg)">Skill 系统 & MCP 生态架构</text>
+<text x="650" y="65" text-anchor="middle" font-size="13" fill="var(--text-muted)">项目级技能 · 全局技能 · MCP Servers · 工具链探测 · 知识注入</text>
+
+<!-- ===== CENTER: Agent Core ===== -->
+<rect x="450" y="100" width="400" height="80" rx="12" fill="var(--tool-fill)" stroke="var(--tool-stroke)" stroke-width="3" filter="url(#shadowDeep)"/>
+<text x="650" y="135" text-anchor="middle" font-size="18" font-weight="800" fill="var(--fg)">🤖 RemindAI Agent Core</text>
+<text x="650" y="160" text-anchor="middle" font-size="12" fill="var(--text-muted)">LLM 推理引擎 + System Prompt 组装</text>
+
+<!-- ===== LEFT: PROJECT SKILLS ===== -->
+<rect x="30" y="250" width="550" height="400" rx="14" fill="var(--skill-local-fill)" stroke="var(--skill-local-stroke)" stroke-width="2.5" filter="url(#shadowDeep)"/>
+<rect x="30" y="250" width="550" height="45" rx="14" fill="var(--skill-local-stroke)" opacity="0.15"/>
+<text x="305" y="280" text-anchor="middle" font-size="16" font-weight="700" fill="var(--fg)">📁 项目级技能 (Project-Level Skills)</text>
+<text x="305" y="300" text-anchor="middle" font-size="11" fill="var(--text-muted)">路径: .toolshell/skills/ · 恒定激活 · 跟随工作目录</text>
+
+<!-- Sub: Skill Directory -->
+<rect x="55" y="315" width="500" height="55" rx="8" fill="var(--bg)" stroke="var(--skill-local-stroke)" stroke-width="1.5"/>
+<text x="305" y="340" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">📋 SKILL.md (必需)</text>
+<text x="305" y="358" text-anchor="middle" font-size="10" fill="var(--text-muted)">技能说明 · 触发条件 · 使用指南 · 注入到 System Prompt</text>
+
+<rect x="55" y="385" width="500" height="55" rx="8" fill="var(--bg)" stroke="var(--skill-local-stroke)" stroke-width="1.5"/>
+<text x="305" y="410" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">🔧 tools.json (可选)</text>
+<text x="305" y="428" text-anchor="middle" font-size="10" fill="var(--text-muted)">OpenAI Function 格式 · 自定义工具定义 · 注册到 Agent</text>
+
+<!-- Sub: Skill Examples -->
+<rect x="55" y="455" width="240" height="80" rx="8" fill="var(--bg)" stroke="var(--skill-local-stroke)" stroke-width="1" stroke-dasharray="4,2"/>
+<text x="175" y="482" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">📝 示例: Docx-Skill</text>
+<text x="175" y="502" text-anchor="middle" font-size="10" fill="var(--text-muted)">Pandoc → Markdown → 编辑 → 回写</text>
+<text x="175" y="520" text-anchor="middle" font-size="10" fill="var(--text-muted)">/skill-temp 工作流创建</text>
+
+<rect x="315" y="455" width="240" height="80" rx="8" fill="var(--bg)" stroke="var(--skill-local-stroke)" stroke-width="1" stroke-dasharray="4,2"/>
+<text x="435" y="482" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">🏗️ 示例: Archify-Skill</text>
+<text x="435" y="502" text-anchor="middle" font-size="10" fill="var(--text-muted)">JSON Schema → 渲染 → HTML 图表</text>
+<text x="435" y="520" text-anchor="middle" font-size="10" fill="var(--text-muted)">架构图/流程图/时序图</text>
+
+<!-- Sub: Workflow -->
+<rect x="55" y="550" width="500" height="75" rx="8" fill="var(--bg)" stroke="var(--skill-local-stroke)" stroke-width="1.5"/>
+<text x="305" y="575" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">📌 /skill-temp 工作流 (创建项目级技能)</text>
+<text x="305" y="595" text-anchor="middle" font-size="10" fill="var(--text-muted)">1. 在 .toolshell/skills/ 写 SKILL.md → 2. 可选写 tools.json → 3. 自测 → 恒定激活</text>
+<text x="305" y="613" text-anchor="middle" font-size="10" fill="var(--text-muted)">不装到全局！仅在当前工作目录生效，切换到其他目录后自动消失</text>
+
+<!-- ===== RIGHT: GLOBAL SKILLS ===== -->
+<rect x="720" y="250" width="550" height="400" rx="14" fill="var(--skill-global-fill)" stroke="var(--skill-global-stroke)" stroke-width="2.5" filter="url(#shadowDeep)"/>
+<rect x="720" y="250" width="550" height="45" rx="14" fill="var(--skill-global-stroke)" opacity="0.15"/>
+<text x="995" y="280" text-anchor="middle" font-size="16" font-weight="700" fill="var(--fg)">🌐 全局技能 (Global Skills)</text>
+<text x="995" y="300" text-anchor="middle" font-size="11" fill="var(--text-muted)">路径: Skills/ · 用户手动开关 · 任意工作目录复用</text>
+
+<rect x="745" y="315" width="500" height="55" rx="8" fill="var(--bg)" stroke="var(--skill-global-stroke)" stroke-width="1.5"/>
+<text x="995" y="340" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">📋 SKILL.md (必需)</text>
+<text x="995" y="358" text-anchor="middle" font-size="10" fill="var(--text-muted)">技能说明 · 触发条件 · 使用指南 · 跨项目可复用</text>
+
+<rect x="745" y="385" width="500" height="55" rx="8" fill="var(--bg)" stroke="var(--skill-global-stroke)" stroke-width="1.5"/>
+<text x="995" y="410" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">🔧 tools.json (可选)</text>
+<text x="995" y="428" text-anchor="middle" font-size="10" fill="var(--text-muted)">自定义工具 · 全局注册 · 所有项目可见</text>
+
+<rect x="745" y="455" width="240" height="80" rx="8" fill="var(--bg)" stroke="var(--skill-global-stroke)" stroke-width="1" stroke-dasharray="4,2"/>
+<text x="865" y="482" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">📅 示例: Schedule-Skill</text>
+<text x="865" y="502" text-anchor="middle" font-size="10" fill="var(--text-muted)">P0/P1/P2 任务管理</text>
+<text x="865" y="520" text-anchor="middle" font-size="10" fill="var(--text-muted)">自动拆解·追踪·归档</text>
+
+<rect x="1005" y="455" width="240" height="80" rx="8" fill="var(--bg)" stroke="var(--skill-global-stroke)" stroke-width="1" stroke-dasharray="4,2"/>
+<text x="1125" y="482" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">🔍 示例: System-Skill</text>
+<text x="1125" y="502" text-anchor="middle" font-size="10" fill="var(--text-muted)">环境探测 · PATH 扫描</text>
+<text x="1125" y="520" text-anchor="middle" font-size="10" fill="var(--text-muted)">20+ 工具类别检测</text>
+
+<rect x="745" y="550" width="500" height="75" rx="8" fill="var(--bg)" stroke="var(--skill-global-stroke)" stroke-width="1.5"/>
+<text x="995" y="575" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">📌 /skill-cti 工作流 (创建·测试·安装到全局)</text>
+<text x="995" y="595" text-anchor="middle" font-size="10" fill="var(--text-muted)">1. 在 .toolshell/_staging/ 搭建 → 2. 自测 → 3. toolshell_install_skill 装到全局 Skills/</text>
+<text x="995" y="613" text-anchor="middle" font-size="10" fill="var(--text-muted)">安装后 staging 目录自动清理 · 全局技能出现在技能页由用户管理开关</text>
+
+<!-- ===== BOTTOM: MCP & SYSTEM ===== -->
+<rect x="30" y="700" width="1240" height="220" rx="14" fill="var(--mcp-fill)" stroke="var(--mcp-stroke)" stroke-width="2.5" filter="url(#shadowDeep)"/>
+<rect x="30" y="700" width="1240" height="45" rx="14" fill="var(--mcp-stroke)" opacity="0.15"/>
+<text x="650" y="730" text-anchor="middle" font-size="16" font-weight="700" fill="var(--fg)">🔌 MCP (Model Context Protocol) & 系统工具链探测</text>
+
+<!-- MCP Servers -->
+<rect x="55" y="755" width="370" height="140" rx="10" fill="var(--bg)" stroke="var(--mcp-stroke)" stroke-width="2"/>
+<text x="240" y="785" text-anchor="middle" font-size="15" font-weight="700" fill="var(--fg)">🌍 MCP Servers (外部桥接)</text>
+<line x1="80" y1="795" x2="400" y2="795" stroke="var(--border)" stroke-width="0.5"/>
+<text x="240" y="818" text-anchor="middle" font-size="11" fill="var(--fg)">• Filesystem MCP — 文件系统访问</text>
+<text x="240" y="838" text-anchor="middle" font-size="11" fill="var(--fg)">• GitHub MCP — 仓库操作</text>
+<text x="240" y="858" text-anchor="middle" font-size="11" fill="var(--fg)">• Slack MCP — 消息集成</text>
+<text x="240" y="878" text-anchor="middle" font-size="11" fill="var(--fg)">• Database MCP — SQL 查询</text>
+
+<!-- System Probe -->
+<rect x="455" y="755" width="370" height="140" rx="10" fill="var(--bg)" stroke="var(--mcp-stroke)" stroke-width="2"/>
+<text x="640" y="785" text-anchor="middle" font-size="15" font-weight="700" fill="var(--fg)">🔍 System Probe (环境探测)</text>
+<line x1="480" y1="795" x2="800" y2="795" stroke="var(--border)" stroke-width="0.5"/>
+<text x="640" y="818" text-anchor="middle" font-size="11" fill="var(--fg)">• Runtime: Python, Node, Java, Go, Rust</text>
+<text x="640" y="838" text-anchor="middle" font-size="11" fill="var(--fg)">• Package: npm, pnpm, pip, cargo</text>
+<text x="640" y="858" text-anchor="middle" font-size="11" fill="var(--fg)">• VCS: git, Build: cmake, flutter, dart</text>
+<text x="640" y="878" text-anchor="middle" font-size="11" fill="var(--fg)">• DB: sqlite, psql · 自动注入 System Prompt</text>
+
+<!-- Tool Chain -->
+<rect x="855" y="755" width="390" height="140" rx="10" fill="var(--bg)" stroke="var(--mcp-stroke)" stroke-width="2"/>
+<text x="1050" y="785" text-anchor="middle" font-size="15" font-weight="700" fill="var(--fg)">⛓️ 工具链联动</text>
+<line x1="880" y1="795" x2="1220" y2="795" stroke="var(--border)" stroke-width="0.5"/>
+<text x="1050" y="818" text-anchor="middle" font-size="11" fill="var(--fg)">• Pandoc + python-docx 文档处理</text>
+<text x="1050" y="838" text-anchor="middle" font-size="11" fill="var(--fg)">• Matplotlib/ECharts 图表渲染</text>
+<text x="1050" y="858" text-anchor="middle" font-size="11" fill="var(--fg)">• Flutter/Dart 应用编译</text>
+<text x="1050" y="878" text-anchor="middle" font-size="11" fill="var(--fg)">• Git Worktree 隔离实验</text>
+
+<!-- ===== ARROWS ===== -->
+<!-- Agent -> Project Skills -->
+<path d="M470,180 Q300,180 305,250" fill="none" stroke="#3b82f6" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="370" y="200" font-size="10" fill="#3b82f6">注入 Skill 上下文</text>
+
+<!-- Agent -> Global Skills -->
+<path d="M830,180 Q1000,180 995,250" fill="none" stroke="#10b981" stroke-width="2.5" marker-end="url(#arrowGreen)"/>
+<text x="930" y="200" font-size="10" fill="#10b981">注入 Skill 上下文</text>
+
+<!-- Agent -> MCP -->
+<line x1="650" y1="180" x2="650" y2="700" stroke="#f59e0b" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="670" y="440" font-size="10" fill="#f59e0b">MCP 工具发现</text>
+
+<!-- Project -> Global (upgrade) -->
+<path d="M580,450 Q660,450 720,450" fill="none" stroke="#10b981" stroke-width="2" stroke-dasharray="6,3" marker-end="url(#arrowGreen)"/>
+<text x="650" y="440" text-anchor="middle" font-size="10" fill="#10b981">/skill-cti 提升</text>
+
+<!-- Decision box at top right -->
+<rect x="1040" y="100" width="230" height="100" rx="10" fill="var(--bg)" stroke="var(--skill-global-stroke)" stroke-width="1.5" filter="url(#shadow)"/>
+<text x="1155" y="128" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">🤔 技能去向决策</text>
+<line x1="1060" y1="138" x2="1250" y2="138" stroke="var(--border)" stroke-width="0.5"/>
+<text x="1155" y="158" text-anchor="middle" font-size="10" fill="var(--fg)">没说命令 → 项目级 (默认)</text>
+<text x="1155" y="176" text-anchor="middle" font-size="10" fill="var(--fg)">/skill-temp → 项目级</text>
+<text x="1155" y="194" text-anchor="middle" font-size="10" fill="var(--fg)">/skill-cti → 全局</text>
+
+<!-- Bottom annotation -->
+<text x="650" y="960" text-anchor="middle" font-size="11" fill="var(--text-muted)">核心原则: 默认局部 → 项目级技能恒定激活跟随工作目录 · 显式全局 → /skill-cti 三步闭环 (创建→测试→安装)</text>
+<text x="650" y="985" text-anchor="middle" font-size="11" fill="var(--text-muted)">Skill 注入: SKILL.md → System Prompt 拼接 · tools.json → OpenAI Function 注册 · MCP → 标准化工具协议</text>
+<text x="650" y="1015" text-anchor="middle" font-size="12" fill="var(--fg)" font-weight="600">Agent 能力 = LLM 推理 + Skills (知识注入) + MCP (工具扩展) + System Probe (环境感知)</text>
+
+</svg>
+</div>
+<div class="legend">
+  <span style="font-weight:600;margin-right:8px;">图例:</span>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--skill-local-fill);border:2px solid var(--skill-local-stroke);"></div> 项目级技能 (.toolshell/skills/)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--skill-global-fill);border:2px solid var(--skill-global-stroke);"></div> 全局技能 (Skills/)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--mcp-fill);border:2px solid var(--mcp-stroke);"></div> MCP & 工具链</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--tool-fill);border:2px solid var(--tool-stroke);"></div> Agent 核心</div>
+</div>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+function toggleTheme(){const h=document.documentElement;h.setAttribute('data-theme',h.getAttribute('data-theme')==='dark'?'light':'dark');}
+async function exportDiagram(){
+  const f=document.getElementById('exportFormat').value;
+  const svg=document.getElementById('mainDiagram');
+  if(f==='svg'){const d=new XMLSerializer().serializeToString(svg);const b=new Blob(['<?xml version="1.0"?>\n'+d],{type:'image/svg+xml'});download(b,'RemindAI_SkillEcosystem.svg');return;}
+  const c=document.createElement('canvas');c.width=2600;c.height=2200;
+  const ctx=c.getContext('2d');ctx.scale(2,2);
+  const d=new XMLSerializer().serializeToString(svg);
+  const b=new Blob([d],{type:'image/svg+xml'});const u=URL.createObjectURL(b);
+  const img=new Image();
+  img.onload=function(){ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--svg-bg').trim()||'#fff';ctx.fillRect(0,0,1300,1100);ctx.drawImage(img,0,0,1300,1100);URL.revokeObjectURL(u);c.toBlob(function(bl){download(bl,`RemindAI_SkillEcosystem.${f}`);},`image/${f==='jpeg'?'jpeg':f}`,0.95);};
+  img.src=u;
+}
+function download(b,f){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f;a.click();URL.revokeObjectURL(a.href);document.getElementById('toast').textContent='✅ 已导出: '+f;document.getElementById('toast').classList.add('show');setTimeout(()=>document.getElementById('toast').classList.remove('show'),2000);}
+function resetZoom(){document.getElementById('diagramContainer').style.transform='';}
+(function(){const c=document.getElementById('diagramContainer');let s=1,px=0,py=0,ip=0,sx,sy;c.addEventListener('wheel',function(e){e.preventDefault();s=Math.min(Math.max(0.3,s*(e.deltaY>0?0.9:1.1)),5);c.style.transform=`translate(${px}px,${py}px) scale(${s})`;c.style.transformOrigin='0 0';});c.addEventListener('mousedown',function(e){if(e.target.tagName==='BUTTON'||e.target.tagName==='SELECT')return;ip=1;sx=e.clientX-px;sy=e.clientY-py;c.style.cursor='grabbing';});window.addEventListener('mousemove',function(e){if(!ip)return;px=e.clientX-sx;py=e.clientY-sy;c.style.transform=`translate(${px}px,${py}px) scale(${s})`;c.style.transformOrigin='0 0';});window.addEventListener('mouseup',function(){ip=0;c.style.cursor='';});})();
+</script>
+</body>
+</html>

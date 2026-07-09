@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "RemindAI Agent Run 生命周期",
+    "subtitle": "从任务入队到最终退出的完整状态机 — 中断等待 · 恢复循环 · 终态出口",
+    "output": "remindai-agent-lifecycle.html",
+    "viewBox": [980, 660]
+  },
+  "lanes": [
+    { "id": "main", "label": "主生命周期" },
+    { "id": "waiting", "label": "中断等待" },
+    { "id": "terminal", "label": "终态出口" }
+  ],
+  "states": [
+    { "id": "queued",    "type": "start",    "label": "任务入队",   "sublabel": "接收用户请求",       "lane": "main",     "col": 0, "step": "01", "tag": "入口" },
+    { "id": "planning",  "type": "active",   "label": "分析规划",   "sublabel": "注入 Prompt · 召回记忆", "lane": "main",  "col": 1, "step": "02", "tag": "决策" },
+    { "id": "executing", "type": "active",   "label": "工具执行",   "sublabel": "ToolShell 调度 · 并行/串行", "lane": "main", "col": 2, "step": "03", "tag": "核心" },
+    { "id": "reviewing", "type": "decision", "label": "结果审查",   "sublabel": "校验输出 · 质量门",    "lane": "main",     "col": 3, "step": "04", "tag": "校验" },
+    { "id": "completed", "type": "success",  "label": "任务完成",   "sublabel": "返回最终响应",        "lane": "main",     "col": 4, "step": "05", "tag": "完成" },
+
+    { "id": "approval",  "type": "waiting",  "label": "等待审批",   "sublabel": "Normal 模式确认",     "lane": "waiting",  "col": 0, "tag": "暂停" },
+    { "id": "blocked",   "type": "waiting",  "label": "等待输入",   "sublabel": "缺少参数 · 用户补充",  "lane": "waiting",  "col": 1, "tag": "阻塞" },
+
+    { "id": "cancelled", "type": "failure",  "label": "用户取消",   "sublabel": "主动终止",           "lane": "terminal", "col": 0, "tag": "终止" },
+    { "id": "timeout",   "type": "failure",  "label": "超时退出",   "sublabel": "执行超限",           "lane": "terminal", "col": 1, "tag": "终止" },
+    { "id": "error",     "type": "failure",  "label": "致命错误",   "sublabel": "不可恢复的异常",      "lane": "terminal", "col": 2, "tag": "终止" }
+  ],
+  "transitions": [
+    { "from": "queued",    "to": "planning",   "variant": "emphasis" },
+    { "from": "planning",  "to": "executing",  "variant": "emphasis" },
+    { "from": "executing", "to": "reviewing",  "variant": "emphasis" },
+    { "from": "reviewing", "to": "completed",  "variant": "emphasis" },
+
+    { "from": "executing", "to": "approval",   "label": "需审批",     "variant": "security", "fromSide": "bottom", "toSide": "top", "route": "straight", "labelDy": 22 },
+    { "from": "reviewing", "to": "blocked",    "label": "缺信息",     "variant": "default",  "route": "drop", "labelDy": 22 },
+
+    { "from": "approval",  "to": "cancelled",  "label": "拒绝",       "variant": "security", "fromSide": "bottom", "toSide": "top", "route": "straight", "labelDy": 22 },
+    { "from": "blocked",   "to": "timeout",    "label": "超时",       "variant": "security", "fromSide": "bottom", "toSide": "top", "route": "straight", "labelDy": 22 },
+    { "from": "executing", "to": "error",      "label": "异常",       "variant": "security", "fromSide": "left", "toSide": "top", "via": [[340, 342], [480, 342]], "labelAt": [460, 356] },
+
+    { "from": "reviewing", "to": "executing",  "label": "修正重试",   "variant": "dashed",  "fromSide": "bottom", "toSide": "bottom", "route": "bottom-channel", "channelY": 420 }
+  ],
+  "cards": [
+    { "dot": "emerald", "title": "主路径 (Happy Path)", "items": ["五个阶段顺序推进：入队→规划→执行→审查→完成", "每个阶段携带 tag 标记当前进度", "完成是生命周期的一个阶段，不是脱离的侧框"] },
+    { "dot": "amber",   "title": "中断与等待", "items": ["审批中断：Normal 模式下暂停执行等待确认", "输入中断：缺少必要参数或上下文，等待用户补充", "中断状态可以恢复到执行阶段继续推进"] },
+    { "dot": "rose",    "title": "终态出口", "items": ["取消：用户主动终止，安全关闭 MCP 连接", "超时：执行时间超过设定阈值自动退出", "致命错误：不可恢复异常，记录日志后退出"] }
+  ]
+}

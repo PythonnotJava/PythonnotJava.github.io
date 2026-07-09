@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RemindAI Agent 工作流 — 论文与架构图表</title>
+<style>
+:root {
+  --bg: #ffffff; --bg2: #f8f9fa; --bg-sidebar: #1a1d23;
+  --text: #1a1d23; --text2: #5f6368; --text-s: #c4c7cc; --text-sa: #fff;
+  --border: #e0e0e0; --accent: #6366f1; --accent-l: #eef2ff;
+  --card-bg: #fff; --card-shadow: 0 1px 3px rgba(0,0,0,.08);
+  --code-bg: #f1f3f4; --bq-border: #6366f1; --bq-bg: #f8f9ff;
+  --table-border: #e8eaed; --table-stripe: #f8f9fa;
+  --hr: #e0e0e0; --header-grad: linear-gradient(135deg,#6366f1,#8b5cf6);
+}
+[data-theme="dark"] {
+  --bg: #1a1d23; --bg2: #22262d; --bg-sidebar: #111318;
+  --text: #e8eaed; --text2: #9aa0a6; --text-s: #9aa0a6; --text-sa: #fff;
+  --border: #3c4043; --accent: #818cf8; --accent-l: #1e1e3a;
+  --card-bg: #22262d; --card-shadow: 0 1px 3px rgba(0,0,0,.3);
+  --code-bg: #2d3139; --bq-border: #818cf8; --bq-bg: #1e1e3a;
+  --table-border: #3c4043; --table-stripe: #252830;
+  --hr: #3c4043; --header-grad: linear-gradient(135deg,#4f46e5,#7c3aed);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text)}
+body{display:flex;overflow:hidden}
+
+.sidebar{width:280px;min-width:280px;height:100vh;background:var(--bg-sidebar);color:var(--text-s);display:flex;flex-direction:column;overflow-y:auto;border-right:1px solid rgba(255,255,255,.06)}
+.sidebar-header{padding:20px 20px 16px;background:var(--header-grad);color:#fff}
+.sidebar-header h2{font-size:16px;font-weight:700}
+.sidebar-header p{font-size:11px;opacity:.8;margin-top:4px}
+.sidebar-section{padding:8px 0}
+.sidebar-section-title{padding:8px 20px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:rgba(255,255,255,.35)}
+.sidebar-item{display:flex;align-items:center;gap:10px;padding:9px 20px;font-size:13px;cursor:pointer;transition:all .15s;border-left:3px solid transparent;color:var(--text-s);text-decoration:none}
+.sidebar-item:hover{background:rgba(255,255,255,.06);color:var(--text-sa)}
+.sidebar-item.active{background:rgba(99,102,241,.18);border-left-color:var(--accent);color:var(--text-sa);font-weight:600}
+.sidebar-item .icon{font-size:15px;width:20px;text-align:center;flex-shrink:0}
+.sidebar-item .badge{font-size:10px;padding:2px 7px;border-radius:10px;background:rgba(255,255,255,.1);margin-left:auto}
+
+.main{flex:1;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.toolbar{display:flex;align-items:center;justify-content:space-between;padding:10px 24px;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0}
+.toolbar-title{font-size:14px;font-weight:600;color:var(--text)}
+.toolbar-actions{display:flex;gap:8px;align-items:center}
+.btn{padding:6px 14px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer;font-size:12px;font-weight:500;transition:all .15s}
+.btn:hover{background:var(--bg2);border-color:var(--accent)}
+.theme-toggle{font-size:17px;cursor:pointer;padding:4px 8px;border-radius:6px;background:none;border:1px solid var(--border)}
+.content{flex:1;overflow-y:auto}
+
+.article{max-width:860px;margin:0 auto;padding:40px 48px 80px}
+.article h1{font-size:28px;font-weight:800;margin-bottom:4px;line-height:1.3}
+.article h2{font-size:20px;font-weight:700;margin:40px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.article h3{font-size:16px;font-weight:700;margin:30px 0 10px}
+.article h4{font-size:14px;font-weight:700;margin:22px 0 8px;color:var(--text2)}
+.article p{font-size:14px;line-height:1.9;margin-bottom:14px}
+.article strong{color:var(--accent)}
+.article code{background:var(--code-bg);padding:2px 6px;border-radius:4px;font-family:'JetBrains Mono','Cascadia Code',monospace;font-size:12.5px}
+.article pre{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:16px 20px;overflow-x:auto;margin-bottom:16px}
+.article pre code{background:none;padding:0;font-size:12px;line-height:1.6}
+.article blockquote{border-left:4px solid var(--bq-border);background:var(--bq-bg);padding:12px 18px;margin-bottom:14px;border-radius:0 6px 6px 0}
+.article blockquote p{margin-bottom:4px;font-size:13px;color:var(--text2)}
+.article ul,.article ol{margin-bottom:14px;padding-left:24px}
+.article li{font-size:14px;line-height:1.9;margin-bottom:4px}
+.article hr{border:none;border-top:1px solid var(--hr);margin:28px 0}
+.article table{width:100%;border-collapse:collapse;margin-bottom:16px;font-size:13px}
+.article th{background:var(--bg2);text-align:left;padding:8px 12px;font-weight:600;border-bottom:2px solid var(--table-border)}
+.article td{padding:8px 12px;border-bottom:1px solid var(--table-border)}
+.article tr:nth-child(even) td{background:var(--table-stripe)}
+.article a{color:var(--accent);text-decoration:none}
+.article a:hover{text-decoration:underline}
+.article img{max-width:100%;border-radius:6px}
+
+.fig-callout{background:var(--card-bg);border:1px solid var(--border);border-radius:10px;padding:16px 20px;margin:20px 0;box-shadow:var(--card-shadow);display:flex;align-items:center;gap:14px;cursor:pointer;transition:all .15s}
+.fig-callout:hover{border-color:var(--accent);box-shadow:0 2px 8px rgba(99,102,241,.15)}
+.fig-callout .fig-icon{width:44px;height:44px;border-radius:10px;background:var(--accent-l);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.fig-callout .fig-info{flex:1}
+.fig-callout .fig-label{font-size:12px;font-weight:700;color:var(--accent);text-transform:uppercase}
+.fig-callout .fig-title{font-size:14px;font-weight:600;margin-top:2px}
+.fig-callout .fig-desc{font-size:12px;color:var(--text2);margin-top:2px}
+.fig-callout .fig-arrow{font-size:18px;color:var(--text2)}
+
+.iframe-container{width:100%;height:calc(100vh - 53px)}
+.iframe-container iframe{width:100%;height:100%;border:none}
+.view-hidden{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
+.view-hidden iframe{width:1px;height:1px}
+@media print{.view-hidden{position:static;width:100%;height:auto;overflow:visible;opacity:1;pointer-events:auto}
+.view-hidden iframe{width:100%;height:650px}}
+
+.meta-block{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:16px 20px;margin-bottom:28px;font-size:13px;color:var(--text2);line-height:1.8}
+.meta-block strong{color:var(--text)}
+
+.toc{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:16px 20px;margin:0 0 28px}
+.toc h3{font-size:14px;margin:0 0 10px;padding:0;border:none}
+.toc ol{padding-left:20px;margin:0}
+.toc li{font-size:13px;line-height:2;margin:0}
+.toc a{color:var(--accent)}
+
+@media(max-width:768px){
+  .sidebar{width:60px;min-width:60px}
+  .sidebar-header{padding:12px 8px}
+  .sidebar-header h2{font-size:11px}
+  .sidebar-header p{display:none}
+  .sidebar-section-title{display:none}
+  .sidebar-item{padding:10px 8px;justify-content:center}
+  .sidebar-item span:not(.icon){display:none}
+  .sidebar-item .badge{display:none}
+  .article{padding:24px 16px 60px}
+}
+
+@media print {
+  .sidebar, .toolbar, .theme-toggle { display: none !important; }
+  body { display: block !important; overflow: visible !important; background: #fff !important; color: #000 !important; }
+  .main { display: block !important; height: auto !important; overflow: visible !important; }
+  .content { overflow: visible !important; height: auto !important; }
+  #view-paper { display: block !important; }
+  .article { padding: 10px 0 !important; max-width: 100% !important; }
+  .article h2 { page-break-after: avoid; }
+  .article h3 { page-break-after: avoid; }
+  .fig-callout { break-inside: avoid; border: 1px solid #ccc !important; background: #f9f9f9 !important; }
+  .meta-block, .toc { break-inside: avoid; }
+  blockquote { break-inside: avoid; }
+  pre { break-inside: avoid; white-space: pre-wrap !important; }
+  table { break-inside: avoid; }
+  .print-diagram { page-break-before: always; break-inside: avoid; }
+  .print-diagram iframe { width: 100%; height: 650px; border: 1px solid #ccc; }
+  .print-diagram .print-label { font-size: 16px; font-weight: 700; margin-bottom: 8px; padding: 4px 0; border-bottom: 2px solid #333; }
+  /* Hide the on-screen only elements */
+  .no-print { display: none !important; }
+}
+
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-header"><h2>RemindAI</h2><p>Agent 工作流论文 &amp; 架构图表</p></div>
+  <div class="sidebar-section"><div class="sidebar-section-title">论文</div>
+    <a class="sidebar-item active" data-view="paper" onclick="switchView('paper')"><span class="icon">📄</span>完整论文</a>
+  </div>
+  <div class="sidebar-section"><div class="sidebar-section-title">架构图表</div>
+    <a class="sidebar-item" data-view="fig1" onclick="switchView('fig1')"><span class="icon">🏗️</span>核心架构<span class="badge">图1</span></a>
+    <a class="sidebar-item" data-view="fig2" onclick="switchView('fig2')"><span class="icon">🔄</span>对话循环<span class="badge">图2</span></a>
+    <a class="sidebar-item" data-view="fig3" onclick="switchView('fig3')"><span class="icon">🔁</span>生命周期<span class="badge">图3</span></a>
+    <a class="sidebar-item" data-view="fig4" onclick="switchView('fig4')"><span class="icon">🧩</span>Skill &amp; MCP<span class="badge">图4</span></a>
+    <a class="sidebar-item" data-view="fig5" onclick="switchView('fig5')"><span class="icon">🧠</span>Memory &amp; Schedule<span class="badge">图5</span></a>
+  </div>
+</aside>
+
+<main class="main">
+<div class="toolbar">
+  <span class="toolbar-title" id="toolbar-title">📄 RemindAI Agent 工作流 — 完整论文</span>
+  <div class="toolbar-actions">
+    <button class="btn" onclick="printAll()">🖨️ 打印全部</button>
+    <button class="theme-toggle" onclick="toggleTheme()" id="theme-btn">☀️</button>
+  </div>
+</div>
+<div class="content" id="content-area">
+
+<!-- ==================== PAPER ==================== -->
+<div id="view-paper" class="article">
+
+<h1>RemindAI Agent 工作流</h1>
+<h2 style="border:none;margin-top:4px;padding:0;font-size:16px;font-weight:500;color:var(--text2)">工具外壳、技能系统与持久记忆的工程实践</h2>
+
+<div class="meta-block">
+<strong>作者：</strong>RemindAI 团队 &nbsp;|&nbsp; <strong>版本：</strong>v1.0 &nbsp;|&nbsp; <strong>日期：</strong>2026年<br>
+<strong>摘要：</strong>本文系统阐述 RemindAI Agent 工作流的设计理念、核心架构与工程实现。RemindAI 提出 <strong>"Agent = LLM（决策推理）+ ToolShell（工具执行）+ Permissions（权限控制）"</strong> 的核心公式，通过五层分层架构（表现层、智能核心层、工具外壳层、工具生态层、基础设施层）和四大横向支撑系统（Memory、Schedule、Worktree、Security），构建了一个可控、可扩展、可记忆的 AI Agent 框架。本文详细分析了 Agent Loop 对话循环的工作机制、ToolShell 工具外壳的设计模式、Skill 技能系统的注入架构、MCP 协议的工具扩展能力、Memory 系统的持久化与召回策略，以及 Schedule 任务管理与 Worktree 隔离实验等关键子系统。
+</div>
+<div class="meta-block" style="margin-top:-12px">
+<strong>关键词：</strong>AI Agent；ToolShell；Agent Loop；Skill 系统；MCP；持久记忆；工作计划管理；权限控制
+</div>
+
+<!-- TOC -->
+<div class="toc">
+<h3>📑 目录</h3>
+<ol>
+<li><a href="#s1">引言</a></li>
+<li><a href="#s2">背景与动机</a></li>
+<li><a href="#s3">核心架构设计</a></li>
+<li><a href="#s4">Agent 对话循环</a></li>
+<li><a href="#s5">ToolShell 工具外壳</a></li>
+<li><a href="#s6">Skill 技能系统</a></li>
+<li><a href="#s7">MCP 模型上下文协议集成</a></li>
+<li><a href="#s8">Memory 记忆系统</a></li>
+<li><a href="#s9">Schedule 计划管理</a></li>
+<li><a href="#s10">Worktree 隔离实验</a></li>
+<li><a href="#s11">权限与安全模型</a></li>
+<li><a href="#s12">System Probe 环境探测</a></li>
+<li><a href="#s13">系统集成与工作流全景</a></li>
+<li><a href="#s14">实践经验与工程教训</a></li>
+<li><a href="#s15">相关工作与对比分析</a></li>
+<li><a href="#s16">未来展望</a></li>
+<li><a href="#s17">结论</a></li>
+</ol></div>
+
+<hr>
+
+<!-- ===== 1. 引言 ===== -->
+<h2 id="s1">1. 引言</h2>
+
+<p>大语言模型（Large Language Model, LLM）的快速发展正在深刻改变软件开发的范式。从早期的代码补全工具到如今能够自主完成复杂编程任务的 AI Agent，开发者与代码之间的关系正在被重新定义。然而，一个令人困惑的现象普遍存在：为什么同样的 API 和模型，有些人能让 Agent 高效地完成从编码到部署的全流程，而另一些人却只能得到无法运行的代码片段？为什么 Claude Code、Codex 等工具在某些场景下表现出色，而在其他场景下却举步维艰？</p>
+
+<p>答案在于：<strong>Agent 不仅仅是 LLM</strong>。一个真正高效的 AI Agent 需要在 LLM 的推理能力之上，构建一套完整的工具执行框架、知识注入系统和权限控制模型。这正是 RemindAI 的设计出发点。</p>
+
+<p>RemindAI 是一个面向软件开发的 AI Agent 框架，其核心公式为：</p>
+
+<blockquote><p><strong>Agent = LLM（决策与推理）+ ToolShell（工具执行与环境交互）+ Permissions（安全可控的权限模型）</strong></p></blockquote>
+
+<p>这个公式看似简单，但其工程实现涉及诸多关键设计决策。本文将从架构设计、核心子系统、工程实践三个维度，系统阐述 RemindAI Agent 工作流的设计理念与实现细节。</p>
+
+<h3>1.1 本文贡献</h3>
+<p>本文的主要贡献包括：</p>
+<ol>
+<li><strong>提出五层分层架构模型</strong>：将 Agent 系统从表现层到基础设施层进行清晰的分层设计，各层职责明确、接口规范。</li>
+<li><strong>系统阐述 Agent Loop 对话循环</strong>：详细分析从用户输入到最终响应的完整工作流，包括 System Prompt 注入、Context 组装、LLM 调用、Tool Call 解析、结果反馈与循环控制。</li>
+<li><strong>设计 ToolShell 工具外壳模式</strong>：提出一种统一的工具执行抽象层，将文件操作、Shell 执行、Python/JS 运行时、并行调用等能力以一致的方式暴露给 LLM。</li>
+<li><strong>构建 Skill 技能注入架构</strong>：设计了项目级技能和全局技能的分层管理体系，通过 SKILL.md 和 tools.json 实现知识的模块化注入。</li>
+<li><strong>实现多层记忆系统</strong>：基于 SQLite 的持久记忆存储，结合可选的向量检索，实现跨会话的知识积累与上下文召回。</li>
+<li><strong>提出 Schedule 任务管理机制</strong>：将大型需求自动拆解为 P0/P1/P2 优先级的子任务，实现自动化的工作计划追踪。</li>
+</ol>
+
+<hr>
+
+<!-- ===== 2. 背景与动机 ===== -->
+<h2 id="s2">2. 背景与动机</h2>
+
+<h3>2.1 "老式 LLM"与 AI Agent</h3>
+
+<p>在 AI Agent 概念兴起之前，开发者使用 LLM 的方式相对简单：将问题描述输入对话框，获取代码或文字回复，然后手动将其集成到项目中。这种模式可称为"老式 LLM"交互模式。它的局限非常明显：</p>
+
+<ul>
+<li><strong>缺乏工具能力</strong>：LLM 只能生成文本，无法直接操作文件系统、执行命令或调用外部 API。</li>
+<li><strong>缺乏上下文持久化</strong>：每次对话相互独立，模型无法"记住"之前的项目约定、技术选型和踩过的坑。</li>
+<li><strong>缺乏环境感知</strong>：模型不知道本地安装了哪些工具、版本是什么、环境变量如何配置。</li>
+<li><strong>缺乏安全控制</strong>：一旦给了 LLM 执行能力，如何在可控的范围内运行成为关键问题。</li>
+</ul>
+
+<p>RemindAI 的诞生源于对这些痛点的切身体会。正如作者所言："我只是一个会使用工具的猴子，把我的方式通过炼化成范式的文档带给 LLM，使其与我的开发环境融合变成了 Agent。"这种将开发者工作流范式化、工具化的思路，构成了 RemindAI 的核心设计哲学。</p>
+
+<h3>2.2 核心洞察</h3>
+
+<p>在构建 RemindAI 的过程中，我们形成了以下核心洞察：</p>
+
+<p><strong>洞察一：LLM 只是决策引擎，不是执行引擎。</strong>你搭配的 API + Key 只是为你提供了决策思维能力，但实际执行仍然调用本地资源（CPU、内存、GPU 等）。Agent 的"行动力"来自于它所连接的工具链。</p>
+
+<p><strong>洞察二：工具链的完整性决定 Agent 的能力上限。</strong>只有安装了对应的开发工具并正确配置环境变量，Agent 才能"理解"开发环境并做出正确的决策。</p>
+
+<p><strong>洞察三：安全不是可选项，而是架构基础。</strong>Normal/Auto 双模式、安全边界检查、文件操作确认机制——这些不是事后添加的"功能"，而是从第一天就嵌入架构的基础设施。</p>
+
+<p><strong>洞察四：记忆是 Agent 进化之路。</strong>没有记忆的 Agent 每次对话都是从零开始。持久化的事实记录、决策记录、错误教训，让 Agent 具备了跨会话学习和进化的能力。</p>
+
+<hr>
+
+<!-- ===== 3. 核心架构设计 ===== -->
+<h2 id="s3">3. 核心架构设计</h2>
+
+<div class="fig-callout" data-view="fig1">
+  <div class="fig-icon">🏗️</div>
+  <div class="fig-info">
+    <div class="fig-label">点击查看</div>
+    <div class="fig-title">图 1: RemindAI 核心架构</div>
+    <div class="fig-desc">五层分层架构（表现层 → 智能核心层 → 工具外壳层 → 工具生态层 → 基础设施层）+ 横向支撑系统</div>
+  </div>
+  <div class="fig-arrow">→</div>
+</div>
+
+<p>RemindAI 采用<strong>五层分层架构 + 横向支撑系统</strong>的设计模式。五层分别是：</p>
+
+<h3>3.1 表现层（Presentation Layer）</h3>
+<p>表现层是用户与 RemindAI 交互的界面，基于 Flutter 框架构建，支持 Desktop 和 Mobile 平台。核心功能包括对话窗口、技能管理面板、设置面板、Markdown 渲染和代码高亮。表现层负责接收用户输入、渲染 Agent 输出，并将用户确认传递给下层。</p>
+
+<h3>3.2 智能核心层（Intelligence Core）</h3>
+<p>智能核心层是 Agent 的"大脑"，负责决策和推理：</p>
+<ul>
+<li><strong>Prompt Engine（提示词引擎）</strong>：负责 System Prompt 的组装，包括 Skill 上下文的拼接、Memory 召回结果的注入、System Probe 结果的嵌入。这是决定 Agent "知道什么"的关键环节。</li>
+<li><strong>Context Manager（上下文管理器）</strong>：负责 Token 预算控制、滑动窗口裁剪和历史压缩摘要。</li>
+<li><strong>LLM Client</strong>：统一的 LLM API 调用层，支持 Anthropic、Gemini、OpenAI 等多种后端。</li>
+</ul>
+
+<h3>3.3 工具外壳层（ToolShell Layer）</h3>
+<p>ToolShell 是 RemindAI 最核心的创新之一——一个统一的工具执行抽象层：</p>
+<ul>
+<li><strong>File Ops</strong>：文件读写、搜索、删除操作</li>
+<li><strong>Shell Exec</strong>：跨平台 Shell 命令执行（Bash / PowerShell / CMD）</li>
+<li><strong>Python Runner</strong>：Python 代码执行，自动捕获 Matplotlib 图表</li>
+<li><strong>JS Runner</strong>：JavaScript/TypeScript 执行，Bun/Node 双运行时</li>
+<li><strong>Parallel Runner</strong>：最多 8 个子调用的并行执行引擎</li>
+</ul>
+
+<h3>3.4 工具生态层（Tool Ecosystem）</h3>
+<p>工具生态层提供了可扩展的能力接入机制：</p>
+<ul>
+<li><strong>Skill Registry</strong>：项目级技能与全局技能的注册、发现、注入</li>
+<li><strong>MCP Client</strong>：模型上下文协议客户端，支持 stdio/SSE/HTTP 三种传输</li>
+<li><strong>Tool Registry</strong>：插件式工具注册框架</li>
+<li><strong>System Probe</strong>：本地开发环境工具链自动探测</li>
+</ul>
+
+<h3>3.5 基础设施层（Infrastructure）</h3>
+<p>基础设施层是 Agent 实际依赖的系统资源：</p>
+<ul>
+<li><strong>Database</strong>：Drift/SQLite 持久化存储</li>
+<li><strong>Memory Store</strong>：基于 Qdrant 向量库 + SQLite 的记忆系统</li>
+<li><strong>App Logger</strong>：Zone 拦截的日志系统</li>
+<li><strong>Isolate Pool</strong>：7 类后台 CPU 密集型任务并行处理</li>
+</ul>
+
+<h3>3.6 横向支撑系统</h3>
+<p>四大横向支撑系统贯穿所有层级：</p>
+<ul>
+<li><strong>Schedule</strong>：P0/P1/P2 任务管理与自动追踪</li>
+<li><strong>Worktree</strong>：基于 Git 的隔离实验环境</li>
+<li><strong>Memory</strong>：长/短期记忆策略（MIND/REMIND）</li>
+<li><strong>Security</strong>：安全边界检查与权限控制</li>
+</ul>
+
+<p>这种"分层 + 横向"的架构设计使得每一层都可以独立演进而互不影响。例如，当需要升级 LLM API 时，只需修改 Layer 2 的相关组件；当需要添加新的工具类型时，只需在 Layer 3 中注册新的 Tool 实现。</p>
+
+<hr>
+
+<!-- ===== 4. Agent 对话循环 ===== -->
+<h2 id="s4">4. Agent 对话循环</h2>
+
+<div class="fig-callout" data-view="fig2">
+  <div class="fig-icon">🔄</div>
+  <div class="fig-info">
+    <div class="fig-label">点击查看</div>
+    <div class="fig-title">图 2: Agent 对话循环流程</div>
+    <div class="fig-desc">Prompt → Context → LLM → Tool Call → Loop：从用户输入到最终响应的完整工作流</div>
+  </div>
+  <div class="fig-arrow">→</div>
+</div>
+
+<p>Agent Loop（对话循环）是 RemindAI 最核心的工作流引擎。</p>
+
+<h3>4.1 循环的七个阶段</h3>
+
+<p><strong>阶段一：用户输入。</strong>用户通过表现层的对话窗口输入自然语言描述的需求。这可以是"帮我写一个 REST API"这样的开发任务，也可以是"解释一下这段代码"这样的理解任务，甚至可以是"把文件夹里的所有图片压缩一下"这样的文件操作任务。</p>
+
+<p><strong>阶段二：System Prompt 组装。</strong>Prompt Engine 将以下内容组装为完整的 System Prompt：</p>
+<ul>
+<li><strong>Skill 上下文</strong>：所有激活的 Skill 的 SKILL.md 内容被拼接进来</li>
+<li><strong>Memory 召回</strong>：如果 REMIND=true，从 memory.db 中检索相关的历史记忆</li>
+<li><strong>System Probe 结果</strong>：本地开发环境的工具链信息（"你可以使用 Python 3.12、Node 20.x、Git 2.45..."）</li>
+<li><strong>工具列表</strong>：当前可用的所有 ToolShell 工具及其参数规范（OpenAI Function Calling 格式）</li>
+<li><strong>工作目录信息</strong>：当前项目路径、文件结构摘要</li>
+<li><strong>Schedule 状态</strong>：当前待办任务的摘要</li>
+</ul>
+
+<p><strong>阶段三：Context Manager 控制。</strong>System Prompt 的内容非常丰富，但 LLM 的上下文窗口是有限且昂贵的资源。Context Manager 负责 Token 预算控制，确保不超出模型的上下文窗口限制，必要时进行滑动窗口裁剪和历史压缩摘要。</p>
+
+<p><strong>阶段四：LLM 调用与决策。</strong>组装完成的完整上下文发送给 LLM API。LLM 返回两种可能的结果：纯文本回复（直接进入阶段七），或 Tool Call 指令（进入阶段五）。Tool Call 指令包含工具名称、参数 JSON，以及 LLM 的推理过程。</p>
+
+<p><strong>阶段五：Tool Call 执行。</strong>Agent Loop 解析 LLM 返回的 Tool Call 指令，提取工具名称和参数，通过 Tool Router 路由到对应的工具实现。Tool Router 根据工具名称选择对应的 ToolShell 能力（File Ops、Shell Exec、Python Runner 等）。</p>
+
+<p><strong>阶段六：结果捕获与存储。</strong>工具执行完成后：</p>
+<ol>
+<li>执行结果（stdout、文件内容、图表图片等）被捕获</li>
+<li>结构化的结果对象（包含状态码、stdout、stderr、图片路径）返回给 Agent Loop</li>
+<li>结果自动存储到 Memory System（类型为 outcome 或 error），为后续对话提供上下文</li>
+</ol>
+
+<p><strong>阶段七：结果反馈与循环控制。</strong>工具执行结果注入 Context，Agent Loop 将更新的上下文再次发送给 LLM。循环在以下条件终止：</p>
+<ul>
+<li>LLM 返回纯文本（没有 Tool Call）</li>
+<li>达到最大循环次数（防止无限循环）</li>
+<li>用户主动中断</li>
+</ul>
+
+<p>整个循环形成一个"回边"，在架构图中以紫色虚线箭头标识。</p>
+
+<h3>4.2 Agent Run 生命周期</h3>
+
+<div class="fig-callout" data-view="fig3">
+  <div class="fig-icon">🔁</div>
+  <div class="fig-info">
+    <div class="fig-label">点击查看</div>
+    <div class="fig-title">图 3: Agent Run 生命周期</div>
+    <div class="fig-desc">五个主阶段 + 三个中断等待状态 + 三个终态出口 + 修正重试回边</div>
+  </div>
+  <div class="fig-arrow">→</div>
+</div>
+
+<p>Agent Run 的生命周期是一个完整的状态机，涵盖从任务入队到最终退出的全部状态。在主生命周期轨道上顺序经过五个阶段：</p>
+<ol>
+<li><strong>任务入队（Queued）</strong>：接收用户请求，分配唯一 Run ID</li>
+<li><strong>分析规划（Planning）</strong>：注入 System Prompt，召回 Memory，拆解 Schedule</li>
+<li><strong>工具执行（Executing）</strong>：ToolShell 调度工具调用，支持并行/串行执行</li>
+<li><strong>结果审查（Reviewing）</strong>：校验输出质量，检查完整性</li>
+<li><strong>任务完成（Completed）</strong>：返回最终响应，写入 outcome 记忆</li>
+</ol>
+
+<p>在 Normal 模式下，执行阶段可能触发<strong>审批中断（Needs Approval）</strong>——此时 Run 进入等待状态，直到用户确认或拒绝。拒绝后 Run 进入终态<strong>取消（Cancelled）</strong>。当缺少必要参数时，审查阶段可能触发<strong>阻塞中断（Blocked）</strong>——等待用户补充后恢复执行，超时则进入终态<strong>超时退出（Expired）</strong>。执行阶段的不可恢复异常直接进入终态<strong>致命错误（Error）</strong>。审查阶段的结果若不满足质量门，可沿修正重试回边（dashed return path）回到执行阶段继续迭代。</p>
+
+<h3>4.3 循环效率优化</h3>
+
+<p><strong>原则一：最小化 LLM 调用。</strong>能在一次 Tool Call 中完成的操作不分多次调用。例如，读取多个文件使用并行调用而非逐个读取。</p>
+
+<p><strong>原则二：上下文压缩。</strong>当 Token 使用接近窗口上限时，Context Manager 自动触发历史压缩：保留 System Prompt 和最近几轮的完整内容，将较早的对话轮次替换为摘要。</p>
+
+<p><strong>原则三：结果标准化。</strong>工具执行的结果以结构化格式返回（包含状态码、stdout、stderr、图片路径等），便于 Agent Loop 解析和下一轮决策。</p>
+
+<hr>
+
+<!-- ===== 5. ToolShell ===== -->
+<h2 id="s5">5. ToolShell 工具外壳</h2>
+
+<p>ToolShell 是 RemindAI 的工具执行抽象层。它的设计目标是：将所有类型的工具执行（文件操作、Shell 命令、Python 代码、JS 代码、MCP 调用）统一为一套一致的接口，让 LLM 无需关心底层执行细节。</p>
+
+<h3>5.1 Python Runner</h3>
+<p>执行 Python 代码并返回结果。这是 RemindAI 最具特色的工具之一，因为它能自动捕获 Matplotlib 图表：当代码调用 <code>plt.show()</code> 或 <code>plt.savefig()</code> 时，图表被自动渲染为 PNG 文件并返回路径。Agent 可以在回复中使用 <code>![描述](路径)</code> 的 Markdown 语法直接展示图表。</p>
+
+<p>在本文的撰写过程中，所有架构图、流程图均为 RemindAI 使用 Python Runner 自动生成。这体现了"Agent 使用自己创建的工具来创建另一个工具"的元能力。</p>
+
+<h3>5.2 JS Runner</h3>
+<p>执行 JavaScript/TypeScript 代码。自动检测可用运行时（优先 Bun，其次 Node），支持 ESM 语法。自动检测 ECharts 等图表库并注入无头渲染，图表自动输出为 PNG。</p>
+
+<h3>5.3 File Ops</h3>
+<p>统一的文件操作接口：读取、写入（create/overwrite/append）、删除、搜索（glob + 内容正则）。所有操作遵守安全边界：禁止操作 <code>.git/</code>、<code>.env</code>、<code>node_modules/</code>、<code>*.pem</code> 等敏感路径。</p>
+
+<h3>5.4 Shell Exec</h3>
+<p>跨平台 Shell 命令执行。Windows 上自动选择 PowerShell（无则降级 CMD），Linux/macOS 上选择 Bash（无则降级 sh）。支持超时控制和 cwd 指定。长时间命令（build、install）有超时保护。</p>
+
+<h3>5.5 Parallel Runner</h3>
+<p>并行子调用引擎：在一次决策中发起多个互不依赖的只读/查询类调用。单批最多 8 个子调用。写/删/执行类工具禁止并行以避免竞态条件。这是提升 Agent 响应速度的关键优化。</p>
+
+<hr>
+
+<!-- ===== 6. Skill ===== -->
+<h2 id="s6">6. Skill 技能系统</h2>
+
+<div class="fig-callout" data-view="fig4">
+  <div class="fig-icon">🧩</div>
+  <div class="fig-info">
+    <div class="fig-label">点击查看</div>
+    <div class="fig-title">图 4: Skill & MCP 生态系统</div>
+    <div class="fig-desc">项目级/全局技能的分层管理 + /skill-temp / /skill-cti 工作流 + MCP 集成</div>
+  </div>
+  <div class="fig-arrow">→</div>
+</div>
+
+<p>Skill 系统是 RemindAI 的知识注入机制。它的核心思想是：<strong>将开发者的领域知识和操作规范"固化"为可复用的技能模块，在每次对话中自动注入 System Prompt</strong>。</p>
+
+<h3>6.1 Skill 分层设计</h3>
+
+<table>
+<tr><th>类型</th><th>位置</th><th>激活方式</th><th>生命周期</th></tr>
+<tr><td><strong>项目级技能</strong></td><td><code>.toolshell/skills/&lt;name&gt;/</code></td><td>恒定激活</td><td>跟随工作目录</td></tr>
+<tr><td><strong>全局技能</strong></td><td><code>Skills/</code></td><td>用户开关</td><td>跨项目复用</td></tr>
+</table>
+
+<p>每个 Skill 目录包含：</p>
+<ul>
+<li><strong>SKILL.md</strong>（必需）：技能说明与使用指南，会被注入到 System Prompt</li>
+<li><strong>tools.json</strong>（可选）：自定义工具定义，按 OpenAI Function Calling 格式声明</li>
+</ul>
+
+<h3>6.2 Skill 工作流命令</h3>
+
+<p><strong>/skill-temp —— 创建项目级技能：</strong>在 <code>.toolshell/skills/</code> 下创建 SKILL.md（和可选的 tools.json），产物恒定激活且仅在该工作目录生效。这是 <strong>默认的技能创建路径</strong>——除非用户明确要求"装到全局"，否则所有新技能都建为项目级。</p>
+
+<p><strong>/skill-cti —— 创建·测试·安装全局技能：</strong>三步闭环流程：</p>
+<ol>
+<li><strong>Create</strong>：在 <code>.toolshell/_staging/</code> 中搭建技能骨架</li>
+<li><strong>Test</strong>：自测验证 SKILL.md 完整性和 tools.json 合法性，跑最小用例</li>
+<li><strong>Install</strong>：调用 <code>toolshell_install_skill</code> 提升为全局技能，清理 staging</li>
+</ol>
+
+<h3>6.3 Skill 的价值</h3>
+<ul>
+<li><strong>知识补全</strong>：为 LLM 提供它可能不知道的最新信息（如新框架的 API 用法）</li>
+<li><strong>规范固化</strong>：将项目编码规范、命名约定、架构决策固化为可复用的文档</li>
+<li><strong>工作流自动化</strong>：将重复的操作流程（如文档转换、图表生成）封装为 Skill</li>
+</ul>
+
+<p>RemindAI 本身携带了多个内置 Skill，例如：</p>
+<ul>
+<li><strong>Archify-Skill</strong>：架构图生成技能，将 JSON 架构描述渲染为自包含的 HTML 图表</li>
+<li><strong>Schedule-Skill</strong>：工作计划管理技能，提供 P0/P1/P2 任务拆解与追踪</li>
+<li><strong>System-Skill</strong>：开发环境探测技能，自动识别本地工具链</li>
+</ul>
+
+<hr>
+
+<!-- ===== 7. MCP ===== -->
+<h2 id="s7">7. MCP 模型上下文协议集成</h2>
+
+<p>MCP（Model Context Protocol）是 Anthropic 提出的标准化协议，用于 LLM 与外部工具和数据源之间的通信。RemindAI 完整实现了 MCP 客户端，支持三种传输方式：</p>
+
+<table>
+<tr><th>传输方式</th><th>适用场景</th><th>特点</th></tr>
+<tr><td><strong>stdio</strong></td><td>本地子进程</td><td>通过 stdin/stdout 通信，零网络开销</td></tr>
+<tr><td><strong>SSE</strong></td><td>远程服务</td><td>Server-Sent Events，支持流式推送</td></tr>
+<tr><td><strong>Streamable HTTP</strong></td><td>Web 服务</td><td>标准 HTTP 协议，兼容性最广</td></tr>
+</table>
+
+<p>在 RemindAI 的架构中，MCP Servers 位于工具生态层（Layer 4），与 Skill 系统和 System Probe 并列。LLM 通过 ToolShell 的工具调用接口访问 MCP 服务，MCP 的响应以标准的工具结果格式返回。</p>
+
+<p>MCP 的引入极大地扩展了 RemindAI 的能力边界。通过 MCP，Agent 可以访问：</p>
+<ul>
+<li>第三方 API 服务（如天气查询、数据库查询）</li>
+<li>专业工具（如图像处理、PDF 解析）</li>
+<li>企业内部系统（如工单系统、知识库）</li>
+<li>社区贡献的 MCP Servers</li>
+</ul>
+
+<hr>
+
+<!-- ===== 8. Memory ===== -->
+<h2 id="s8">8. Memory 记忆系统</h2>
+
+<div class="fig-callout" data-view="fig5">
+  <div class="fig-icon">🧠</div>
+  <div class="fig-info">
+    <div class="fig-title">图 5: Memory & Schedule 数据流全景</div>
+    <div class="fig-desc">Memory 存储/召回流程、MIND/REMIND 策略、Schedule 状态机、Worktree 隔离</div>
+  </div>
+  <div class="fig-arrow">→</div>
+</div>
+
+<p>Memory 系统是 RemindAI 实现"跨会话智能"的关键。没有记忆的 Agent 面临的核心问题：</p>
+<ul>
+<li>每次新对话都从零开始，无法利用之前的经验</li>
+<li>Agent 无法从过去的错误中学习</li>
+<li>重要的架构决策在对话结束后就"消失"了</li>
+<li>跨会话的连续工作流被打断</li>
+</ul>
+
+<h3>8.1 存储模型</h3>
+<p>Memory 系统的存储基于 SQLite 数据库（<code>.toolshell/memory.db</code>），每条记忆包含类型、内容、重要性评分三个核心字段：</p>
+
+<table>
+<tr><th>类型</th><th>含义</th><th>示例</th></tr>
+<tr><td><strong>fact</strong></td><td>用户陈述的事实、项目约定、技术选型</td><td>"项目使用 Riverpod 进行状态管理"</td></tr>
+<tr><td><strong>decision</strong></td><td>做出的决策及原因</td><td>"选择 Drift 而非 Hive，因为需要关系查询"</td></tr>
+<tr><td><strong>context</strong></td><td>项目背景、架构信息</td><td>"项目采用 Clean Architecture，分层为 data/domain/presentation"</td></tr>
+<tr><td><strong>error</strong></td><td>踩过的坑、失败的方案</td><td>"flutter_math_fork 的 FormatException 是已知无害异常"</td></tr>
+<tr><td><strong>outcome</strong></td><td>任务完成结果</td><td>"成功完成架构图生成，产出 5 张 HTML 图表"</td></tr>
+</table>
+
+<h3>8.2 重要性评分</h3>
+<p>记忆系统使用 0.0~1.0 的重要性评分作为核心过滤器。判断标准是：<strong>这条信息 6 个月后还有价值吗？</strong></p>
+<ul>
+<li><strong>0.8~1.0</strong>：核心架构决策、用户强调的偏好、不可逆的技术选型</li>
+<li><strong>0.5~0.7</strong>：一般性上下文、中等重要的事实</li>
+<li><strong>0.1~0.4</strong>：临时信息、琐碎细节</li>
+</ul>
+
+<h3>8.3 召回策略（REMIND）</h3>
+<p>当 <code>memory.json</code> 中 <code>REMIND=true</code> 时，每次新任务开始前 Memory 系统自动触发召回。召回策略有两种：</p>
+<ul>
+<li><strong>SQLite 关键词匹配</strong>：基于 SQLite 的 LIKE 查询进行关键词检索——始终可用</li>
+<li><strong>Qdrant 向量检索</strong>：如果配置了嵌入模型 API，则对记忆生成向量嵌入，使用语义相似度排序——可选启用</li>
+</ul>
+
+<h3>8.4 生命周期策略（MIND）</h3>
+<p><code>memory.json</code> 中的 <code>MIND</code> 字段控制记忆的生命周期策略：</p>
+<ul>
+<li><strong>MIND=true（长期记忆）</strong>：跨会话持久存储，会话结束时记忆保留</li>
+<li><strong>MIND=false（短期记忆）</strong>：会话结束时生成本次会话摘要存为一条 fact，清除其余记忆</li>
+</ul>
+
+<hr>
+
+<!-- ===== 9. Schedule ===== -->
+<h2 id="s9">9. Schedule 计划管理</h2>
+
+<p>Schedule 系统是 RemindAI 的任务管理机制。它的核心思想是：<strong>将用户的自然语言需求自动拆解为结构化的任务列表，按优先级排序，并在执行过程中自动追踪进度。</strong></p>
+
+<h3>9.1 三级优先级体系</h3>
+
+<table>
+<tr><th>级别</th><th>含义</th><th>处理原则</th></tr>
+<tr><td><strong>P0 🔴</strong></td><td>阻塞性 / 紧急</td><td>立即处理，不可被打断</td></tr>
+<tr><td><strong>P1 🟡</strong></td><td>重要但不紧急</td><td>当前 P0 完成后按序执行</td></tr>
+<tr><td><strong>P2 🟢</strong></td><td>一般 / 可延后</td><td>有空再做，不主动提起</td></tr>
+</table>
+
+<h3>9.2 核心操作</h3>
+<p>Schedule 系统提供六个核心操作：</p>
+<ul>
+<li><strong>schedule_add_task</strong>：添加新任务，指定优先级、标签、备注</li>
+<li><strong>schedule_complete</strong>：标记任务完成，移动到已完成区域</li>
+<li><strong>schedule_update</strong>：更新任务描述、优先级或位置</li>
+<li><strong>schedule_delete</strong>：删除不再需要的待办任务</li>
+<li><strong>schedule_review</strong>：生成当前计划的进度报告</li>
+<li><strong>schedule_archive</strong>：归档超过指定天数的已完成条目</li>
+</ul>
+
+<h3>9.3 与 Agent Loop 的集成</h3>
+<p>Schedule 系统与 Agent Loop 紧密集成：</p>
+<ul>
+<li>每次新对话开始时，Schedule 自动加载当前待办摘要并注入 System Prompt</li>
+<li>Agent 每完成一个子任务，自动调用 schedule_complete 标记完成</li>
+<li>执行过程中发现新问题，Agent 自动调用 schedule_add_task 插入新任务</li>
+<li>用户问进度或 P0 完成时，自动生成进度报告</li>
+</ul>
+
+<hr>
+
+<!-- ===== 10. Worktree ===== -->
+<h2 id="s10">10. Worktree 隔离实验</h2>
+
+<p>Worktree 隔离实验是 RemindAI 应对"探索性修改风险"的方案。当 Agent 需要做大范围重构、尝试不确定的实现方案、或升级有兼容风险的依赖时，可以在隔离的 Git 工作树中进行实验——验证通过则合并，不满意则直接丢弃，主工作目录完全不受影响。</p>
+
+<h3>10.1 适用场景</h3>
+<ul>
+<li><strong>大范围重构</strong>：修改数十个文件的架构调整</li>
+<li><strong>尝试性方案</strong>：不确定某个技术方案是否可行</li>
+<li><strong>依赖升级</strong>：升级可能有兼容风险的依赖</li>
+<li><strong>探索性开发</strong>：快速原型验证</li>
+</ul>
+
+<h3>10.2 标准工作流</h3>
+<ol>
+<li><strong>开始隔离</strong>：调用 <code>toolshell_worktree_start</code>，创建独立分支 + 工作树</li>
+<li><strong>正常开发</strong>：在隔离环境中自由修改、测试</li>
+<li><strong>存档节点</strong>：在关键里程碑调用 <code>toolshell_worktree_checkpoint</code> 创建存档点</li>
+<li><strong>审查改动</strong>：调用 <code>toolshell_worktree_diff</code> 查看变更摘要或完整差异</li>
+<li><strong>结束隔离</strong>：
+  <ul>
+  <li>满意 → <code>finish(action="merge")</code>：自动提交，合并回主分支，清理工作树</li>
+  <li>不满意 → <code>finish(action="discard")</code>：直接丢弃，改动全部消失</li>
+  </ul>
+</ol>
+
+<h3>10.3 Checkpoint 存档/回退</h3>
+<p>Checkpoint 是 Worktree 隔离的一个创新特性。在同一个实验分支内，Agent 可以创建多个存档点（如 <code>before-schema-change</code>、<code>after-migration</code>），如果后续步骤走偏了，可以回退到上一个存档点重新尝试，而不必放弃整个实验。</p>
+
+<hr>
+
+<!-- ===== 11. 权限与安全 ===== -->
+<h2 id="s11">11. 权限与安全模型</h2>
+
+<p>安全模型是 RemindAI 架构的重要基石。它提供两种操作模式：</p>
+
+<table>
+<tr><th>模式</th><th>行为</th><th>适用场景</th></tr>
+<tr><td><strong>Normal</strong></td><td>每次写/删/执行前向用户确认</td><td>日常开发，安全优先</td></tr>
+<tr><td><strong>Auto</strong></td><td>完全自主，直接执行所有操作</td><td>信任的操作序列</td></tr>
+</table>
+
+<p>两种模式均遵守<strong>安全边界</strong>，绝对不可操作的路径包括：</p>
+<ul>
+<li><code>.git/</code> 目录</li>
+<li><code>.env</code> / <code>.env.*</code> 文件</li>
+<li><code>node_modules/</code></li>
+<li><code>*.pem</code> / <code>*.key</code> 私钥文件</li>
+<li>项目根目录之外的任何路径</li>
+</ul>
+
+<p>用户可以在 Normal 模式下回复 <code>always</code> 切换为 Auto 模式。Approval Gate 是 Normal/Auto 模式的切换点——在 Normal 模式下，Tool Call 必须经过审批才能执行。</p>
+
+<hr>
+
+<!-- ===== 12. System Probe ===== -->
+<h2 id="s12">12. System Probe 环境探测</h2>
+
+<p>System Probe 是 RemindAI 的"感官系统"——它探测本地开发环境中安装了哪些工具、版本是什么、环境变量如何配置，并将这些信息注入 System Prompt。这让 LLM 能够精准地知道"我能用什么"。</p>
+
+<p>探测类别包括：运行时（Python、Node、Bun、Dart）、包管理器（npm、pnpm、yarn、pip、cargo）、版本控制（git）、构建工具、容器工具、搜索工具、编辑器、数据库、网络工具等。</p>
+
+<p>这种详细的工具链信息让 LLM 能够做出精准的"用什么"决策。例如，当需要安装依赖时，LLM 知道应该用 <code>pnpm</code> 而非 <code>npm</code>（因为探测结果显示 pnpm 版本更高）；当需要图表渲染时，LLM 知道可以使用 Python + Matplotlib（因为确认了 Python 3.12 可用）。</p>
+
+<hr>
+
+<!-- ===== 13. 系统集成 ===== -->
+<h2 id="s13">13. 系统集成与工作流全景</h2>
+
+<p>将以上所有子系统串联起来，RemindAI 的完整工作流如下：</p>
+
+<ol>
+<li>用户输入需求</li>
+<li>Prompt Engine 组装 System Prompt（Skill + Memory + System Probe + 工具列表 + Schedule）</li>
+<li>Context Manager 控制 Token 预算</li>
+<li>LLM 返回决策（纯文本回复 OR Tool Call 指令）</li>
+<li>如果是纯文本，直接返回给用户</li>
+<li>如果是 Tool Call：Permission Gate 检查 → 安全边界检查 → ToolShell 执行 → 结果存储到 Memory → 结果注入 Context → 回到步骤 4</li>
+</ol>
+
+<p>在整个过程中：</p>
+<ul>
+<li>大型需求通过 Schedule 自动拆解为 P0/P1/P2 任务</li>
+<li>探索性修改通过 Worktree 在隔离环境中进行</li>
+<li>关键信息通过 Memory 系统持久化到 SQLite（可选 Qdrant 向量索引）</li>
+<li>做出的架构决策自动记录为 memory_store (decision)</li>
+<li>踩过的坑自动记录为 memory_store (error)</li>
+</ul>
+
+<hr>
+
+<!-- ===== 14. 实践经验 ===== -->
+<h2 id="s14">14. 实践经验与工程教训</h2>
+
+<h3>14.1 实践案例：音乐播放器开发</h3>
+<p>作者手动编写了一个 8000 多行的音乐播放器，花了半个月时间。而用 RemindAI 开发同样的功能，只用了 <strong>10 分钟、2000 多行代码、8 毛钱的 DeepSeek V4 Pro API 费用</strong>。这背后是 Flutter CLI + Dart 编译器 + Android SDK 完整工具链的支持，以及项目规范和架构指导通过 Skill 系统的注入。</p>
+
+<p>这个案例并非说明"AI 取代了开发者"，而是展示了：<strong>当 Agent 拥有完整的工具链和正确的上下文时，它能将开发效率提升数个数量级。</strong></p>
+
+<h3>14.2 工程教训</h3>
+
+<p><strong>教训一：Token 预算管理是关键。</strong>在 System Prompt 中放太多 Skill 和 Memory 会导致 Token 超支，反而降低 Agent 性能。需要精心的"上下文预算"管理：只注入最相关的 Skill，只召回最重要的 Memory，必要时使用摘要而非原文。</p>
+
+<p><strong>教训二：Normal 模式不可省略。</strong>即使是资深开发者，在让 Agent 执行批量删除、大规模重构等操作时，Normal 模式的确认机制可以避免灾难性后果。</p>
+
+<p><strong>教训三：错误记忆比成功记忆更有价值。</strong>很多开发者倾向于只记录成功的 outcome，而忽略了失败的 error 教训。事实上，一次踩坑的经验往往比十次成功的经验更有价值——它帮助 Agent 避免重复同样的错误。</p>
+
+<h3>14.3 常见反模式</h3>
+<ul>
+<li><strong>过度 Skill 化</strong>：为每个小功能都创建 Skill，导致 System Prompt 过长，反而降低性能。Skill 应该覆盖"重复出现的模式"，而非"一次性任务"。</li>
+<li><strong>忽略错误记忆</strong>：只记录成功的结果（outcome），不记录失败的教训（error）。错误记忆往往比成功记忆更有价值。</li>
+<li><strong>P0 泛滥</strong>：将所有任务都标记为 P0，导致优先级体系失效。P0 应该是真正的阻塞性问题。</li>
+</ul>
+
+<hr>
+
+<!-- ===== 15. 相关工作 ===== -->
+<h2 id="s15">15. 相关工作与对比分析</h2>
+
+<table>
+<tr><th>维度</th><th>AutoGPT / BabyAGI</th><th>Claude Code / Codex CLI</th><th>RemindAI</th></tr>
+<tr><td><strong>任务管理</strong></td><td>自主链式分解</td><td>—</td><td>Schedule P0/P1/P2</td></tr>
+<tr><td><strong>工具执行</strong></td><td>插件式</td><td>内置 CLI</td><td>ToolShell 统一抽象</td></tr>
+<tr><td><strong>知识注入</strong></td><td>—</td><td>有限自定义</td><td>Skill 分层 + MCP</td></tr>
+<tr><td><strong>记忆系统</strong></td><td>向量数据库</td><td>会话级</td><td>SQLite + Qdrant + MIND/REMIND</td></tr>
+<tr><td><strong>安全模型</strong></td><td>基础权限</td><td>确认机制</td><td>Normal/Auto + 安全边界</td></tr>
+<tr><td><strong>隔离实验</strong></td><td>—</td><td>—</td><td>Git Worktree + Checkpoint</td></tr>
+<tr><td><strong>环境感知</strong></td><td>—</td><td>内置规则</td><td>System Probe 自动探测</td></tr>
+</table>
+
+<p>AutoGPT 和 BabyAGI 是早期的自主 Agent 框架，强调链式思考和自主任务分解。RemindAI 借鉴了它们的任务分解思想（体现在 Schedule 系统中），但在工具执行抽象、安全模型、记忆策略等方面做出了显著改进。</p>
+
+<p>Claude Code 和 Codex CLI 是当前最流行的 AI 编程助手。它们在代码生成方面表现出色，但在工具链管理、知识注入、跨会话记忆等方面仍有局限。RemindAI 的 ToolShell + Skill + Memory 三位一体设计，提供了一种更系统化的解决方案。</p>
+
+<hr>
+
+<!-- ===== 16. 未来展望 ===== -->
+<h2 id="s16">16. 未来展望</h2>
+
+<h3>16.1 多 Agent 协作</h3>
+<p>当前 RemindAI 是单 Agent 模式。未来的一个重要方向是<strong>多 Agent 协作</strong>：一个"架构 Agent"负责拆解需求和设计系统架构，一个"开发 Agent"负责编码实现，一个"测试 Agent"负责验证。Agent 之间通过共享的 Memory 和 Schedule 进行协调。</p>
+
+<h3>16.2 可视化 Skill 编辑器</h3>
+<p>当前的 Skill 和 Schedule 主要通过文本配置。一个可视化的拖拽式编辑器可以让非技术用户也能创建和定制 Agent 工作流。</p>
+
+<h3>16.3 更强的上下文管理</h3>
+<p>随着 LLM 上下文窗口的不断扩大（从 4K 到 128K 再到 1M+），Context Manager 需要更精细的"注意力预算"管理：不是简单地裁剪，而是根据内容的重要性动态分配 Token。</p>
+
+<h3>16.4 联邦式 Memory</h3>
+<p>当前 Memory 是本地化的（SQLite + Qdrant）。未来可以将 Memory 扩展为联邦式架构：个人私有记忆保留在本地，团队共享记忆同步到中心节点，社区公共记忆通过 MCP 协议接入。</p>
+
+<hr>
+
+<!-- ===== 17. 结论 ===== -->
+<h2 id="s17">17. 结论</h2>
+
+<p>本文系统阐述了 RemindAI Agent 工作流的设计理念、核心架构与工程实现。我们提出了 <strong>"Agent = LLM + ToolShell + Permissions"</strong> 的核心公式，并通过五层分层架构和四大横向支撑系统将其工程化。</p>
+
+<p>核心贡献包括：</p>
+<ol>
+<li><strong>五层分层架构</strong>：表现层 → 智能核心层 → 工具外壳层 → 工具生态层 → 基础设施层，清晰的职责分离使得每一层可以独立演进。</li>
+<li><strong>Agent Loop 对话循环</strong>：七阶段循环（输入→组装→控制→调用→执行→捕获→反馈），形成了完整的"思考-行动-观察"闭环。</li>
+<li><strong>Memory 记忆系统</strong>：基于 SQLite 的持久记忆 + 可选的向量检索 + MIND/REMIND 灵活策略，让 Agent 具备了跨会话的学习和进化能力。</li>
+<li><strong>Schedule 计划管理</strong>：P0/P1/P2 优先级体系 + 自动拆解追踪，将 Agent 从"执行者"提升为"项目管理者"。</li>
+<li><strong>Skill 技能注入</strong>：项目级/全局技能的分层管理 + /skill-temp 和 /skill-cti 工作流，实现了知识的模块化和可复用。</li>
+<li><strong>Worktree 隔离实验</strong>：基于 Git 的隔离工作树 + Checkpoint 存档/回退机制，让探索性开发零风险。</li>
+</ol>
+
+<p>在架构设计上，五层分层架构提供了清晰的职责分离，而横向支撑系统（Schedule、Worktree、Memory、Security、Logging）则为各层提供了非功能性的保障。这种"分层 + 横向"的架构模式，使得 RemindAI 既保持了系统各部分的独立性，又确保了整体的一致性。</p>
+
+<p>通过实际案例验证，RemindAI 能够在保持安全可控的前提下，显著提升 AI 辅助软件开发的效率与质量。我们相信，随着 LLM 能力的持续提升和工具生态的日益丰富，以 RemindAI 为代表的 Agent 框架将在软件开发领域发挥越来越重要的作用。</p>
+
+<hr>
+
+<blockquote>
+<p><strong>📊 图表索引</strong></p>
+<p>
+<a href="javascript:void(0)" onclick="switchView('fig1')"><strong>图 1</strong>: RemindAI 核心架构 — 五层分层 + 横向支撑</a><br>
+<a href="javascript:void(0)" onclick="switchView('fig2')"><strong>图 2</strong>: Agent 对话循环流程 — Prompt → Context → LLM → Tool Call</a><br>
+<a href="javascript:void(0)" onclick="switchView('fig3')"><strong>图 3</strong>: Agent Run 生命周期 — 状态机与终态出口</a><br>
+<a href="javascript:void(0)" onclick="switchView('fig4')"><strong>图 4</strong>: Skill & MCP 生态系统</a><br>
+<a href="javascript:void(0)" onclick="switchView('fig5')"><strong>图 5</strong>: Memory & Schedule 数据流全景</a>
+</p>
+<p>所有图表均为自包含 HTML 文件，支持明暗主题切换和 PNG/JPEG/WebP/SVG 导出。点击左侧导航栏或文中卡片即可查看。</p>
+</blockquote>
+
+<p style="text-align:center;color:var(--text2);font-size:12px;margin-top:40px"><em>本文由 RemindAI Agent 辅助撰写。所有架构图均为 RemindAI Agent 使用 Archify 技能自动生成。</em></p>
+
+</div>
+<!-- END PAPER -->
+
+<!-- FIGURE IFRAMES (hidden offscreen but loaded) -->
+<div id="view-fig1" class="iframe-container view-hidden"><iframe src="remindai-core-architecture.html" title="核心架构" loading="lazy"></iframe></div>
+<div id="view-fig2" class="iframe-container view-hidden"><iframe src="remindai-agent-loop.html" title="对话循环" loading="lazy"></iframe></div>
+<div id="view-fig3" class="iframe-container view-hidden"><iframe src="remindai-agent-lifecycle.html" title="生命周期" loading="lazy"></iframe></div>
+<div id="view-fig4" class="iframe-container view-hidden"><iframe src="remindai-skill-ecosystem.html" title="Skill & MCP" loading="lazy"></iframe></div>
+<div id="view-fig5" class="iframe-container view-hidden"><iframe src="remindai-memory-schedule.html" title="Memory & Schedule" loading="lazy"></iframe></div>
+
+</div></main>
+
+<script>
+const titles={paper:'📄 RemindAI Agent 工作流 — 完整论文',fig1:'🏗️ 图1: 核心架构 — 五层分层+横向支撑',fig2:'🔄 图2: Agent对话循环',fig3:'🔁 图3: Agent Run生命周期',fig4:'🧩 图4: Skill & MCP生态系统',fig5:'🧠 图5: Memory & Schedule数据流'};
+function switchView(v){
+  document.querySelectorAll('.sidebar-item').forEach(e=>e.classList.remove('active'));
+  document.querySelector('[data-view="'+v+'"]').classList.add('active');
+  document.querySelectorAll('[id^="view-"]').forEach(e=>{e.classList.add('view-hidden');e.classList.remove('view-active')});
+  var t=document.getElementById('view-'+v);if(t){t.classList.remove('view-hidden');t.classList.add('view-active')}
+  document.getElementById('toolbar-title').textContent=titles[v]||'';
+  localStorage.setItem('remindai-view',v);
+}
+document.addEventListener('click',function(e){var c=e.target.closest('.fig-callout');if(c&&c.dataset.view)switchView(c.dataset.view)});
+function toggleTheme(){
+  var h=document.documentElement,c=h.getAttribute('data-theme'),n=c==='dark'?'light':'dark';
+  h.setAttribute('data-theme',n);document.getElementById('theme-btn').textContent=n==='dark'?'🌙':'☀️';
+  localStorage.setItem('remindai-theme',n);
+}
+function printAll(){
+  // Build a complete print document with paper + all diagrams
+  var w=window.open('','_blank','width=900,height=700');
+  var paper=document.getElementById('view-paper').cloneNode(true);
+  // Remove the TOC links' href for print cleanliness
+  paper.querySelectorAll('.toc a').forEach(a=>{a.removeAttribute('href');a.style.color='#000';a.style.textDecoration='none'});
+  // Remove fig-callout onclick behavior hints
+  paper.querySelectorAll('.fig-callout').forEach(c=>{c.style.cursor='default';c.querySelector('.fig-arrow').textContent=''});
+  
+  var html='<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><title>RemindAI Agent 工作流 — 全文打印</title>';
+  html+='<style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:20px;color:#000;background:#fff;line-height:1.8}';
+  html+='h1{font-size:24px}h2{font-size:18px;border-bottom:1px solid #ccc;padding-bottom:4px;margin-top:28px}h3{font-size:15px}';
+  html+='code{background:#f0f0f0;padding:1px 5px;border-radius:3px;font-size:12px}pre{background:#f5f5f5;padding:12px;border-radius:6px;overflow-x:auto;font-size:12px}';
+  html+='blockquote{border-left:3px solid #6366f1;background:#f8f9ff;padding:8px 14px;margin:12px 0}';
+  html+='table{border-collapse:collapse;width:100%;margin:12px 0}th,td{border:1px solid #ddd;padding:6px 10px;text-align:left;font-size:13px}th{background:#f0f0f0}';
+  html+='.meta-block{background:#f9f9f9;border:1px solid #ddd;padding:10px 14px;margin:12px 0;font-size:13px}';
+  html+='.fig-callout{border:1px solid #ccc;padding:10px 14px;margin:12px 0;background:#fafafa}';
+  html+='.print-diagram{page-break-before:always;margin-top:20px}';
+  html+='.print-diagram .print-label{font-size:16px;font-weight:700;margin-bottom:6px;padding-bottom:4px;border-bottom:2px solid #333}';
+  html+='img{max-width:100%}';
+  html+='@media print{body{padding:0}.print-diagram{page-break-before:always}}</style></head><body>';
+  
+  html+='<h1>RemindAI Agent 工作流</h1><p style="color:#666">工具外壳、技能系统与持久记忆的工程实践</p>';
+  html+=paper.innerHTML;
+  
+  // Add diagram sections
+  var diagrams=[
+    {label:'图 1: RemindAI 核心架构 — 五层分层 + 横向支撑系统',src:'remindai-core-architecture.html'},
+    {label:'图 2: Agent 对话循环 — Prompt → Context → LLM → Tool Call',src:'remindai-agent-loop.html'},
+    {label:'图 3: Agent Run 生命周期 — 状态机与终态出口',src:'remindai-agent-lifecycle.html'},
+    {label:'图 4: Skill & MCP 生态系统',src:'remindai-skill-ecosystem.html'},
+    {label:'图 5: Memory & Schedule 数据流全景',src:'remindai-memory-schedule.html'}
+  ];
+  
+  diagrams.forEach(function(d){
+    html+='<div class="print-diagram"><div class="print-label">'+d.label+'</div>';
+    html+='<iframe src="'+d.src+'" style="width:100%;height:620px;border:1px solid #ddd"></iframe></div>';
+  });
+  
+  html+='</body></html>';
+  w.document.write(html);
+  w.document.close();
+  
+  // Wait for iframes to load then print
+  var iframes=w.document.querySelectorAll('iframe');
+  if(iframes.length===0){setTimeout(function(){w.print()},400);}
+  else{
+    var loaded=0;
+    function checkDone(el){
+      if(el&&el.dataset && el.dataset.done)return;
+      if(el&&el.dataset)el.dataset.done='1';
+      loaded++;
+      if(loaded>=iframes.length){setTimeout(function(){w.print()},600);}
+    }
+    iframes.forEach(function(f){
+      // If already loaded (cached), mark done immediately
+      if(f.contentDocument&&f.contentDocument.readyState==='complete'){checkDone(f)}
+      else{f.onload=function(){checkDone(f)}}
+      // Fallback: force print after 4s
+      setTimeout(function(){if(!f.dataset.done)checkDone(f)},4000);
+    });
+  }
+}
+
+(function(){
+  var t=localStorage.getItem('remindai-theme');
+  if(t){document.documentElement.setAttribute('data-theme',t);document.getElementById('theme-btn').textContent=t==='dark'?'🌙':'☀️'}
+  else if(window.matchMedia('(prefers-color-scheme:dark)').matches){document.documentElement.setAttribute('data-theme','dark');document.getElementById('theme-btn').textContent='🌙'}
+  // Show paper by default (remove view-hidden)
+  document.getElementById('view-paper').classList.remove('view-hidden');
+  document.getElementById('view-paper').classList.add('view-active');
+  var sv=localStorage.getItem('remindai-view');
+  if(sv&&sv!=='paper')switchView(sv);
+})();
+</script>
+</body>
+</html>
