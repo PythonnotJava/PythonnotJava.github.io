@@ -136,6 +136,17 @@ mindmap
         QdrantService 向量语义
         SQLite 持久备份
         ProjectConfig 项目配置
+      知识库系统
+        KnowledgeBase 多库配置
+        KbIndexer 文档分块索引
+        KbRecallHook 会话级召回
+      版本工作流
+        WorktreeManager 隔离实验
+        Checkpoint 检查点与回退
+        DiffReview 差异审查
+      并行理解
+        toolshell_run_parallel 只读并发
+        SubReadersOrchestrator 子Agent编排
       技能系统
         SkillRegistry 注册中心
         SkillModel 技能模型
@@ -416,6 +427,17 @@ mindmap
         toolshell_run_js JS执行
         toolshell_memory_store 记忆存储
         toolshell_memory_recall 记忆召回
+        toolshell_run_parallel 并行只读查询
+        toolshell_worktree_start 开启隔离工作树
+        toolshell_worktree_checkpoint 创建检查点
+        toolshell_worktree_revert 回退检查点
+        toolshell_worktree_diff 审查差异
+        toolshell_worktree_finish 合并或丢弃
+      slash命令
+        sub-readers 并行只读理解
+        archify-draw 生成自包含图表
+        skill-temp 创建项目技能
+        skill-cti 创建全局技能
       schedule
         schedule_load 加载计划
         schedule_add_task 添加任务
@@ -608,7 +630,7 @@ mindmap
 <hr>
 <br>
 <blockquote>📅 生成日期: 2026年  </blockquote>
-<blockquote>📝 使用Remind AI基于 RemindAI v1.0.3 源码分析并且进行了校核  </blockquote>
+<blockquote>📝 使用Remind AI基于 RemindAI v1.0.4 源码分析并且进行了校核  </blockquote>
 <blockquote>🏗️ 架构持续演进中</blockquote>
 <br>
 <script>mermaid.initialize({startOnLoad:true,theme:'default',securityLevel:'loose'});</script>

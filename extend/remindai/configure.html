@@ -500,6 +500,8 @@
     <a href="#toolshell"><span class="nav-icon">🐚</span><span data-i18n="sidebar.toolshell">ToolShell</span></a>
     <a href="#mcp"><span class="nav-icon">🔌</span><span data-i18n="sidebar.mcp">MCP 协议</span></a>
     <a href="#memory"><span class="nav-icon">🧠</span><span data-i18n="sidebar.memory">记忆系统</span></a>
+    <a href="#knowledge"><span class="nav-icon">📚</span><span data-i18n="sidebar.knowledge">知识库</span></a>
+    <a href="#workflows"><span class="nav-icon">🌿</span><span data-i18n="sidebar.workflows">并行与版本工作流</span></a>
     <a href="#skills"><span class="nav-icon">📦</span><span data-i18n="sidebar.skills">技能系统</span></a>
     <a href="#search"><span class="nav-icon">🔍</span><span data-i18n="sidebar.search">Web 搜索</span></a>
     <a href="#experts"><span class="nav-icon">👤</span><span data-i18n="sidebar.experts">领域专家</span></a>
@@ -906,6 +908,39 @@
     </div>
 </section>
 
+<!-- ==================== 知识库 ==================== -->
+<section class="doc-section" id="knowledge">
+    <h2><span class="section-icon">📚</span> <span data-i18n="knowledge.title">知识库</span></h2>
+    <p class="section-desc" data-i18n="knowledge.desc">知识库用于把本地文档建立为可检索的向量资料集。每个知识库拥有独立的嵌入配置与文档集合，可在对话中按会话接入一个或多个知识库。</p>
+    <h3 data-i18n="knowledge.flowTitle">使用流程</h3>
+    <ol>
+        <li data-i18n="knowledge.flow1">进入「服务 → 知识库」，创建知识库并选择嵌入模型</li>
+        <li data-i18n="knowledge.flow2">导入文档，RemindAI 会提取文本、分块并批量建立向量索引</li>
+        <li data-i18n="knowledge.flow3">在对话输入区点击「知识库」，选择当前会话要接入的资料库</li>
+        <li data-i18n="knowledge.flow4">发送问题后，相关片段会在模型调用前自动召回并注入上下文</li>
+    </ol>
+    <div class="callout callout-info"><span class="callout-icon">ℹ️</span><span data-i18n="knowledge.tip">知识库与长期记忆彼此独立：知识库面向成批资料，长期记忆面向跨会话事实、决策和偏好。</span></div>
+</section>
+
+<!-- ==================== 并行与版本工作流 ==================== -->
+<section class="doc-section" id="workflows">
+    <h2><span class="section-icon">🌿</span> <span data-i18n="workflows.title">并行理解与版本工作流</span></h2>
+    <p class="section-desc" data-i18n="workflows.desc">面向大型项目，RemindAI 同时提供只读并行发现与 Git Worktree 隔离修改能力：先快速理解，再安全实验。</p>
+    <h3 data-i18n="workflows.parallelTitle">并行只读理解</h3>
+    <ul>
+        <li data-i18n="workflows.parallel1"><code>toolshell_run_parallel</code> 可并发执行互不依赖的读取、搜索和记忆召回</li>
+        <li data-i18n="workflows.parallel2"><code>/sub-readers</code> 会先规划 1–6 个不重叠子任务，再由独立只读子 Agent 并行执行，最后由主模型去重汇总</li>
+        <li data-i18n="workflows.parallel3">子 Agent 不能写入、删除或执行命令，因此可以安全地指向同一个项目目录</li>
+    </ul>
+    <h3 data-i18n="workflows.worktreeTitle">Git Worktree 隔离修改</h3>
+    <ul>
+        <li data-i18n="workflows.worktree1">实验性重构或依赖升级可在 <code>.toolshell/worktrees/</code> 的独立分支中完成</li>
+        <li data-i18n="workflows.worktree2">支持创建检查点、列出检查点、硬回退和查看相对主分支的差异</li>
+        <li data-i18n="workflows.worktree3">验证通过后合并回主分支；不满意可整体丢弃，主工作目录不受影响</li>
+    </ul>
+    <div class="callout callout-warn"><span class="callout-icon">⚠️</span><span data-i18n="workflows.tip">Worktree 功能要求当前工作目录是 Git 仓库；是否启用由 AI 根据改动风险判断，不会自动强制开启。</span></div>
+</section>
+
 <!-- ==================== 技能系统 ==================== -->
 <section class="doc-section" id="skills">
     <h2><span class="section-icon">📦</span> <span data-i18n="skills.title">技能系统</span></h2>
@@ -1291,6 +1326,8 @@
             'sidebar.toolshell': 'ToolShell',
             'sidebar.mcp': 'MCP 协议',
             'sidebar.memory': '记忆系统',
+            'sidebar.knowledge': '知识库',
+            'sidebar.workflows': '并行与版本工作流',
             'sidebar.skills': '技能系统',
             'sidebar.search': 'Web 搜索',
             'sidebar.experts': '领域专家',
@@ -1451,6 +1488,25 @@
             'memory.useL3': '你可以在「🧠 记忆」页面查看、搜索和删除记忆条目',
             'memory.writeScreenshot': '记忆存储',
             'memory.writeCaption': 'AI 自动识别并存储重要信息到记忆',
+            'knowledge.title': '知识库',
+            'knowledge.desc': '知识库用于把本地文档建立为可检索的向量资料集。每个知识库拥有独立的嵌入配置与文档集合，可在对话中按会话接入一个或多个知识库。',
+            'knowledge.flowTitle': '使用流程',
+            'knowledge.flow1': '进入「服务 → 知识库」，创建知识库并选择嵌入模型',
+            'knowledge.flow2': '导入文档，RemindAI 会提取文本、分块并批量建立向量索引',
+            'knowledge.flow3': '在对话输入区点击「知识库」，选择当前会话要接入的资料库',
+            'knowledge.flow4': '发送问题后，相关片段会在模型调用前自动召回并注入上下文',
+            'knowledge.tip': '知识库与长期记忆彼此独立：知识库面向成批资料，长期记忆面向跨会话事实、决策和偏好。',
+            'workflows.title': '并行理解与版本工作流',
+            'workflows.desc': '面向大型项目，RemindAI 同时提供只读并行发现与 Git Worktree 隔离修改能力：先快速理解，再安全实验。',
+            'workflows.parallelTitle': '并行只读理解',
+            'workflows.parallel1': '<code>toolshell_run_parallel</code> 可并发执行互不依赖的读取、搜索和记忆召回',
+            'workflows.parallel2': '<code>/sub-readers</code> 会先规划 1–6 个不重叠子任务，再由独立只读子 Agent 并行执行，最后由主模型去重汇总',
+            'workflows.parallel3': '子 Agent 不能写入、删除或执行命令，因此可以安全地指向同一个项目目录',
+            'workflows.worktreeTitle': 'Git Worktree 隔离修改',
+            'workflows.worktree1': '实验性重构或依赖升级可在 <code>.toolshell/worktrees/</code> 的独立分支中完成',
+            'workflows.worktree2': '支持创建检查点、列出检查点、硬回退和查看相对主分支的差异',
+            'workflows.worktree3': '验证通过后合并回主分支；不满意可整体丢弃，主工作目录不受影响',
+            'workflows.tip': 'Worktree 功能要求当前工作目录是 Git 仓库；是否启用由 AI 根据改动风险判断，不会自动强制开启。',
             'skills.title': '技能系统',
             'skills.desc': '技能系统允许你为 AI 添加额外的工具和能力。每个技能包含一个 SKILL.md（技能说明）和 tools.json（工具定义），打包为 ZIP 文件导入。',
             'skills.screenshot': '技能系统',
@@ -1650,6 +1706,8 @@
             'sidebar.toolshell': 'ToolShell',
             'sidebar.mcp': 'MCP Protocol',
             'sidebar.memory': 'Memory System',
+            'sidebar.knowledge': 'Knowledge Bases',
+            'sidebar.workflows': 'Parallel & Version Workflows',
             'sidebar.skills': 'Skill System',
             'sidebar.search': 'Web Search',
             'sidebar.experts': 'Domain Experts',
@@ -1810,6 +1868,25 @@
             'memory.useL3': 'You can view, search, and delete memory entries on the "🧠 Memory" page',
             'memory.writeScreenshot': 'Memory Storage',
             'memory.writeCaption': 'AI automatically identifies and stores important information to memory',
+            'knowledge.title': 'Knowledge Bases',
+            'knowledge.desc': 'Knowledge bases turn local documents into searchable vector collections. Each base has its own embedding configuration and document set, and one or more bases can be attached per chat session.',
+            'knowledge.flowTitle': 'Workflow',
+            'knowledge.flow1': 'Open Services → Knowledge Base, create a base, and select an embedding model',
+            'knowledge.flow2': 'Import documents; RemindAI extracts text, chunks it, and builds vector indexes in batches',
+            'knowledge.flow3': 'Click Knowledge Base in the chat composer and choose the collections for the current session',
+            'knowledge.flow4': 'Before the model call, relevant passages are automatically recalled and injected into context',
+            'knowledge.tip': 'Knowledge bases and long-term memory are separate: bases are for document collections, while memory stores cross-session facts, decisions, and preferences.',
+            'workflows.title': 'Parallel Comprehension & Version Workflows',
+            'workflows.desc': 'For large projects, RemindAI combines read-only parallel discovery with Git Worktree isolation: understand quickly, then experiment safely.',
+            'workflows.parallelTitle': 'Parallel Read-Only Comprehension',
+            'workflows.parallel1': '<code>toolshell_run_parallel</code> concurrently runs independent reads, searches, and memory recalls',
+            'workflows.parallel2': '<code>/sub-readers</code> plans 1–6 non-overlapping tasks, runs independent read-only sub-agents in parallel, then asks the main model to deduplicate and synthesize the findings',
+            'workflows.parallel3': 'Sub-agents cannot write, delete, or execute commands, so they can safely share the same project root',
+            'workflows.worktreeTitle': 'Git Worktree Isolation',
+            'workflows.worktree1': 'Experimental refactors and dependency upgrades can run on an isolated branch under <code>.toolshell/worktrees/</code>',
+            'workflows.worktree2': 'Create and list checkpoints, hard-revert to a checkpoint, and inspect diffs against the main branch',
+            'workflows.worktree3': 'Merge verified changes back to main, or discard the entire experiment without touching the main working directory',
+            'workflows.tip': 'Worktree support requires the current workspace to be a Git repository. The AI decides when it is useful based on risk; it is never forced automatically.',
             'skills.title': 'Skill System',
             'skills.desc': 'The skill system lets you add additional tools and capabilities to AI. Each skill includes a SKILL.md (skill description) and tools.json (tool definitions), packaged as a ZIP file for import.',
             'skills.screenshot': 'Skill System',

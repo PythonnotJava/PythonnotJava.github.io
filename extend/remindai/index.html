@@ -514,7 +514,11 @@
             <li data-i18n="changelog.f4">可控 AgentLoop 模式：思考 → 编写 → 测试 → 验证 循环流水线</li>
             <li data-i18n="changelog.f5">技能支持批量导入</li>
             <li data-i18n="changelog.f6">代码高亮文本优化</li>
-            <li data-i18n="changelog.f7">使用 [archify](https://github.com/tt-a1i/archify) 对对话进行流程图总结</li>
+            <li data-i18n="changelog.f7">使用 archify 对对话进行流程图总结</li>
+            <li data-i18n="changelog.f8">更为可靠的版本工作流</li>
+            <li data-i18n="changelog.f9">知识库功能</li>
+            <li data-i18n="changelog.f10">优化 MCP 服务器的载入和启动配置</li>
+            <li data-i18n="changelog.f11">Agent 自主生成的文件默认保存在工作目录下</li>
         </ul>
     </div>
 </section>
@@ -582,6 +586,21 @@
             <div class="feature-icon">🔄</div>
             <h3 data-i18n="features.agentloop.title">可控 AgentLoop</h3>
             <p data-i18n="features.agentloop.desc">思考 → 编写 → 测试 → 验证 的循环流水线模式，长对话防卡顿优化。</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">📚</div>
+            <h3 data-i18n="features.kb.title">知识库</h3>
+            <p data-i18n="features.kb.desc">独立知识库管理、文档批量索引、向量召回，并可在会话中按需接入多个知识库。</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">⚡</div>
+            <h3 data-i18n="features.parallel.title">并行只读理解</h3>
+            <p data-i18n="features.parallel.desc">/sub-readers 自动规划最多 6 个只读子 Agent，并行理解大型代码库和多篇文档后统一汇总。</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🌿</div>
+            <h3 data-i18n="features.worktree.title">Git Worktree 隔离</h3>
+            <p data-i18n="features.worktree.desc">高风险改动可在独立工作树实验，支持差异审查、检查点、回退、合并与安全丢弃。</p>
         </div>
         <div class="feature-card">
             <div class="feature-icon">🐱</div>
@@ -742,6 +761,26 @@
                     <td class="status-done">✅</td>
                     <td data-i18n="completion.r18.desc">RTK Token 压缩 60-90% + 上下文管理优化</td>
                 </tr>
+                <tr>
+                    <td data-i18n="completion.r19.label">知识库</td>
+                    <td class="status-done">✅</td>
+                    <td data-i18n="completion.r19.desc">多知识库管理 + 文档索引 + 会话级向量召回</td>
+                </tr>
+                <tr>
+                    <td data-i18n="completion.r20.label">并行只读理解</td>
+                    <td class="status-done">✅</td>
+                    <td data-i18n="completion.r20.desc">/sub-readers 规划、并行执行与综合汇总</td>
+                </tr>
+                <tr>
+                    <td data-i18n="completion.r21.label">Worktree 版本工作流</td>
+                    <td class="status-done">✅</td>
+                    <td data-i18n="completion.r21.desc">隔离实验 + 检查点 + 回退 + 差异审查 + 合并/丢弃</td>
+                </tr>
+                <tr>
+                    <td data-i18n="completion.r22.label">并行工具调用</td>
+                    <td class="status-done">✅</td>
+                    <td data-i18n="completion.r22.desc">互不依赖的只读查询可安全并发执行</td>
+                </tr>
             </tbody>
         </table>
     </div>
@@ -825,7 +864,11 @@
             'changelog.f4': '可控 AgentLoop 模式：思考 → 编写 → 测试 → 验证 循环流水线',
             'changelog.f5': '技能支持批量导入',
             'changelog.f6': '代码高亮文本优化',
-            'changelog.f7': '使用 [archify](https://github.com/tt-a1i/archify) 对对话进行流程图总结',
+            'changelog.f7': '使用 <a href="https://github.com/tt-a1i/archify" target="_blank" style="color:var(--accent2)">archify</a> 对对话进行流程图总结',
+            'changelog.f8': '更为可靠的版本工作流',
+            'changelog.f9': '知识库功能',
+            'changelog.f10': '优化 MCP 服务器的载入和启动配置',
+            'changelog.f11': '优化 Agent 自主生成文件默认在工作目录下',
             'features.title': '✨ 核心特性',
             'features.toolshell.title': 'ToolShell',
             'features.toolshell.desc': '文件沙盒 + Python/Shell/JS 执行器 + RTK 压缩 60-90% token 消耗，AI 直接操作你的项目。',
@@ -852,6 +895,12 @@
             'features.compress.desc': 'RTK 命令输出压缩 + 上下文智能裁剪，减少 60-90% token 消耗。',
             'features.agentloop.title': '可控 AgentLoop',
             'features.agentloop.desc': '思考 → 编写 → 测试 → 验证 的循环流水线模式，长对话防卡顿优化。',
+            'features.kb.title': '知识库',
+            'features.kb.desc': '独立知识库管理、文档批量索引、向量召回，并可在会话中按需接入多个知识库。',
+            'features.parallel.title': '并行只读理解',
+            'features.parallel.desc': '/sub-readers 自动规划最多 6 个只读子 Agent，并行理解大型代码库和多篇文档后统一汇总。',
+            'features.worktree.title': 'Git Worktree 隔离',
+            'features.worktree.desc': '高风险改动可在独立工作树实验，支持差异审查、检查点、回退、合并与安全丢弃。',
             'features.pet.title': '全局宠物 Agent',
             'features.pet.desc': '像素猫桌面陪伴 + 右键 AI 问答 + TTS 语音 + 商店背包投喂 + 成就系统。',
             'features.more.desc': 'Schedule 计划管理 / 领域专家 / Gemini 文生图 / OCR / 对话导出 / 中英双语 / Material 3 主题',
@@ -913,6 +962,14 @@
             'completion.r17.desc': '通过浏览器远程访问 RemindAI Agent',
             'completion.r18.label': '上下文压缩',
             'completion.r18.desc': 'RTK Token 压缩 60-90% + 上下文管理优化',
+            'completion.r19.label': '知识库',
+            'completion.r19.desc': '多知识库管理 + 文档索引 + 会话级向量召回',
+            'completion.r20.label': '并行只读理解',
+            'completion.r20.desc': '/sub-readers 规划、并行执行与综合汇总',
+            'completion.r21.label': 'Worktree 版本工作流',
+            'completion.r21.desc': '隔离实验 + 检查点 + 回退 + 差异审查 + 合并/丢弃',
+            'completion.r22.label': '并行工具调用',
+            'completion.r22.desc': '互不依赖的只读查询可安全并发执行',
             'cli.title': '📦 内置 CLI 工具',
             'cli.rg': 'ripgrep — 极速正则搜索',
             'cli.fd': 'fd — 现代化文件查找',
@@ -956,7 +1013,11 @@
             'changelog.f4': 'Controllable AgentLoop pipeline: Think → Write → Test → Verify',
             'changelog.f5': 'Skills now support batch import',
             'changelog.f6': 'Code highlighting text optimization',
-            'changelog.f7': 'Flowchart summary of conversations using [archify](https://github.com/tt-a1i/archify)',
+            'changelog.f7': 'Summarize conversations as flowcharts with <a href="https://github.com/tt-a1i/archify" target="_blank" style="color:var(--accent2)">archify</a>',
+            'changelog.f8': 'More reliable version workflows',
+            'changelog.f9': 'Knowledge base functionality',
+            'changelog.f10': 'Optimized MCP server loading and startup configuration',
+            'changelog.f11': 'Optimized the default location of Agent-generated files in the working directory',
             'features.title': '✨ Core Features',
             'features.toolshell.title': 'ToolShell',
             'features.toolshell.desc': 'File sandbox + Python/Shell/JS executor + RTK compression (60-90% token savings). AI operates your project directly.',
@@ -983,6 +1044,12 @@
             'features.compress.desc': 'RTK command output compression + intelligent context trimming, 60-90% token savings.',
             'features.agentloop.title': 'Controllable AgentLoop',
             'features.agentloop.desc': 'Think → Write → Test → Verify cyclic pipeline mode with long-conversation stutter prevention.',
+            'features.kb.title': 'Knowledge Bases',
+            'features.kb.desc': 'Manage isolated knowledge bases, batch-index documents, retrieve by vector similarity, and attach multiple bases per chat session.',
+            'features.parallel.title': 'Parallel Read-Only Comprehension',
+            'features.parallel.desc': '/sub-readers plans up to 6 read-only sub-agents to understand large codebases and document sets in parallel, then merges the findings.',
+            'features.worktree.title': 'Git Worktree Isolation',
+            'features.worktree.desc': 'Run risky changes in an isolated worktree with diff review, checkpoints, rollback, merge, and safe discard.',
             'features.pet.title': 'Global Pet Agent',
             'features.pet.desc': 'Pixel cat desktop companion + right-click AI Q&A + TTS voice + shop/inventory/feeding + achievements.',
             'features.more.desc': 'Schedule planner / Domain experts / Gemini image generation / OCR / Chat export / Bilingual UI / Material 3 theming',
@@ -1044,6 +1111,14 @@
             'completion.r17.desc': 'Remote access to RemindAI Agent via browser',
             'completion.r18.label': 'Context Compression',
             'completion.r18.desc': 'RTK Token compression 60-90% + context management optimization',
+            'completion.r19.label': 'Knowledge Bases',
+            'completion.r19.desc': 'Multi-base management + document indexing + session-level vector recall',
+            'completion.r20.label': 'Parallel Read-Only Comprehension',
+            'completion.r20.desc': '/sub-readers planning, parallel execution, and merged synthesis',
+            'completion.r21.label': 'Worktree Version Workflow',
+            'completion.r21.desc': 'Isolated experiments + checkpoints + rollback + diff review + merge/discard',
+            'completion.r22.label': 'Parallel Tool Calls',
+            'completion.r22.desc': 'Independent read-only queries can execute safely in parallel',
             'cli.title': '📦 Bundled CLI Tools',
             'cli.rg': 'ripgrep — Blazing-fast regex search',
             'cli.fd': 'fd — Modern file finder',
