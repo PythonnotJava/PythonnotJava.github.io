@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>赞助 RemindAI - Sponsor</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      max-width: 800px;
+      width: 100%;
+      padding: 60px 40px;
+      text-align: center;
+      animation: fadeIn 0.6s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .logo {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 20px;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      color: #2d3748;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      font-size: 1.1rem;
+      color: #718096;
+      margin-bottom: 40px;
+      line-height: 1.6;
+    }
+
+    .description {
+      font-size: 1rem;
+      color: #4a5568;
+      margin-bottom: 50px;
+      line-height: 1.8;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .qr-container {
+      display: flex;
+      justify-content: center;
+      gap: 60px;
+      flex-wrap: wrap;
+      margin-bottom: 40px;
+    }
+
+    .qr-item {
+      text-align: center;
+      transition: transform 0.3s ease;
+    }
+
+    .qr-item:hover {
+      transform: translateY(-5px);
+    }
+
+    .qr-item img {
+      width: 200px;
+      height: 200px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      margin-bottom: 15px;
+      border: 3px solid #f7fafc;
+      transition: box-shadow 0.3s ease;
+    }
+
+    .qr-item:hover img {
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .qr-label {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #2d3748;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .wechat-icon {
+      color: #09bb07;
+    }
+
+    .alipay-icon {
+      color: #1677ff;
+    }
+
+    .footer {
+      margin-top: 50px;
+      padding-top: 30px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .footer-text {
+      font-size: 0.95rem;
+      color: #718096;
+      margin-bottom: 15px;
+    }
+
+    .github-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      background: #2d3748;
+      color: white;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 500;
+      transition: background 0.3s ease;
+    }
+
+    .github-link:hover {
+      background: #1a202c;
+    }
+
+    .heart {
+      color: #e53e3e;
+      animation: heartbeat 1.5s ease-in-out infinite;
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      10%, 30% { transform: scale(0.9); }
+      20%, 40% { transform: scale(1.1); }
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 40px 20px;
+      }
+
+      h1 {
+        font-size: 2rem;
+      }
+
+      .qr-container {
+        gap: 40px;
+      }
+
+      .qr-item img {
+        width: 180px;
+        height: 180px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <img src="snapshots/logos/logo_egg.png" alt="RemindAI Logo" class="logo">
+
+    <h1>💚 赞助 RemindAI</h1>
+
+    <p class="subtitle">
+      感谢您对开源项目的支持！
+    </p>
+
+    <p class="description">
+      RemindAI 是一个完全开源的桌面 AI 助手，致力于为大模型提供完整的工具外壳。<br>
+      您的赞助将帮助我们持续改进项目、添加新功能、维护文档，让 AI 真正走出对话框。
+    </p>
+
+    <div class="qr-container">
+      <div class="qr-item">
+        <img src="snapshots/sponsor/wechat.jpg" alt="微信赞赏码">
+        <div class="qr-label">
+          <span class="wechat-icon">💚</span>
+          <span>微信赞赏</span>
+        </div>
+      </div>
+
+      <div class="qr-item">
+        <img src="snapshots/sponsor/alipay.jpg" alt="支付宝赞赏码">
+        <div class="qr-label">
+          <span class="alipay-icon">🔵</span>
+          <span>支付宝赞赏</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <p class="footer-text">
+        开发不易，您的支持是我们最大的动力 <span class="heart">❤️</span>
+      </p>
+
+      <a href="https://github.com/PythonnotJava/RemindAI" class="github-link" target="_blank">
+        <svg width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+        </svg>
+        <span>返回 GitHub</span>
+      </a>
+    </div>
+  </div>
+</body>
+</html>
