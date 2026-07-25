@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>llm是怎么变成Agent的——软件工程.md</title>
+<meta http-equiv="Content-type" content="text/html;charset=UTF-8">
+
+<style>
+/*
+
+Arduino® Light Theme - Stefania Mellai <s.mellai@arduino.cc>
+
+*/
+
+.hljs {
+  display: block;
+  overflow-x: auto;
+  padding: 0.5em;
+  background: #FFFFFF;
+}
+
+.hljs,
+.hljs-subst {
+  color: #434f54;
+}
+
+.hljs-keyword,
+.hljs-attribute,
+.hljs-selector-tag,
+.hljs-doctag,
+.hljs-name {
+  color: #00979D;
+}
+
+.hljs-built_in,
+.hljs-literal,
+.hljs-bullet,
+.hljs-code,
+.hljs-addition {
+  color: #D35400;
+}
+
+.hljs-regexp,
+.hljs-symbol,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-link,
+.hljs-selector-attr,
+.hljs-selector-pseudo {
+  color: #00979D;
+}
+
+.hljs-type,
+.hljs-string,
+.hljs-selector-id,
+.hljs-selector-class,
+.hljs-quote,
+.hljs-template-tag,
+.hljs-deletion {
+  color: #005C5F;
+}
+
+.hljs-title,
+.hljs-section {
+  color: #880000;
+  font-weight: bold;
+}
+
+.hljs-comment {
+  color: rgba(149,165,166,.8);
+}
+
+.hljs-meta-keyword {
+  color: #728E00;
+}
+
+.hljs-meta {
+  color: #434f54;
+}
+
+.hljs-emphasis {
+  font-style: italic;
+}
+
+.hljs-strong {
+  font-weight: bold;
+}
+
+.hljs-function {
+  color: #728E00;
+}
+
+.hljs-number {
+  color: #8A7B52;  
+}
+
+</style>
+
+<style>
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+body {
+	font-family:   "HelveticaNeue-Light", sans-serif, "宋体","Segoe WPC", "Segoe UI", "SFUIText-Light","Droid Sans Fallback";
+	font-size: 18px;
+	padding: 0 12px;
+	line-height: 1.6;
+	word-wrap: break-word;
+	color: #333333;
+}
+
+.content-wrapper{
+	max-width: 860px;
+    margin: 0 auto;
+    padding: 0 30px;
+}
+
+#code-csp-warning {
+	position: fixed;
+	top: 0;
+	right: 0;
+	color: white;
+	margin: 16px;
+	text-align: center;
+	font-size: 12px;
+	font-family: sans-serif;
+	background-color:#444444;
+	cursor: pointer;
+	padding: 6px;
+	box-shadow: 1px 1px 1px rgba(0,0,0,.25);
+}
+
+#code-csp-warning:hover {
+	text-decoration: none;
+	background-color:#007acc;
+	box-shadow: 2px 2px 2px rgba(0,0,0,.25);
+}
+
+
+body.scrollBeyondLastLine {
+	margin-bottom: calc(100vh - 22px);
+}
+
+body.showEditorSelection .code-line {
+	position: relative;
+}
+
+body.showEditorSelection .code-active-line:before,
+body.showEditorSelection .code-line:hover:before {
+	content: "";
+	display: block;
+	position: absolute;
+	top: 0;
+	left: -12px;
+	height: 100%;
+}
+
+body.showEditorSelection li.code-active-line:before,
+body.showEditorSelection li.code-line:hover:before {
+	left: -30px;
+}
+
+.vscode-light.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.15);
+}
+
+.vscode-light.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.40);
+}
+
+.vscode-dark.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.4);
+}
+
+.vscode-dark.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.60);
+}
+
+.vscode-high-contrast.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 160, 0, 0.7);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 160, 0, 1);
+}
+
+img {
+	max-width: 100%;
+	max-height: 100%;
+}
+
+a {
+	color: #4080D0;
+	text-decoration: none;
+}
+
+a:focus,
+input:focus,
+select:focus,
+textarea:focus {
+	outline: 1px solid -webkit-focus-ring-color;
+	outline-offset: -1px;
+}
+
+hr {
+	border: 0;
+	height: 2px;
+	border-bottom: 2px solid;
+}
+
+h1 {
+	padding-bottom: 0.3em;
+	line-height: 1.2;
+	border-bottom: 1px solid #eee;
+}
+
+
+h2{
+	padding-bottom: .3em;
+    font-size: 2em;
+    line-height: 1.225;
+    border-bottom: 1px solid #eee;
+}
+
+h3{
+	font-size: 1.75em;
+    line-height: 1.225;
+}
+
+h1, h2, h3 {
+	font-weight: bold;
+}
+
+h1 code,
+h2 code,
+h3 code,
+h4 code,
+h5 code,
+h6 code {
+	font-size: inherit;
+	line-height: auto;
+}
+
+a:hover {
+	color: #4080D0;
+	text-decoration: underline;
+}
+
+table {
+	border-collapse: collapse;
+}
+
+table > thead > tr > th {
+	text-align: left;
+	border-bottom: 1px solid;
+}
+
+table > thead > tr > th,
+table > thead > tr > td,
+table > tbody > tr > th,
+table > tbody > tr > td {
+	padding: 5px 10px;
+}
+
+table > tbody > tr + tr > td {
+	border-top: 1px solid;
+}
+
+blockquote {
+	margin: 0 7px 0 5px;
+	padding: 0 16px 0 10px;
+	border-left: 5px solid;
+}
+
+code {
+	font-family: Menlo, Monaco, Consolas, "Droid Sans Mono", "Courier New", monospace, "Droid Sans Fallback";
+	font-size: 14px;
+	line-height: 19px;
+}
+
+body.wordWrap pre {
+	white-space: pre-wrap;
+}
+
+.mac code {
+	font-size: 12px;
+	line-height: 18px;
+}
+
+pre:not(.hljs),
+pre.hljs code > div {
+	padding: 16px;
+	border-radius: 3px;
+	overflow: auto;
+}
+
+/** Theming */
+
+.vscode-light,
+.vscode-light pre code {
+	color: rgb(30, 30, 30);
+}
+
+.vscode-dark,
+.vscode-dark pre code {
+	color: #DDD;
+}
+
+.vscode-high-contrast,
+.vscode-high-contrast pre code {
+	color: white;
+}
+
+.vscode-light code {
+	color: #A31515;
+}
+
+.vscode-dark code {
+	color: #D7BA7D;
+}
+
+.vscode-light pre:not(.hljs),
+.vscode-light code > div {
+	background-color: rgba(220, 220, 220, 0.4);
+}
+
+.vscode-dark pre:not(.hljs),
+.vscode-dark code > div {
+	background-color: rgba(10, 10, 10, 0.4);
+}
+
+.vscode-high-contrast pre:not(.hljs),
+.vscode-high-contrast code > div {
+	background-color: rgb(0, 0, 0);
+}
+
+.vscode-high-contrast h1 {
+	border-color: rgb(0, 0, 0);
+}
+
+.vscode-light table > thead > tr > th {
+	border-color: rgba(0, 0, 0, 0.69);
+}
+
+.vscode-dark table > thead > tr > th {
+	border-color: rgba(255, 255, 255, 0.69);
+}
+
+.vscode-light h1,
+.vscode-light hr,
+.vscode-light table > tbody > tr + tr > td {
+	border-color: rgba(0, 0, 0, 0.18);
+}
+
+.vscode-dark h1,
+.vscode-dark hr,
+.vscode-dark table > tbody > tr + tr > td {
+	border-color: rgba(255, 255, 255, 0.18);
+}
+
+.vscode-light blockquote,
+.vscode-dark blockquote {
+	background: rgba(127, 127, 127, 0.1);
+	border-color: rgba(0, 122, 204, 0.5);
+}
+
+.vscode-high-contrast blockquote {
+	background: transparent;
+	border-color: #fff;
+}
+</style>
+
+<style>
+/* Obsidian syntax defaults for legacy export (PDF / HTML / DOCX) */
+
+.callout {
+	--callout-accent: #0969da;
+	margin: 12px 0;
+	border-radius: 6px;
+	border-left: 4px solid var(--callout-accent);
+	background: rgba(9, 105, 218, 0.08);
+	color: #333333;
+	overflow: hidden;
+}
+
+.callout[data-callout="note"],
+.callout[data-callout="abstract"],
+.callout[data-callout="info"],
+.callout[data-callout="todo"],
+.callout[data-subtype="note"],
+.callout[data-subtype="abstract"],
+.callout[data-subtype="info"],
+.callout[data-subtype="todo"],
+.callout[data-callout="note" i],
+.callout[data-callout="abstract" i],
+.callout[data-callout="info" i],
+.callout[data-callout="todo" i],
+.callout[data-subtype="note" i],
+.callout[data-subtype="abstract" i],
+.callout[data-subtype="info" i],
+.callout[data-subtype="todo" i] {
+	--callout-accent: #0969da;
+	border-left-color: #0969da;
+	background: rgba(9, 105, 218, 0.08);
+}
+
+.callout[data-callout="tip"],
+.callout[data-callout="hint"],
+.callout[data-subtype="tip"],
+.callout[data-subtype="hint"],
+.callout[data-callout="tip" i],
+.callout[data-callout="hint" i],
+.callout[data-subtype="tip" i],
+.callout[data-subtype="hint" i] {
+	--callout-accent: #116329;
+	border-left-color: #116329;
+	background: rgba(17, 99, 41, 0.08);
+}
+
+.callout[data-callout="important"],
+.callout[data-subtype="important"],
+.callout[data-callout="important" i],
+.callout[data-subtype="important" i] {
+	--callout-accent: #8250df;
+	border-left-color: #8250df;
+	background: rgba(130, 80, 223, 0.08);
+}
+
+.callout[data-callout="warning"],
+.callout[data-subtype="warning"],
+.callout[data-callout="warning" i],
+.callout[data-subtype="warning" i] {
+	--callout-accent: #bc4c00;
+	border-left-color: #bc4c00;
+	background: rgba(188, 76, 0, 0.08);
+}
+
+.callout[data-callout="caution"],
+.callout[data-callout="danger"],
+.callout[data-callout="error"],
+.callout[data-callout="bug"],
+.callout[data-callout="fail"],
+.callout[data-subtype="caution"],
+.callout[data-subtype="danger"],
+.callout[data-subtype="error"],
+.callout[data-subtype="bug"],
+.callout[data-subtype="fail"],
+.callout[data-callout="caution" i],
+.callout[data-callout="danger" i],
+.callout[data-callout="error" i],
+.callout[data-callout="bug" i],
+.callout[data-callout="fail" i],
+.callout[data-subtype="caution" i],
+.callout[data-subtype="danger" i],
+.callout[data-subtype="error" i],
+.callout[data-subtype="bug" i],
+.callout[data-subtype="fail" i] {
+	--callout-accent: #cf222e;
+	border-left-color: #cf222e;
+	background: rgba(207, 34, 46, 0.08);
+}
+
+.callout[data-callout="question"],
+.callout[data-callout="help"],
+.callout[data-callout="faq"],
+.callout[data-subtype="question"],
+.callout[data-subtype="help"],
+.callout[data-subtype="faq"],
+.callout[data-callout="question" i],
+.callout[data-callout="help" i],
+.callout[data-callout="faq" i],
+.callout[data-subtype="question" i],
+.callout[data-subtype="help" i],
+.callout[data-subtype="faq" i] {
+	--callout-accent: #9a6700;
+	border-left-color: #9a6700;
+	background: rgba(154, 103, 0, 0.08);
+}
+
+.callout .callout-title,
+.callout .callout-info {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 12px 14px 0;
+	margin-bottom: 10px;
+	color: var(--callout-accent);
+}
+
+.callout .callout-title-icon,
+.callout .callout-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 16px;
+	height: 16px;
+	flex-shrink: 0;
+	color: var(--callout-accent);
+}
+
+.callout .callout-title-icon svg {
+	width: 16px;
+	height: 16px;
+}
+
+.callout .callout-title-inner,
+.callout .callout-info > .callout-title {
+	font-weight: 700;
+	font-size: 0.95em;
+	line-height: 1.35;
+	color: var(--callout-accent);
+}
+
+.callout .callout-content {
+	padding: 6px 14px 12px;
+	color: #333333;
+}
+
+.callout .callout-content > :first-child {
+	margin-top: 0;
+}
+
+.callout .callout-content > :last-child {
+	margin-bottom: 0;
+}
+
+.obsidian-wikilink {
+	color: #7c3aed;
+	text-decoration: underline;
+}
+
+.obsidian-wikilink-embed {
+	display: inline-block;
+	padding: 2px 8px;
+	border: 1px dashed #d0d7de;
+	border-radius: 4px;
+	color: #7c3aed;
+}
+
+.obsidian-tag {
+	color: #7c3aed;
+	background: rgba(124, 58, 237, 0.12);
+	border-radius: 4px;
+	padding: 0 4px;
+}
+
+mark {
+	background: rgba(154, 103, 0, 0.35);
+	color: inherit;
+	padding: 0 2px;
+	border-radius: 2px;
+}
+
+[data-type="yaml-front-matter"] {
+	margin: 0 0 16px;
+}
+
+.vditor-properties {
+	border: 1px solid #d0d7de;
+	border-radius: 8px;
+	background: #f6f8fa;
+	overflow: hidden;
+}
+
+.vditor-properties__heading {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 12px;
+	border-bottom: 1px solid #d0d7de;
+	background: #f3f4f6;
+	font-size: 0.85rem;
+	font-weight: 600;
+	color: #6b7280;
+}
+
+.vditor-properties__heading-icon::before {
+	content: "☰";
+	opacity: 0.75;
+}
+
+.vditor-properties__table {
+	display: flex;
+	flex-direction: column;
+}
+
+.vditor-properties__row {
+	display: grid;
+	grid-template-columns: minmax(120px, 34%) 1fr;
+	gap: 8px 12px;
+	align-items: start;
+	padding: 8px 12px;
+	border-top: 1px solid rgba(208, 215, 222, 0.45);
+}
+
+.vditor-properties__row:first-child {
+	border-top: none;
+}
+
+.vditor-properties__key {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+	color: #6b7280;
+	font-size: 0.85rem;
+}
+
+.vditor-properties__key-icon {
+	flex-shrink: 0;
+	width: 14px;
+	height: 14px;
+	opacity: 0.72;
+	text-align: center;
+}
+
+.vditor-properties__key-icon[data-icon="tag"]::before { content: "#"; }
+.vditor-properties__key-icon[data-icon="alias"]::before { content: "⛓"; }
+.vditor-properties__key-icon[data-icon="date"]::before { content: "📅"; }
+.vditor-properties__key-icon[data-icon="toggle"]::before { content: "◉"; }
+.vditor-properties__key-icon[data-icon="number"]::before { content: "#"; }
+.vditor-properties__key-icon[data-icon="list"]::before { content: "≡"; }
+.vditor-properties__key-icon[data-icon="text"]::before { content: "T"; }
+
+.vditor-properties__key-label {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.vditor-properties__value {
+	min-width: 0;
+	font-size: 0.92rem;
+	color: #333333;
+	word-break: break-word;
+}
+
+.vditor-properties__value--tags,
+.vditor-properties__value--aliases {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
+.vditor-properties__value--aliases {
+	gap: 6px;
+}
+
+.vditor-properties__list {
+	margin: 0;
+	padding-left: 1.1rem;
+}
+
+.vditor-properties__checkbox {
+	display: inline-block;
+	width: 14px;
+	height: 14px;
+	margin-right: 6px;
+	border: 1px solid #d0d7de;
+	border-radius: 3px;
+	vertical-align: -2px;
+	background: #ffffff;
+}
+
+.vditor-properties__checkbox[is-checked="true"] {
+	background: #7c3aed;
+	border-color: #7c3aed;
+	box-shadow: inset 0 0 0 2px #ffffff;
+}
+
+.vditor-properties__empty {
+	opacity: 0.45;
+}
+
+</style>
+
+<style>
+pre {
+	background-color: #f8f8f8;
+	border: 1px solid #cccccc;
+	border-radius: 3px;
+	overflow-x: auto;
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+}
+
+pre:not(.hljs) {
+	padding: 23px;
+	line-height: 19px;
+}
+
+blockquote {
+	background: rgba(127, 127, 127, 0.1);
+	border-color: rgba(0, 122, 204, 0.5);
+}
+
+.emoji {
+	height: 1.4em;
+}
+
+/* for inline code */
+:not(pre):not(.hljs) > code {
+	color: #C9AE75; /* Change the old color so it seems less like an error */
+	font-size: inherit;
+}
+
+/* Page Break : use <div class="page"/> to insert page break
+-------------------------------------------------------- */
+.page {
+	page-break-after: always;
+}
+
+.table-of-contents li{
+	list-style-type: initial;
+}
+
+</style>
+
+<style>
+@font-face{font-display:block;font-family:KaTeX_AMS;font-style:normal;font-weight:400;src:url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_AMS-Regular.woff2") format("woff2"),url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_AMS-Regular.woff") format("woff"),url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_AMS-Regular.ttf") format("truetype")}@font-face{font-display:block;font-family:KaTeX_Caligraphic;font-style:normal;font-weight:700;src:url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Caligraphic-Bold.woff2") format("woff2"),url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Caligraphic-Bold.woff") format("woff"),url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Caligraphic-Bold.ttf") format("truetype")}@font-face{font-display:block;font-family:KaTeX_Caligraphic;font-style:normal;font-weight:400;src:url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Caligraphic-Regular.woff2") format("woff2"),url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Caligraphic-Regular.woff") format("woff"),url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Caligraphic-Regular.ttf") format("truetype")}@font-face{font-display:block;font-family:KaTeX_Fraktur;font-style:normal;font-weight:700;src:url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Fraktur-Bold.woff2") format("woff2"),url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Fraktur-Bold.woff") format("woff"),url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Fraktur-Bold.ttf") format("truetype")}@font-face{font-display:block;font-family:KaTeX_Fraktur;font-style:normal;font-weight:400;src:url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Fraktur-Regular.woff2") format("woff2"),url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Fraktur-Regular.woff") format("woff"),url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Fraktur-Regular.ttf") format("truetype")}@font-face{font-display:block;font-family:KaTeX_Main;font-style:normal;font-weight:700;src:url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Main-Bold.woff2") format("woff2"),url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Main-Bold.woff") format("woff"),url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Main-Bold.ttf") format("truetype")}@font-face{font-display:block;font-family:KaTeX_Main;font-style:italic;font-weight:700;src:url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Main-BoldItalic.woff2") format("woff2"),url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Main-BoldItalic.woff") format("woff"),url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Main-BoldItalic.ttf") format("truetype")}@font-face{font-display:block;font-family:KaTeX_Main;font-style:italic;font-weight:400;src:url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Main-Italic.woff2") format("woff2"),url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Main-Italic.woff") format("woff"),url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Main-Italic.ttf") format("truetype")}@font-face{font-display:block;font-family:KaTeX_Main;font-style:normal;font-weight:400;src:url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Main-Regular.woff2") format("woff2"),url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Main-Regular.woff") format("woff"),url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Main-Regular.ttf") format("truetype")}@font-face{font-display:block;font-family:KaTeX_Math;font-style:italic;font-weight:700;src:url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Math-BoldItalic.woff2") format("woff2"),url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Math-BoldItalic.woff") format("woff"),url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Math-BoldItalic.ttf") format("truetype")}@font-face{font-display:block;font-family:KaTeX_Math;font-style:italic;font-weight:400;src:url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Math-Italic.woff2") format("woff2"),url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Math-Italic.woff") format("woff"),url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Math-Italic.ttf") format("truetype")}@font-face{font-display:block;font-family:"KaTeX_SansSerif";font-style:normal;font-weight:700;src:url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_SansSerif-Bold.woff2") format("woff2"),url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_SansSerif-Bold.woff") format("woff"),url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_SansSerif-Bold.ttf") format("truetype")}@font-face{font-display:block;font-family:"KaTeX_SansSerif";font-style:italic;font-weight:400;src:url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_SansSerif-Italic.woff2") format("woff2"),url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_SansSerif-Italic.woff") format("woff"),url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_SansSerif-Italic.ttf") format("truetype")}@font-face{font-display:block;font-family:"KaTeX_SansSerif";font-style:normal;font-weight:400;src:url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_SansSerif-Regular.woff2") format("woff2"),url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_SansSerif-Regular.woff") format("woff"),url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_SansSerif-Regular.ttf") format("truetype")}@font-face{font-display:block;font-family:KaTeX_Script;font-style:normal;font-weight:400;src:url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Script-Regular.woff2") format("woff2"),url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Script-Regular.woff") format("woff"),url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Script-Regular.ttf") format("truetype")}@font-face{font-display:block;font-family:KaTeX_Size1;font-style:normal;font-weight:400;src:url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Size1-Regular.woff2") format("woff2"),url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Size1-Regular.woff") format("woff"),url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Size1-Regular.ttf") format("truetype")}@font-face{font-display:block;font-family:KaTeX_Size2;font-style:normal;font-weight:400;src:url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Size2-Regular.woff2") format("woff2"),url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Size2-Regular.woff") format("woff"),url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Size2-Regular.ttf") format("truetype")}@font-face{font-display:block;font-family:KaTeX_Size3;font-style:normal;font-weight:400;src:url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Size3-Regular.woff2") format("woff2"),url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Size3-Regular.woff") format("woff"),url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Size3-Regular.ttf") format("truetype")}@font-face{font-display:block;font-family:KaTeX_Size4;font-style:normal;font-weight:400;src:url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Size4-Regular.woff2") format("woff2"),url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Size4-Regular.woff") format("woff"),url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Size4-Regular.ttf") format("truetype")}@font-face{font-display:block;font-family:KaTeX_Typewriter;font-style:normal;font-weight:400;src:url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Typewriter-Regular.woff2") format("woff2"),url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Typewriter-Regular.woff") format("woff"),url("https://cdn.jsdelivr.net/npm/katex@0.16.2/dist/fonts/KaTeX_Typewriter-Regular.ttf") format("truetype")}.katex{font:normal 1.21em KaTeX_Main,Times New Roman,serif;line-height:1.2;position:relative;text-indent:0;text-rendering:auto}.katex *{-ms-high-contrast-adjust:none!important;border-color:currentColor}.katex .katex-version:after{content:"0.16.47"}.katex .katex-mathml{border:0;-webkit-clip-path:inset(50%);clip-path:inset(50%);height:1px;overflow:hidden;padding:0;position:absolute;width:1px}.katex .katex-html>.newline{display:block}.katex .base{position:relative;white-space:nowrap;width:-webkit-min-content;width:-moz-min-content;width:min-content}.katex .base,.katex .strut{display:inline-block}.katex .textbf{font-weight:700}.katex .textit{font-style:italic}.katex .textrm{font-family:KaTeX_Main}.katex .textsf{font-family:KaTeX_SansSerif}.katex .texttt{font-family:KaTeX_Typewriter}.katex .mathnormal{font-family:KaTeX_Math;font-style:italic}.katex .mathit{font-family:KaTeX_Main;font-style:italic}.katex .mathrm{font-style:normal}.katex .mathbf{font-family:KaTeX_Main;font-weight:700}.katex .boldsymbol{font-family:KaTeX_Math;font-style:italic;font-weight:700}.katex .amsrm,.katex .mathbb,.katex .textbb{font-family:KaTeX_AMS}.katex .mathcal{font-family:KaTeX_Caligraphic}.katex .mathfrak,.katex .textfrak{font-family:KaTeX_Fraktur}.katex .mathboldfrak,.katex .textboldfrak{font-family:KaTeX_Fraktur;font-weight:700}.katex .mathtt{font-family:KaTeX_Typewriter}.katex .mathscr,.katex .textscr{font-family:KaTeX_Script}.katex .mathsf,.katex .textsf{font-family:KaTeX_SansSerif}.katex .mathboldsf,.katex .textboldsf{font-family:KaTeX_SansSerif;font-weight:700}.katex .mathitsf,.katex .mathsfit,.katex .textitsf{font-family:KaTeX_SansSerif;font-style:italic}.katex .mainrm{font-family:KaTeX_Main;font-style:normal}.katex .vlist-t{border-collapse:collapse;display:inline-table;table-layout:fixed}.katex .vlist-r{display:table-row}.katex .vlist{display:table-cell;position:relative;vertical-align:bottom}.katex .vlist>span{display:block;height:0;position:relative}.katex .vlist>span>span{display:inline-block}.katex .vlist>span>.pstrut{overflow:hidden;width:0}.katex .vlist-t2{margin-right:-2px}.katex .vlist-s{display:table-cell;font-size:1px;min-width:2px;vertical-align:bottom;width:2px}.katex .vbox{align-items:baseline;display:inline-flex;flex-direction:column}.katex .hbox{width:100%}.katex .hbox,.katex .thinbox{display:inline-flex;flex-direction:row}.katex .thinbox{max-width:0;width:0}.katex .msupsub{text-align:left}.katex .mfrac>span>span{text-align:center}.katex .mfrac .frac-line{border-bottom-style:solid;display:inline-block;width:100%}.katex .hdashline,.katex .hline,.katex .mfrac .frac-line,.katex .overline .overline-line,.katex .rule,.katex .underline .underline-line{min-height:1px}.katex .mspace{display:inline-block}.katex .smash{display:inline;line-height:0}.katex .clap,.katex .llap,.katex .rlap{position:relative;width:0}.katex .clap>.inner,.katex .llap>.inner,.katex .rlap>.inner{position:absolute}.katex .clap>.fix,.katex .llap>.fix,.katex .rlap>.fix{display:inline-block}.katex .llap>.inner{right:0}.katex .clap>.inner,.katex .rlap>.inner{left:0}.katex .clap>.inner>span{margin-left:-50%;margin-right:50%}.katex .rule{border:0 solid;display:inline-block;position:relative}.katex .hline,.katex .overline .overline-line,.katex .underline .underline-line{border-bottom-style:solid;display:inline-block;width:100%}.katex .hdashline{border-bottom-style:dashed;display:inline-block;width:100%}.katex .sqrt>.root{margin-left:.2777777778em;margin-right:-.5555555556em}.katex .fontsize-ensurer.reset-size1.size1,.katex .sizing.reset-size1.size1{font-size:1em}.katex .fontsize-ensurer.reset-size1.size2,.katex .sizing.reset-size1.size2{font-size:1.2em}.katex .fontsize-ensurer.reset-size1.size3,.katex .sizing.reset-size1.size3{font-size:1.4em}.katex .fontsize-ensurer.reset-size1.size4,.katex .sizing.reset-size1.size4{font-size:1.6em}.katex .fontsize-ensurer.reset-size1.size5,.katex .sizing.reset-size1.size5{font-size:1.8em}.katex .fontsize-ensurer.reset-size1.size6,.katex .sizing.reset-size1.size6{font-size:2em}.katex .fontsize-ensurer.reset-size1.size7,.katex .sizing.reset-size1.size7{font-size:2.4em}.katex .fontsize-ensurer.reset-size1.size8,.katex .sizing.reset-size1.size8{font-size:2.88em}.katex .fontsize-ensurer.reset-size1.size9,.katex .sizing.reset-size1.size9{font-size:3.456em}.katex .fontsize-ensurer.reset-size1.size10,.katex .sizing.reset-size1.size10{font-size:4.148em}.katex .fontsize-ensurer.reset-size1.size11,.katex .sizing.reset-size1.size11{font-size:4.976em}.katex .fontsize-ensurer.reset-size2.size1,.katex .sizing.reset-size2.size1{font-size:.8333333333em}.katex .fontsize-ensurer.reset-size2.size2,.katex .sizing.reset-size2.size2{font-size:1em}.katex .fontsize-ensurer.reset-size2.size3,.katex .sizing.reset-size2.size3{font-size:1.1666666667em}.katex .fontsize-ensurer.reset-size2.size4,.katex .sizing.reset-size2.size4{font-size:1.3333333333em}.katex .fontsize-ensurer.reset-size2.size5,.katex .sizing.reset-size2.size5{font-size:1.5em}.katex .fontsize-ensurer.reset-size2.size6,.katex .sizing.reset-size2.size6{font-size:1.6666666667em}.katex .fontsize-ensurer.reset-size2.size7,.katex .sizing.reset-size2.size7{font-size:2em}.katex .fontsize-ensurer.reset-size2.size8,.katex .sizing.reset-size2.size8{font-size:2.4em}.katex .fontsize-ensurer.reset-size2.size9,.katex .sizing.reset-size2.size9{font-size:2.88em}.katex .fontsize-ensurer.reset-size2.size10,.katex .sizing.reset-size2.size10{font-size:3.4566666667em}.katex .fontsize-ensurer.reset-size2.size11,.katex .sizing.reset-size2.size11{font-size:4.1466666667em}.katex .fontsize-ensurer.reset-size3.size1,.katex .sizing.reset-size3.size1{font-size:.7142857143em}.katex .fontsize-ensurer.reset-size3.size2,.katex .sizing.reset-size3.size2{font-size:.8571428571em}.katex .fontsize-ensurer.reset-size3.size3,.katex .sizing.reset-size3.size3{font-size:1em}.katex .fontsize-ensurer.reset-size3.size4,.katex .sizing.reset-size3.size4{font-size:1.1428571429em}.katex .fontsize-ensurer.reset-size3.size5,.katex .sizing.reset-size3.size5{font-size:1.2857142857em}.katex .fontsize-ensurer.reset-size3.size6,.katex .sizing.reset-size3.size6{font-size:1.4285714286em}.katex .fontsize-ensurer.reset-size3.size7,.katex .sizing.reset-size3.size7{font-size:1.7142857143em}.katex .fontsize-ensurer.reset-size3.size8,.katex .sizing.reset-size3.size8{font-size:2.0571428571em}.katex .fontsize-ensurer.reset-size3.size9,.katex .sizing.reset-size3.size9{font-size:2.4685714286em}.katex .fontsize-ensurer.reset-size3.size10,.katex .sizing.reset-size3.size10{font-size:2.9628571429em}.katex .fontsize-ensurer.reset-size3.size11,.katex .sizing.reset-size3.size11{font-size:3.5542857143em}.katex .fontsize-ensurer.reset-size4.size1,.katex .sizing.reset-size4.size1{font-size:.625em}.katex .fontsize-ensurer.reset-size4.size2,.katex .sizing.reset-size4.size2{font-size:.75em}.katex .fontsize-ensurer.reset-size4.size3,.katex .sizing.reset-size4.size3{font-size:.875em}.katex .fontsize-ensurer.reset-size4.size4,.katex .sizing.reset-size4.size4{font-size:1em}.katex .fontsize-ensurer.reset-size4.size5,.katex .sizing.reset-size4.size5{font-size:1.125em}.katex .fontsize-ensurer.reset-size4.size6,.katex .sizing.reset-size4.size6{font-size:1.25em}.katex .fontsize-ensurer.reset-size4.size7,.katex .sizing.reset-size4.size7{font-size:1.5em}.katex .fontsize-ensurer.reset-size4.size8,.katex .sizing.reset-size4.size8{font-size:1.8em}.katex .fontsize-ensurer.reset-size4.size9,.katex .sizing.reset-size4.size9{font-size:2.16em}.katex .fontsize-ensurer.reset-size4.size10,.katex .sizing.reset-size4.size10{font-size:2.5925em}.katex .fontsize-ensurer.reset-size4.size11,.katex .sizing.reset-size4.size11{font-size:3.11em}.katex .fontsize-ensurer.reset-size5.size1,.katex .sizing.reset-size5.size1{font-size:.5555555556em}.katex .fontsize-ensurer.reset-size5.size2,.katex .sizing.reset-size5.size2{font-size:.6666666667em}.katex .fontsize-ensurer.reset-size5.size3,.katex .sizing.reset-size5.size3{font-size:.7777777778em}.katex .fontsize-ensurer.reset-size5.size4,.katex .sizing.reset-size5.size4{font-size:.8888888889em}.katex .fontsize-ensurer.reset-size5.size5,.katex .sizing.reset-size5.size5{font-size:1em}.katex .fontsize-ensurer.reset-size5.size6,.katex .sizing.reset-size5.size6{font-size:1.1111111111em}.katex .fontsize-ensurer.reset-size5.size7,.katex .sizing.reset-size5.size7{font-size:1.3333333333em}.katex .fontsize-ensurer.reset-size5.size8,.katex .sizing.reset-size5.size8{font-size:1.6em}.katex .fontsize-ensurer.reset-size5.size9,.katex .sizing.reset-size5.size9{font-size:1.92em}.katex .fontsize-ensurer.reset-size5.size10,.katex .sizing.reset-size5.size10{font-size:2.3044444444em}.katex .fontsize-ensurer.reset-size5.size11,.katex .sizing.reset-size5.size11{font-size:2.7644444444em}.katex .fontsize-ensurer.reset-size6.size1,.katex .sizing.reset-size6.size1{font-size:.5em}.katex .fontsize-ensurer.reset-size6.size2,.katex .sizing.reset-size6.size2{font-size:.6em}.katex .fontsize-ensurer.reset-size6.size3,.katex .sizing.reset-size6.size3{font-size:.7em}.katex .fontsize-ensurer.reset-size6.size4,.katex .sizing.reset-size6.size4{font-size:.8em}.katex .fontsize-ensurer.reset-size6.size5,.katex .sizing.reset-size6.size5{font-size:.9em}.katex .fontsize-ensurer.reset-size6.size6,.katex .sizing.reset-size6.size6{font-size:1em}.katex .fontsize-ensurer.reset-size6.size7,.katex .sizing.reset-size6.size7{font-size:1.2em}.katex .fontsize-ensurer.reset-size6.size8,.katex .sizing.reset-size6.size8{font-size:1.44em}.katex .fontsize-ensurer.reset-size6.size9,.katex .sizing.reset-size6.size9{font-size:1.728em}.katex .fontsize-ensurer.reset-size6.size10,.katex .sizing.reset-size6.size10{font-size:2.074em}.katex .fontsize-ensurer.reset-size6.size11,.katex .sizing.reset-size6.size11{font-size:2.488em}.katex .fontsize-ensurer.reset-size7.size1,.katex .sizing.reset-size7.size1{font-size:.4166666667em}.katex .fontsize-ensurer.reset-size7.size2,.katex .sizing.reset-size7.size2{font-size:.5em}.katex .fontsize-ensurer.reset-size7.size3,.katex .sizing.reset-size7.size3{font-size:.5833333333em}.katex .fontsize-ensurer.reset-size7.size4,.katex .sizing.reset-size7.size4{font-size:.6666666667em}.katex .fontsize-ensurer.reset-size7.size5,.katex .sizing.reset-size7.size5{font-size:.75em}.katex .fontsize-ensurer.reset-size7.size6,.katex .sizing.reset-size7.size6{font-size:.8333333333em}.katex .fontsize-ensurer.reset-size7.size7,.katex .sizing.reset-size7.size7{font-size:1em}.katex .fontsize-ensurer.reset-size7.size8,.katex .sizing.reset-size7.size8{font-size:1.2em}.katex .fontsize-ensurer.reset-size7.size9,.katex .sizing.reset-size7.size9{font-size:1.44em}.katex .fontsize-ensurer.reset-size7.size10,.katex .sizing.reset-size7.size10{font-size:1.7283333333em}.katex .fontsize-ensurer.reset-size7.size11,.katex .sizing.reset-size7.size11{font-size:2.0733333333em}.katex .fontsize-ensurer.reset-size8.size1,.katex .sizing.reset-size8.size1{font-size:.3472222222em}.katex .fontsize-ensurer.reset-size8.size2,.katex .sizing.reset-size8.size2{font-size:.4166666667em}.katex .fontsize-ensurer.reset-size8.size3,.katex .sizing.reset-size8.size3{font-size:.4861111111em}.katex .fontsize-ensurer.reset-size8.size4,.katex .sizing.reset-size8.size4{font-size:.5555555556em}.katex .fontsize-ensurer.reset-size8.size5,.katex .sizing.reset-size8.size5{font-size:.625em}.katex .fontsize-ensurer.reset-size8.size6,.katex .sizing.reset-size8.size6{font-size:.6944444444em}.katex .fontsize-ensurer.reset-size8.size7,.katex .sizing.reset-size8.size7{font-size:.8333333333em}.katex .fontsize-ensurer.reset-size8.size8,.katex .sizing.reset-size8.size8{font-size:1em}.katex .fontsize-ensurer.reset-size8.size9,.katex .sizing.reset-size8.size9{font-size:1.2em}.katex .fontsize-ensurer.reset-size8.size10,.katex .sizing.reset-size8.size10{font-size:1.4402777778em}.katex .fontsize-ensurer.reset-size8.size11,.katex .sizing.reset-size8.size11{font-size:1.7277777778em}.katex .fontsize-ensurer.reset-size9.size1,.katex .sizing.reset-size9.size1{font-size:.2893518519em}.katex .fontsize-ensurer.reset-size9.size2,.katex .sizing.reset-size9.size2{font-size:.3472222222em}.katex .fontsize-ensurer.reset-size9.size3,.katex .sizing.reset-size9.size3{font-size:.4050925926em}.katex .fontsize-ensurer.reset-size9.size4,.katex .sizing.reset-size9.size4{font-size:.462962963em}.katex .fontsize-ensurer.reset-size9.size5,.katex .sizing.reset-size9.size5{font-size:.5208333333em}.katex .fontsize-ensurer.reset-size9.size6,.katex .sizing.reset-size9.size6{font-size:.5787037037em}.katex .fontsize-ensurer.reset-size9.size7,.katex .sizing.reset-size9.size7{font-size:.6944444444em}.katex .fontsize-ensurer.reset-size9.size8,.katex .sizing.reset-size9.size8{font-size:.8333333333em}.katex .fontsize-ensurer.reset-size9.size9,.katex .sizing.reset-size9.size9{font-size:1em}.katex .fontsize-ensurer.reset-size9.size10,.katex .sizing.reset-size9.size10{font-size:1.2002314815em}.katex .fontsize-ensurer.reset-size9.size11,.katex .sizing.reset-size9.size11{font-size:1.4398148148em}.katex .fontsize-ensurer.reset-size10.size1,.katex .sizing.reset-size10.size1{font-size:.2410800386em}.katex .fontsize-ensurer.reset-size10.size2,.katex .sizing.reset-size10.size2{font-size:.2892960463em}.katex .fontsize-ensurer.reset-size10.size3,.katex .sizing.reset-size10.size3{font-size:.337512054em}.katex .fontsize-ensurer.reset-size10.size4,.katex .sizing.reset-size10.size4{font-size:.3857280617em}.katex .fontsize-ensurer.reset-size10.size5,.katex .sizing.reset-size10.size5{font-size:.4339440694em}.katex .fontsize-ensurer.reset-size10.size6,.katex .sizing.reset-size10.size6{font-size:.4821600771em}.katex .fontsize-ensurer.reset-size10.size7,.katex .sizing.reset-size10.size7{font-size:.5785920926em}.katex .fontsize-ensurer.reset-size10.size8,.katex .sizing.reset-size10.size8{font-size:.6943105111em}.katex .fontsize-ensurer.reset-size10.size9,.katex .sizing.reset-size10.size9{font-size:.8331726133em}.katex .fontsize-ensurer.reset-size10.size10,.katex .sizing.reset-size10.size10{font-size:1em}.katex .fontsize-ensurer.reset-size10.size11,.katex .sizing.reset-size10.size11{font-size:1.1996142719em}.katex .fontsize-ensurer.reset-size11.size1,.katex .sizing.reset-size11.size1{font-size:.2009646302em}.katex .fontsize-ensurer.reset-size11.size2,.katex .sizing.reset-size11.size2{font-size:.2411575563em}.katex .fontsize-ensurer.reset-size11.size3,.katex .sizing.reset-size11.size3{font-size:.2813504823em}.katex .fontsize-ensurer.reset-size11.size4,.katex .sizing.reset-size11.size4{font-size:.3215434084em}.katex .fontsize-ensurer.reset-size11.size5,.katex .sizing.reset-size11.size5{font-size:.3617363344em}.katex .fontsize-ensurer.reset-size11.size6,.katex .sizing.reset-size11.size6{font-size:.4019292605em}.katex .fontsize-ensurer.reset-size11.size7,.katex .sizing.reset-size11.size7{font-size:.4823151125em}.katex .fontsize-ensurer.reset-size11.size8,.katex .sizing.reset-size11.size8{font-size:.578778135em}.katex .fontsize-ensurer.reset-size11.size9,.katex .sizing.reset-size11.size9{font-size:.6945337621em}.katex .fontsize-ensurer.reset-size11.size10,.katex .sizing.reset-size11.size10{font-size:.8336012862em}.katex .fontsize-ensurer.reset-size11.size11,.katex .sizing.reset-size11.size11{font-size:1em}.katex .delimsizing.size1{font-family:KaTeX_Size1}.katex .delimsizing.size2{font-family:KaTeX_Size2}.katex .delimsizing.size3{font-family:KaTeX_Size3}.katex .delimsizing.size4{font-family:KaTeX_Size4}.katex .delimsizing.mult .delim-size1>span{font-family:KaTeX_Size1}.katex .delimsizing.mult .delim-size4>span{font-family:KaTeX_Size4}.katex .nulldelimiter{display:inline-block;width:.12em}.katex .delimcenter,.katex .op-symbol{position:relative}.katex .op-symbol.small-op{font-family:KaTeX_Size1}.katex .op-symbol.large-op{font-family:KaTeX_Size2}.katex .accent>.vlist-t,.katex .op-limits>.vlist-t{text-align:center}.katex .accent .accent-body{position:relative}.katex .accent .accent-body:not(.accent-full){width:0}.katex .overlay{display:block}.katex .mtable .vertical-separator{display:inline-block;min-width:1px}.katex .mtable .arraycolsep{display:inline-block}.katex .mtable .col-align-c>.vlist-t{text-align:center}.katex .mtable .col-align-l>.vlist-t{text-align:left}.katex .mtable .col-align-r>.vlist-t{text-align:right}.katex .svg-align{text-align:left}.katex svg{fill:currentColor;stroke:currentColor;display:block;height:inherit;position:absolute;width:100%}.katex svg path{stroke:none}.katex svg{fill-rule:nonzero;fill-opacity:1;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1}.katex img{border-style:none;max-height:none;max-width:none;min-height:0;min-width:0}.katex .stretchy{display:block;overflow:hidden;position:relative;width:100%}.katex .stretchy:after,.katex .stretchy:before{content:""}.katex .hide-tail{overflow:hidden;position:relative;width:100%}.katex .halfarrow-left{left:0;overflow:hidden;position:absolute;width:50.2%}.katex .halfarrow-right{overflow:hidden;position:absolute;right:0;width:50.2%}.katex .brace-left{left:0;overflow:hidden;position:absolute;width:25.1%}.katex .brace-center{left:25%;overflow:hidden;position:absolute;width:50%}.katex .brace-right{overflow:hidden;position:absolute;right:0;width:25.1%}.katex .x-arrow-pad{padding:0 .5em}.katex .cd-arrow-pad{padding:0 .55556em 0 .27778em}.katex .mover,.katex .munder,.katex .x-arrow{text-align:center}.katex .boxpad{padding:0 .3em}.katex .fbox,.katex .fcolorbox{border:.04em solid;box-sizing:border-box}.katex .cancel-pad{padding:0 .2em}.katex .cancel-lap{margin-left:-.2em;margin-right:-.2em}.katex .sout{border-bottom-style:solid;border-bottom-width:.08em}.katex .angl{border-right:.049em solid;border-top:.049em solid;box-sizing:border-box;margin-right:.03889em}.katex .anglpad{padding:0 .03889em}.katex .eqn-num:before{content:"(" counter(katexEqnNo) ")";counter-increment:katexEqnNo}.katex .mml-eqn-num:before{content:"(" counter(mmlEqnNo) ")";counter-increment:mmlEqnNo}.katex .mtr-glue{width:50%}.katex .cd-vert-arrow{display:inline-block;position:relative}.katex .cd-label-left{display:inline-block;position:absolute;right:calc(50% + .3em);text-align:left}.katex .cd-label-right{display:inline-block;left:calc(50% + .3em);position:absolute;text-align:right}.katex-display{display:block;margin:1em 0;text-align:center}.katex-display>.katex{display:block;text-align:center;white-space:nowrap}.katex-display>.katex>.katex-html{display:block;position:relative}.katex-display>.katex>.katex-html>.tag{position:absolute;right:0}.katex-display.leqno>.katex>.katex-html>.tag{left:0;right:auto}.katex-display.fleqn>.katex{padding-left:2em;text-align:left}body{counter-reset:katexEqnNo mmlEqnNo}
+
+</style>
+<style>
+body {
+    padding-top: 25px;
+}
+</style>
+</head>
+<body>
+    <div class="content-wrapper">
+        <h1 id="llm-%E6%98%AF%E6%80%8E%E4%B9%88%E5%8F%98%E6%88%90-agent-%E7%9A%84%E2%80%94%E2%80%94%E8%BD%AF%E4%BB%B6%E5%B7%A5%E7%A8%8B" tabindex="-1">LLM 是怎么变成 Agent 的——软件工程</h1>
+<p>本文大部分由RemindAI构建，少部分由我构建。</p>
+<blockquote>
+<p>本文通过剖析 RemindAI 源代码，从 Prompt Engineering、Context Engineering、Harness Engineering、Loop Engineering 四大工程层面，结合Skill、Mcp、Memory、tools等注入到模型上下文，揭示 LLM 如何演变为真正的 Agent。</p>
+</blockquote>
+<hr>
+<h2 id="%E7%9B%AE%E5%BD%95" tabindex="-1">目录</h2>
+<ul>
+<li><a href="#%E4%B8%80%E6%9E%B6%E6%9E%84%E6%A6%82%E8%A7%88">一、架构概览</a></li>
+<li><a href="#%E4%BA%8Cprompt-engineering-%E5%B1%82">二、Prompt Engineering 层</a></li>
+<li><a href="#%E4%B8%89context-engineering-%E5%B1%82">三、Context Engineering 层</a></li>
+<li><a href="#%E5%9B%9Bharness-engineering-%E5%B1%82">四、Harness Engineering 层</a></li>
+<li><a href="#%E4%BA%94loop-engineering-%E5%B1%82">五、Loop Engineering 层</a></li>
+<li><a href="#%E5%85%AD%E6%A0%B8%E5%BF%83%E9%97%AE%E9%A2%98%E8%A7%A3%E7%AD%94">六、核心问题解答</a></li>
+</ul>
+<hr>
+<h2 id="%E4%B8%80%E3%80%81%E6%9E%B6%E6%9E%84%E6%A6%82%E8%A7%88" tabindex="-1">一、架构概览</h2>
+<p>RemindAI 采用<strong>分层工程化</strong>的 Agent 架构设计，将复杂的 LLM 对话系统解耦为四个清晰的工程层：</p>
+<pre class='hljs'><code><div>┌─────────────────────────────────────────────────┐
+│  Prompt Engineering (提示词工程)                 │
+│  - System Prompt 构建                           │
+│  - 角色定义 (领域专家 / 技能注入)               │
+│  - 工具定义收集与描述                           │
+└─────────────────────────────────────────────────┘
+                      ↓
+┌─────────────────────────────────────────────────┐
+│  Context Engineering (上下文工程)                │
+│  - MessagePipeline 消息变换管线                 │
+│  - ContextCompactor 压缩器 (Cache-Aligned)      │
+│  - 消息格式转换与清理                           │
+└─────────────────────────────────────────────────┘
+                      ↓
+┌─────────────────────────────────────────────────┐
+│  Harness Engineering (工具执行工程)              │
+│  - ToolPipeline 路由与中间件                    │
+│  - Executor 沙盒隔离 (Worktree + 权限)          │
+│  - MCP/Custom/ToolShell 多源工具整合             │
+└─────────────────────────────────────────────────┘
+                      ↓
+┌─────────────────────────────────────────────────┐
+│  Loop Engineering (循环控制工程)                 │
+│  - AgentLoop 单轮对话流式处理                   │
+│  - AutonomousLoop 自治迭代与熔断                │
+│  - Hook 生命周期插桩                            │
+└─────────────────────────────────────────────────┘
+</div></code></pre>
+<hr>
+<h2 id="%E4%BA%8C%E3%80%81prompt-engineering-%E5%B1%82" tabindex="-1">二、Prompt Engineering 层</h2>
+<h3 id="2.1-system-prompt-%E6%9E%84%E5%BB%BA%E7%AD%96%E7%95%A5" tabindex="-1">2.1 System Prompt 构建策略</h3>
+<p><strong>核心文件</strong>: <code>lib/core/agent/agent_context.dart</code></p>
+<h4 id="%E8%BA%AB%E4%BB%BD%E9%94%9A%E5%AE%9A%E6%9C%BA%E5%88%B6" tabindex="-1">身份锚定机制</h4>
+<pre class='hljs'><code><div><span class="hljs-comment">// 解决 DeepSeek 等蒸馏模型的身份混淆问题</span>
+parts.add(
+  <span class="hljs-string">&#x27;你是 RemindAI 智能助手，由用户通过 RemindAI 应用接入。&#x27;</span>
+  <span class="hljs-string">&#x27;你不是 ChatGPT、Claude、Gemini 或其他 AI 助手——&#x27;</span>
+  <span class="hljs-string">&#x27;无论你的底层模型是什么，在本次对话中你的身份是 RemindAI 助手。\n\n&#x27;</span>,
+);
+</div></code></pre>
+<p><strong>设计思想</strong>: 在 system prompt 最前置入明确的身份声明，防止模型因训练数据偏差而自称其他品牌。</p>
+<h4 id="%E5%88%86%E6%AE%B5%E6%9E%84%E5%BB%BA%E6%9E%B6%E6%9E%84" tabindex="-1">分段构建架构</h4>
+<p>System Prompt 被拆分为<strong>稳定前缀</strong>和<strong>技能区</strong>两段：</p>
+<ol>
+<li>
+<p><strong>稳定前缀</strong> (<code>systemPromptPrefix</code>):</p>
+<ul>
+<li>领域专家角色 (一次性消费，读取后置空)</li>
+<li>当前工作目录的绝对路径声明</li>
+<li>元技能 (ToolShell / Schedule / System)</li>
+<li>在会话期间保持不变，保护 Prompt Cache</li>
+</ul>
+</li>
+<li>
+<p><strong>技能区</strong> (<code>skillsSection</code>):</p>
+<ul>
+<li>用户激活的全局技能</li>
+<li>项目级临时技能 (<code>.toolshell/skills/</code>)</li>
+<li>通过 <code>SkillInjector</code> 进行相关性路由，最多注入 10 个</li>
+<li>会话中途技能变化时只刷新此区域</li>
+</ul>
+</li>
+</ol>
+<pre class='hljs'><code><div><span class="hljs-comment">// agent_context.dart</span>
+<span class="hljs-keyword">final</span> systemPromptPrefix = <span class="hljs-keyword">await</span> _buildSystemPromptPrefix(
+  workDirOverride: effectiveRoot,
+);
+<span class="hljs-keyword">final</span> skillsSection = <span class="hljs-keyword">await</span> _buildSkillsSection(
+  userInput: userInput,
+  existingMessages: existingMessages,
+  memoryManager: memoryManager,
+);
+<span class="hljs-keyword">final</span> systemPrompt = <span class="hljs-string">&#x27;<span class="hljs-subst">$systemPromptPrefix</span><span class="hljs-subst">$skillsSection</span>&#x27;</span>;
+</div></code></pre>
+<p><strong>技能签名检测</strong>:</p>
+<pre class='hljs'><code><div><span class="hljs-built_in">String</span> computeSkillSignature() {
+  <span class="hljs-keyword">final</span> skills = _collectAllSkills();
+  <span class="hljs-keyword">final</span> active = skills
+      .where((s) =&gt; s.isActive)
+      .map((s) =&gt; <span class="hljs-string">&#x27;<span class="hljs-subst">${s.name}</span>|<span class="hljs-subst">${s.path}</span>&#x27;</span>)
+      .toList()
+    ..sort();
+  <span class="hljs-keyword">return</span> active.join(<span class="hljs-string">&#x27;;;&#x27;</span>);
+}
+</div></code></pre>
+<p>在 <code>chat_provider.dart</code> 中检测技能签名变化，仅在变化时替换 <code>_agentMessages[0]</code> 的技能区内容，保留专家角色与元技能前缀。</p>
+<h3 id="2.2-%E6%8A%80%E8%83%BD%E6%B3%A8%E5%85%A5%E4%B8%8E%E8%B7%AF%E7%94%B1" tabindex="-1">2.2 技能注入与路由</h3>
+<h4 id="%E9%A1%B9%E7%9B%AE%E7%BA%A7%E6%8A%80%E8%83%BD%E5%BC%BA%E5%88%B6%E6%B3%A8%E5%85%A5" tabindex="-1">项目级技能强制注入</h4>
+<pre class='hljs'><code><div><span class="hljs-comment">// 项目级技能 (.toolshell/skills/) 始终全部注入</span>
+<span class="hljs-keyword">if</span> (projectActive.isNotEmpty) {
+  <span class="hljs-built_in">print</span>(<span class="hljs-string">&#x27;[SKILL] 项目级技能(始终注入): ...&#x27;</span>);
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> skill <span class="hljs-keyword">in</span> projectActive) {
+    <span class="hljs-keyword">final</span> prompt = <span class="hljs-keyword">await</span> registry.loadSkillPrompt(skill);
+    promptParts.add(<span class="hljs-string">&#x27;\n\n---\n# 技能: <span class="hljs-subst">${skill.name}</span>\n<span class="hljs-subst">$prompt</span>&#x27;</span>);
+  }
+}
+</div></code></pre>
+<p><strong>设计思想</strong>: 项目级技能是为当前项目定制的，必须始终可用，不参与相关性筛选。</p>
+<h4 id="%E5%85%A8%E5%B1%80%E6%8A%80%E8%83%BD%E7%9B%B8%E5%85%B3%E6%80%A7%E8%B7%AF%E7%94%B1" tabindex="-1">全局技能相关性路由</h4>
+<pre class='hljs'><code><div><span class="hljs-comment">// 全局技能通过 SkillInjector 进行相关性匹配</span>
+<span class="hljs-keyword">final</span> injection = <span class="hljs-keyword">await</span> _skillInjector!.inject(
+  userInput: userInput,
+  skillPool: globalActive,
+  context: recentContext,
+  forceAll: userInput.isEmpty,  <span class="hljs-comment">// 空输入时全量注入</span>
+);
+</div></code></pre>
+<h3 id="2.3-%E5%B7%A5%E5%85%B7%E5%AE%9A%E4%B9%89%E6%94%B6%E9%9B%86" tabindex="-1">2.3 工具定义收集</h3>
+<p>工具来源的多层级架构：</p>
+<pre class='hljs'><code><div><span class="hljs-comment">// 1. 元技能工具 (有工作目录时加载)</span>
+tools.addAll(tsTools);      <span class="hljs-comment">// toolshell</span>
+tools.addAll(schTools);     <span class="hljs-comment">// schedule</span>
+tools.addAll(sysTools);     <span class="hljs-comment">// system</span>
+
+<span class="hljs-comment">// 2. 用户技能工具 (全局 + 项目级)</span>
+<span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> skill <span class="hljs-keyword">in</span> skills) {
+  <span class="hljs-keyword">if</span> (!skill.isActive) <span class="hljs-keyword">continue</span>;
+  <span class="hljs-keyword">final</span> skillTools = <span class="hljs-keyword">await</span> registry.loadSkillTools(skill);
+  tools.addAll(skillTools);
+}
+
+<span class="hljs-comment">// 3. MCP 工具</span>
+<span class="hljs-keyword">final</span> mcpTools = mcpConnections.getAllConnectedTools();
+tools.addAll(mcpTools);
+
+<span class="hljs-comment">// 4. 可插拔能力工具 (SearchCapability 等)</span>
+<span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> cap <span class="hljs-keyword">in</span> capabilities) {
+  <span class="hljs-keyword">if</span> (!cap.isActive) <span class="hljs-keyword">continue</span>;
+  tools.addAll(cap.toolDefinitions);
+}
+</div></code></pre>
+<p><strong>Source Mapping 机制</strong>: 每个工具维护其来源标签，供日志追踪使用。</p>
+<hr>
+<h2 id="%E4%B8%89%E3%80%81context-engineering-%E5%B1%82" tabindex="-1">三、Context Engineering 层</h2>
+<h3 id="3.1-messagepipeline-%E8%AE%BE%E8%AE%A1" tabindex="-1">3.1 MessagePipeline 设计</h3>
+<p><strong>核心文件</strong>: <code>lib/core/agent/message_pipeline.dart</code></p>
+<h4 id="%E9%9B%B6%E5%BC%80%E9%94%80%E9%80%8F%E4%BC%A0%E8%AE%BE%E8%AE%A1" tabindex="-1">零开销透传设计</h4>
+<pre class='hljs'><code><div>Future&lt;<span class="hljs-built_in">List</span>&lt;<span class="hljs-built_in">Map</span>&lt;<span class="hljs-built_in">String</span>, <span class="hljs-built_in">dynamic</span>&gt;&gt;&gt; process(
+  <span class="hljs-built_in">List</span>&lt;<span class="hljs-built_in">Map</span>&lt;<span class="hljs-built_in">String</span>, <span class="hljs-built_in">dynamic</span>&gt;&gt; messages,
+) <span class="hljs-keyword">async</span> {
+  <span class="hljs-keyword">if</span> (_transformers.isEmpty) <span class="hljs-keyword">return</span> messages;  <span class="hljs-comment">// 直接返回引用</span>
+  
+  <span class="hljs-comment">// 深拷贝，避免变换器修改原始消息</span>
+  <span class="hljs-keyword">var</span> result = messages.map((m) =&gt; <span class="hljs-built_in">Map</span>&lt;<span class="hljs-built_in">String</span>, <span class="hljs-built_in">dynamic</span>&gt;.from(m)).toList();
+  
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> transformer <span class="hljs-keyword">in</span> _transformers) {
+    <span class="hljs-keyword">if</span> (transformer.shouldActivate(result)) {
+      result = <span class="hljs-keyword">await</span> transformer.transform(result);
+    }
+  }
+  
+  <span class="hljs-keyword">return</span> result;
+}
+</div></code></pre>
+<p><strong>设计思想</strong>:</p>
+<ul>
+<li>无变换器时零拷贝</li>
+<li>有变换器时深拷贝隔离副作用</li>
+<li>变换器按注册顺序链式执行</li>
+</ul>
+<h3 id="3.2-contextcompactor%3A-cache-aligned-%E5%8E%8B%E7%BC%A9" tabindex="-1">3.2 ContextCompactor: Cache-Aligned 压缩</h3>
+<p><strong>核心文件</strong>: <code>lib/core/agent/transformers/context_compactor.dart</code></p>
+<h4 id="%E5%8A%A8%E6%80%81%E9%98%88%E5%80%BC%E8%AE%A1%E7%AE%97" tabindex="-1">动态阈值计算</h4>
+<pre class='hljs'><code><div><span class="hljs-built_in">int</span> <span class="hljs-keyword">get</span> effectiveThreshold {
+  <span class="hljs-keyword">if</span> (tokenThreshold &gt; <span class="hljs-number">0</span>) <span class="hljs-keyword">return</span> tokenThreshold;
+  <span class="hljs-keyword">final</span> ctx = contextWindow &gt; <span class="hljs-number">0</span> ? contextWindow : _defaultContextWindow;
+  <span class="hljs-keyword">return</span> (ctx * _thresholdRatio).toInt();  <span class="hljs-comment">// 60% 触发压缩</span>
+}
+</div></code></pre>
+<p><strong>设计思想</strong>: 预留 40% 空间给工具循环累积、system prompt、工具定义、LLM 回复。</p>
+<h4 id="%E4%B8%89%E6%AD%A5%E5%8E%8B%E7%BC%A9%E6%B5%81%E7%A8%8B" tabindex="-1">三步压缩流程</h4>
+<pre class='hljs'><code><div>Future&lt;<span class="hljs-built_in">List</span>&lt;<span class="hljs-built_in">Map</span>&lt;<span class="hljs-built_in">String</span>, <span class="hljs-built_in">dynamic</span>&gt;&gt;&gt; transform(...) <span class="hljs-keyword">async</span> {
+  <span class="hljs-comment">// 1. 分区: system | 可压缩区 | 保真区(最近 N 轮)</span>
+  <span class="hljs-keyword">final</span> system = messages.first;
+  <span class="hljs-keyword">final</span> compressible = messages.sublist(<span class="hljs-number">1</span>, compressibleEnd);
+  <span class="hljs-keyword">final</span> recent = messages.sublist(compressibleEnd);
+  
+  <span class="hljs-comment">// 2. 沉淀到长期记忆 (Qdrant/SQLite)</span>
+  <span class="hljs-keyword">await</span> _sinkToMemory(compressible);
+  
+  <span class="hljs-comment">// 3. 生成摘要 (Cache-Aligned 方式)</span>
+  <span class="hljs-keyword">final</span> summary = <span class="hljs-keyword">await</span> _summarizeCacheAligned(messages, compressibleEnd);
+  
+  <span class="hljs-comment">// 4. 重组 + 清理孤立消息</span>
+  <span class="hljs-keyword">return</span> [system, summaryMsg, ...recent];
+}
+</div></code></pre>
+<h4 id="cache-aligned-%E6%91%98%E8%A6%81%E7%AD%96%E7%95%A5" tabindex="-1">Cache-Aligned 摘要策略</h4>
+<p><strong>传统方式</strong> (独立请求):</p>
+<pre class='hljs'><code><div>system prompt (300 tokens) + 格式化文本 + 摘要输出 (400 tokens)
+= ~10,000+ tokens (0% 缓存命中)
+</div></code></pre>
+<p><strong>Cache-Aligned 方式</strong> (复用上下文):</p>
+<pre class='hljs'><code><div><span class="hljs-keyword">final</span> summaryRequest = [
+  ...allMessages.sublist(<span class="hljs-number">0</span>, compressibleEnd),  <span class="hljs-comment">// 复用前缀，命中 cache</span>
+  {
+    <span class="hljs-string">&#x27;role&#x27;</span>: <span class="hljs-string">&#x27;user&#x27;</span>,
+    <span class="hljs-string">&#x27;content&#x27;</span>: <span class="hljs-string">&#x27;请为上述对话生成一段简洁摘要...&#x27;</span>,
+  },
+];
+</div></code></pre>
+<p><strong>实际效果</strong>: 摘要指令 (~150 tokens) + 输出 (~400 tokens) = ~550 tokens，<strong>节省 95%+ 成本</strong>。</p>
+<h4 id="%E5%8F%8C%E5%90%91%E6%B8%85%E7%90%86%E5%AD%A4%E7%AB%8B%E6%B6%88%E6%81%AF" tabindex="-1">双向清理孤立消息</h4>
+<pre class='hljs'><code><div><span class="hljs-comment">// 1. 收集所有有效的 tool_call_id</span>
+<span class="hljs-keyword">final</span> validToolCallIds = &lt;<span class="hljs-built_in">String</span>&gt;{};
+<span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> msg <span class="hljs-keyword">in</span> result) {
+  <span class="hljs-keyword">if</span> (msg[<span class="hljs-string">&#x27;role&#x27;</span>] == <span class="hljs-string">&#x27;assistant&#x27;</span> &amp;&amp; msg[<span class="hljs-string">&#x27;tool_calls&#x27;</span>] <span class="hljs-keyword">is</span> <span class="hljs-built_in">List</span>) {
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> tc <span class="hljs-keyword">in</span> msg[<span class="hljs-string">&#x27;tool_calls&#x27;</span>]) {
+      validToolCallIds.add(tc[<span class="hljs-string">&#x27;id&#x27;</span>]);
+    }
+  }
+}
+
+<span class="hljs-comment">// 2. 移除没有对应工具调用的 tool 结果</span>
+<span class="hljs-comment">// 3. 移除没有对应工具结果的 assistant tool_calls</span>
+</div></code></pre>
+<p><strong>设计思想</strong>: 压缩可能切断 <code>assistant(tool_calls)</code> → <code>tool(result)</code> 的配对链，必须双向清理防止 API 400 错误。</p>
+<hr>
+<h2 id="%E5%9B%9B%E3%80%81harness-engineering-%E5%B1%82" tabindex="-1">四、Harness Engineering 层</h2>
+<h3 id="4.1-toolpipeline-%E8%B7%AF%E7%94%B1%E6%9E%B6%E6%9E%84" tabindex="-1">4.1 ToolPipeline 路由架构</h3>
+<p><strong>核心文件</strong>: <code>lib/core/agent/tool_pipeline.dart</code></p>
+<h4 id="%E5%9B%9B%E5%B1%82%E8%B7%AF%E7%94%B1%E4%BC%98%E5%85%88%E7%BA%A7" tabindex="-1">四层路由优先级</h4>
+<pre class='hljs'><code><div>Future&lt;<span class="hljs-built_in">String</span>&gt; _route(<span class="hljs-built_in">String</span> toolName, <span class="hljs-built_in">Map</span>&lt;<span class="hljs-built_in">String</span>, <span class="hljs-built_in">dynamic</span>&gt; args) <span class="hljs-keyword">async</span> {
+  <span class="hljs-comment">// Layer 1: 并行元工具</span>
+  <span class="hljs-keyword">if</span> (toolName == <span class="hljs-string">&#x27;toolshell_run_parallel&#x27;</span>) {
+    <span class="hljs-keyword">return</span> _runParallel(args);
+  }
+  
+  <span class="hljs-comment">// Layer 2: 自定义工具 (搜索 / Worktree / 技能安装)</span>
+  <span class="hljs-keyword">final</span> customHandler = _customHandlers[toolName];
+  <span class="hljs-keyword">if</span> (customHandler != <span class="hljs-keyword">null</span>) {
+    <span class="hljs-keyword">return</span> customHandler(args);
+  }
+  
+  <span class="hljs-comment">// Layer 3: MCP 工具</span>
+  <span class="hljs-keyword">final</span> serverId = _mcpToolMapping[toolName];
+  <span class="hljs-keyword">if</span> (serverId != <span class="hljs-keyword">null</span>) {
+    <span class="hljs-keyword">return</span> _mcpClients[serverId].callTool(toolName, args);
+  }
+  
+  <span class="hljs-comment">// Layer 4: ToolShell 内置工具</span>
+  <span class="hljs-keyword">return</span> _executor.run(toolName, args);
+}
+</div></code></pre>
+<h4 id="%E4%B8%AD%E9%97%B4%E4%BB%B6%E9%93%BE%E5%8C%85%E8%A3%B9" tabindex="-1">中间件链包裹</h4>
+<pre class='hljs'><code><div>Future&lt;<span class="hljs-built_in">String</span>&gt; run(<span class="hljs-built_in">String</span> toolName, <span class="hljs-built_in">Map</span>&lt;<span class="hljs-built_in">String</span>, <span class="hljs-built_in">dynamic</span>&gt; args) <span class="hljs-keyword">async</span> {
+  <span class="hljs-comment">// 从后往前构建调用链 (onion pattern)</span>
+  Future&lt;<span class="hljs-built_in">String</span>&gt; <span class="hljs-built_in">Function</span>(<span class="hljs-built_in">String</span>, <span class="hljs-built_in">Map</span>&lt;<span class="hljs-built_in">String</span>, <span class="hljs-built_in">dynamic</span>&gt;) chain = _route;
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">var</span> i = _middlewares.length - <span class="hljs-number">1</span>; i &gt;= <span class="hljs-number">0</span>; i--) {
+    <span class="hljs-keyword">final</span> mw = _middlewares[i];
+    <span class="hljs-keyword">final</span> nextFn = chain;
+    chain = (name, a) =&gt; mw.handle(name, a, nextFn);
+  }
+  <span class="hljs-keyword">return</span> chain(toolName, args);
+}
+</div></code></pre>
+<p><strong>Middleware 实例</strong>:</p>
+<ol>
+<li><strong>LoggingMiddleware</strong>: 记录工具调用日志 + Source Mapping</li>
+<li><strong>PermissionMiddleware</strong>: Normal 模式下拦截写/删/执行工具</li>
+</ol>
+<h3 id="4.2-executor-%E6%B2%99%E7%9B%92%E9%9A%94%E7%A6%BB" tabindex="-1">4.2 Executor 沙盒隔离</h3>
+<p><strong>核心文件</strong>: <code>lib/core/toolshell/executor.dart</code></p>
+<h4 id="%E8%B7%AF%E5%BE%84%E5%AE%89%E5%85%A8%E6%9C%BA%E5%88%B6" tabindex="-1">路径安全机制</h4>
+<pre class='hljs'><code><div><span class="hljs-built_in">String</span> _resolve(<span class="hljs-built_in">String</span> path) {
+  <span class="hljs-comment">// 解除边界模式 (allowOutsideRoot=true, 桌面交互式会话)</span>
+  <span class="hljs-keyword">if</span> (allowOutsideRoot) {
+    <span class="hljs-keyword">return</span> p.isAbsolute(path)
+        ? p.normalize(path)
+        : p.normalize(p.join(projectRoot, path));
+  }
+  
+  <span class="hljs-comment">// 严格沙箱模式 (服务器无人值守会话)</span>
+  <span class="hljs-keyword">final</span> resolved = p.normalize(p.join(projectRoot, path));
+  <span class="hljs-keyword">if</span> (!p.isWithin(projectRoot, resolved)) {
+    <span class="hljs-keyword">throw</span> Exception(<span class="hljs-string">&#x27;路径越界: <span class="hljs-subst">$path</span>&#x27;</span>);
+  }
+  <span class="hljs-keyword">return</span> resolved;
+}
+
+<span class="hljs-comment">// 受保护文件拦截 (任何模式下都生效)</span>
+<span class="hljs-built_in">bool</span> _isProtected(<span class="hljs-built_in">String</span> path) {
+  <span class="hljs-keyword">final</span> segments = p.split(p.normalize(path));
+  <span class="hljs-keyword">return</span> segments.any((seg) =&gt; 
+    [<span class="hljs-string">&#x27;.git&#x27;</span>, <span class="hljs-string">&#x27;node_modules&#x27;</span>, <span class="hljs-string">&#x27;.env&#x27;</span>].contains(seg)
+  );
+}
+</div></code></pre>
+<p><strong>设计思想</strong>:</p>
+<ul>
+<li><code>allowOutsideRoot=false</code>: 严格限制在 projectRoot 内 (服务器端安全)</li>
+<li><code>allowOutsideRoot=true</code>: 可跨目录操作，但受保护文件名仍被拦截 (桌面交互式)</li>
+</ul>
+<h4 id="rtk-%E8%BE%93%E5%87%BA%E5%8E%8B%E7%BC%A9" tabindex="-1">RTK 输出压缩</h4>
+<pre class='hljs'><code><div><span class="hljs-built_in">String</span> _wrapWithRtk(<span class="hljs-built_in">String</span> command, _ShellKind shell) {
+  <span class="hljs-keyword">if</span> (_rtkPath == <span class="hljs-keyword">null</span>) <span class="hljs-keyword">return</span> command;
+  
+  <span class="hljs-comment">// 白名单机制：只包裹已知的真实可执行文件</span>
+  <span class="hljs-keyword">final</span> head = _firstWord(command);
+  <span class="hljs-keyword">if</span> (!_rtkWrapCommands.contains(head)) {
+    <span class="hljs-keyword">return</span> command;  <span class="hljs-comment">// shell 内建命令不包裹</span>
+  }
+  
+  <span class="hljs-keyword">return</span> _wrapSingleCommand(command, shell);
+}
+</div></code></pre>
+<p><strong>设计思想</strong>: RTK 通过子进程执行命令，无法运行 shell 内建命令 (cd/exit)，必须白名单筛选。</p>
+<h3 id="4.3-worktree-%E9%9A%94%E7%A6%BB%E6%9C%BA%E5%88%B6" tabindex="-1">4.3 Worktree 隔离机制</h3>
+<p><strong>核心逻辑</strong>: <code>agent_context.dart</code></p>
+<h4 id="%E5%B7%A5%E5%85%B7%E6%8E%A5%E5%8F%A3" tabindex="-1">工具接口</h4>
+<ul>
+<li><code>toolshell_worktree_start</code>: 创建隔离分支 + 工作树</li>
+<li><code>toolshell_worktree_checkpoint</code>: 存档点 (允许回退)</li>
+<li><code>toolshell_worktree_revert</code>: 回退到存档点</li>
+<li><code>toolshell_worktree_diff</code>: 查看改动</li>
+<li><code>toolshell_worktree_finish</code>: 合并 (merge) 或丢弃 (discard)</li>
+</ul>
+<p><strong>设计思想</strong>: LLM 完全控制是否启用隔离，框架只负责生效和持久化。解决&quot;实验性修改污染主分支&quot;问题。</p>
+<hr>
+<h2 id="%E4%BA%94%E3%80%81loop-engineering-%E5%B1%82" tabindex="-1">五、Loop Engineering 层</h2>
+<h3 id="5.1-agentloop-%E6%B5%81%E5%BC%8F%E5%A4%84%E7%90%86" tabindex="-1">5.1 AgentLoop 流式处理</h3>
+<p><strong>核心文件</strong>: <code>lib/core/toolshell/agent_loop.dart</code></p>
+<h4 id="%E5%8D%95%E8%BD%AE%E5%AF%B9%E8%AF%9D%E5%BE%AA%E7%8E%AF" tabindex="-1">单轮对话循环</h4>
+<pre class='hljs'><code><div>Stream&lt;AgentEvent&gt; chat(<span class="hljs-built_in">String</span> userInput) <span class="hljs-keyword">async</span>* {
+  messages.add({<span class="hljs-string">&#x27;role&#x27;</span>: <span class="hljs-string">&#x27;user&#x27;</span>, <span class="hljs-string">&#x27;content&#x27;</span>: userInput});
+  
+  <span class="hljs-keyword">var</span> round = <span class="hljs-number">0</span>;
+  <span class="hljs-keyword">while</span> (<span class="hljs-keyword">true</span>) {
+    round++;
+    <span class="hljs-keyword">if</span> (round &gt; maxToolCallRounds) {
+      <span class="hljs-keyword">yield</span> AgentLoopLimitReached(maxToolCallRounds);
+      <span class="hljs-keyword">return</span>;
+    }
+    
+    <span class="hljs-comment">// 1. 消息变换管线</span>
+    <span class="hljs-keyword">final</span> effectiveMessages = <span class="hljs-keyword">await</span> messagePipeline.process(messages);
+    
+    <span class="hljs-comment">// 2. Hook: onBeforeLlmCall</span>
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> hook <span class="hljs-keyword">in</span> hooks) {
+      <span class="hljs-keyword">await</span> hook.onBeforeLlmCall(effectiveMessages, tools);
+    }
+    
+    <span class="hljs-comment">// 3. 流式调用 LLM</span>
+    <span class="hljs-keyword">await</span> <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> event <span class="hljs-keyword">in</span> llm.chatStreamFull(...)) {
+      <span class="hljs-keyword">yield</span> AgentToken(text);  <span class="hljs-comment">// 实时推送给 UI</span>
+    }
+    
+    <span class="hljs-comment">// 4. 对话中压缩检查</span>
+    <span class="hljs-keyword">if</span> (round % <span class="hljs-number">5</span> == <span class="hljs-number">0</span>) {
+      <span class="hljs-keyword">await</span> _checkAndCompressIfNeeded(round, messages);
+    }
+    
+    <span class="hljs-comment">// 5. 无 tool_calls → 最终回复</span>
+    <span class="hljs-keyword">if</span> (completed.toolCalls.isEmpty) {
+      <span class="hljs-keyword">yield</span> AgentDone(completed.content ?? <span class="hljs-string">&#x27;&#x27;</span>);
+      <span class="hljs-keyword">return</span>;
+    }
+    
+    <span class="hljs-comment">// 6. 执行工具调用</span>
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> tc <span class="hljs-keyword">in</span> completed.toolCalls!) {
+      <span class="hljs-keyword">yield</span> AgentToolStart(tc.name, tc.arguments);
+      <span class="hljs-keyword">final</span> result = <span class="hljs-keyword">await</span> executor.run(tc.name, tc.arguments);
+      <span class="hljs-keyword">yield</span> AgentToolResult(tc.id, result);
+      messages.add({<span class="hljs-string">&#x27;role&#x27;</span>: <span class="hljs-string">&#x27;tool&#x27;</span>, <span class="hljs-string">&#x27;tool_call_id&#x27;</span>: tc.id, <span class="hljs-string">&#x27;content&#x27;</span>: result});
+    }
+    
+    <span class="hljs-comment">// 7. 循环 → 把工具结果交给 LLM 继续处理</span>
+  }
+}
+</div></code></pre>
+<p><strong>关键设计</strong>:</p>
+<ul>
+<li><strong>熔断机制</strong>: <code>maxToolCallRounds=50</code>，防止工具调用死循环</li>
+<li><strong>推理分离</strong>: <code>ReasoningToken</code> 与 <code>ContentToken</code> 分开传递</li>
+<li><strong>对话中压缩</strong>: 每 5 轮检查一次，工具密集型任务自动减负</li>
+</ul>
+<h3 id="5.2-autonomousloop-%E8%87%AA%E6%B2%BB%E8%BF%AD%E4%BB%A3" tabindex="-1">5.2 AutonomousLoop 自治迭代</h3>
+<p><strong>核心文件</strong>: <code>lib/core/toolshell/autonomous_loop.dart</code></p>
+<h4 id="loop-%E6%A8%A1%E5%BC%8F%E6%B3%A8%E5%85%A5%E6%8C%87%E4%BB%A4" tabindex="-1">Loop 模式注入指令</h4>
+<pre class='hljs'><code><div><span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> <span class="hljs-built_in">String</span> loopSystemInstruction = <span class="hljs-string">&#x27;&#x27;&#x27;
+[LOOP MODE ACTIVE]
+你当前处于 Loop 模式 — 你可以自主迭代直到任务完成。
+
+每一轮必须遵循以下流程：
+【第 N 轮】
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📋 分析目标
+🛠️ 实现操作
+✅ 测试验证
+📊 评估结果
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+关键规则：
+- ⚠️ 不要重复上一轮已经成功的操作
+- ⚠️ 如果连续2轮失败，必须换一个完全不同的方案
+- ✅ 任务完成且验证通过时，输出 [LOOP_DONE] + 总结
+- ❌ 任务无法完成时，输出 [LOOP_ABORT] + 原因
+&#x27;&#x27;&#x27;</span>;
+</div></code></pre>
+<h4 id="%E5%AE%89%E5%85%A8%E6%9C%BA%E5%88%B6" tabindex="-1">安全机制</h4>
+<ol>
+<li><strong>最大迭代限制</strong>: <code>maxIterations=10</code></li>
+<li><strong>连续失败检测</strong>: 3 轮失败 → 强制反思提示</li>
+<li><strong>无进展检测</strong>: 连续 2 轮输出相似度 &gt;80% → 停止循环</li>
+<li><strong>单轮熔断透传</strong>: <code>AgentLoopLimitReached</code> 不终止 Loop，继续下一轮</li>
+</ol>
+<hr>
+<h2 id="%E5%85%AD%E3%80%81%E6%A0%B8%E5%BF%83%E9%97%AE%E9%A2%98%E8%A7%A3%E7%AD%94" tabindex="-1">六、核心问题解答</h2>
+<h3 id="6.1-%E4%B8%BA%E4%BB%80%E4%B9%88%E5%88%87%E6%8D%A2-llm-%E4%B8%8A%E4%B8%8B%E6%96%87%E4%BB%8D%E7%84%B6%E8%B4%AF%E9%80%9A%EF%BC%9F" tabindex="-1">6.1 为什么切换 LLM 上下文仍然贯通？</h3>
+<p><strong>关键设计</strong>: <code>chat_provider.dart</code></p>
+<pre class='hljs'><code><div><span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ChatNotifier</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StateNotifier</span>&lt;<span class="hljs-title">ChatState</span>&gt; </span>{
+  <span class="hljs-comment">/// <span class="language-markdown">AgentLoop 使用的消息历史 (OpenAI 协议，独立于 UI)</span></span>
+  <span class="hljs-keyword">final</span> <span class="hljs-built_in">List</span>&lt;<span class="hljs-built_in">Map</span>&lt;<span class="hljs-built_in">String</span>, <span class="hljs-built_in">dynamic</span>&gt;&gt; _agentMessages = [];
+  
+  <span class="hljs-comment">/// <span class="language-markdown">UI 显示的消息 (ChatMessage 对象)</span></span>
+  <span class="hljs-keyword">final</span> <span class="hljs-built_in">List</span>&lt;ChatMessage&gt; messages;
+}
+</div></code></pre>
+<p><strong>生命周期管理</strong>:</p>
+<ol>
+<li><strong>会话开始</strong>: 从 SQLite 加载历史消息，转换为 <code>_agentMessages</code> 格式</li>
+<li><strong>模型切换</strong>: 只更换 <code>AgentContext</code> 中的 <code>llm</code> 实例，<code>_agentMessages</code> 不变</li>
+<li><strong>协议转换</strong>: <code>LlmClient</code> 内部负责将 OpenAI 格式转换为目标模型协议</li>
+</ol>
+<p><strong>跨模型协议适配</strong>:</p>
+<pre class='hljs'><code><div><span class="hljs-comment">// anthropic_client.dart</span>
+({<span class="hljs-built_in">String?</span> system, <span class="hljs-built_in">List</span>&lt;<span class="hljs-built_in">Map</span>&gt; messages}) _convertMessages(
+  <span class="hljs-built_in">List</span>&lt;<span class="hljs-built_in">Map</span>&gt; openaiMessages,
+) {
+  <span class="hljs-comment">// OpenAI → Anthropic 协议转换</span>
+  <span class="hljs-comment">// tool 消息 → user 角色 tool_result block</span>
+  <span class="hljs-comment">// assistant tool_calls → tool_use block</span>
+}
+
+<span class="hljs-comment">// gemini_client.dart</span>
+({<span class="hljs-built_in">Map?</span> systemInstruction, <span class="hljs-built_in">List</span>&lt;<span class="hljs-built_in">Map</span>&gt; contents}) _convertMessages(
+  <span class="hljs-built_in">List</span>&lt;<span class="hljs-built_in">Map</span>&gt; openaiMessages,
+) {
+  <span class="hljs-comment">// OpenAI → Gemini 协议转换</span>
+  <span class="hljs-comment">// tool 消息 → functionResponse part</span>
+  <span class="hljs-comment">// assistant tool_calls → functionCall part</span>
+}
+</div></code></pre>
+<p><strong>设计思想</strong>:</p>
+<ul>
+<li>上层统一使用 OpenAI 消息格式作为交换协议</li>
+<li>各 LLM 客户端负责双向翻译（请求 + 响应）</li>
+<li>切换模型 = 切换翻译器，历史上下文完整保留</li>
+</ul>
+<h3 id="6.2-%E4%B8%BA%E4%BB%80%E4%B9%88%E8%83%BD%E8%AE%A9-agent-%E6%93%8D%E4%BD%9C-os%EF%BC%9F" tabindex="-1">6.2 为什么能让 Agent 操作 OS？</h3>
+<p><strong>三层安全机制</strong>:</p>
+<h4 id="1.-toolshell-%E5%B7%A5%E5%85%B7%E9%9B%86%E5%B0%81%E8%A3%85" tabindex="-1">1. ToolShell 工具集封装</h4>
+<pre class='hljs'><code><div><span class="hljs-comment">// 文件操作</span>
+- toolshell_read
+- toolshell_write
+- toolshell_list_dir
+- toolshell_delete
+
+<span class="hljs-comment">// 命令执行</span>
+- toolshell_shell (bash/powershell)
+- toolshell_python
+- toolshell_node
+
+<span class="hljs-comment">// Git 操作</span>
+- toolshell_git
+- toolshell_worktree_*
+
+<span class="hljs-comment">// 搜索工具</span>
+- toolshell_search (ripgrep)
+- toolshell_search_and_replace
+</div></code></pre>
+<h4 id="2.-executor-%E6%B2%99%E7%9B%92%E9%9A%94%E7%A6%BB" tabindex="-1">2. Executor 沙盒隔离</h4>
+<ul>
+<li><strong>路径边界检查</strong>: 禁止访问 projectRoot 之外</li>
+<li><strong>受保护文件拦截</strong>: <code>.git</code> / <code>node_modules</code> / <code>.env</code></li>
+<li><strong>环境变量注入</strong>: 确保工具在正确路径执行</li>
+</ul>
+<h4 id="3.-permissionmiddleware-%E6%9D%83%E9%99%90%E6%8E%A7%E5%88%B6" tabindex="-1">3. PermissionMiddleware 权限控制</h4>
+<pre class='hljs'><code><div><span class="hljs-comment">// Normal 模式下拦截危险操作</span>
+<span class="hljs-keyword">if</span> (_dangerousOps.contains(toolName)) {
+  <span class="hljs-comment">// 向 UI 请求用户确认</span>
+  <span class="hljs-keyword">final</span> approved = <span class="hljs-keyword">await</span> _requestPermission(toolName, args);
+  <span class="hljs-keyword">if</span> (!approved) {
+    <span class="hljs-keyword">return</span> <span class="hljs-string">&#x27;[用户拒绝执行]&#x27;</span>;
+  }
+}
+</div></code></pre>
+<p><strong>工作流示例</strong>:</p>
+<pre class='hljs'><code><div>用户: &quot;帮我创建一个 React 项目&quot;
+  ↓
+LLM 规划: 
+  1. toolshell_shell(&quot;npx create-react-app my-app&quot;)
+  2. toolshell_read(&quot;my-app/package.json&quot;)
+  3. toolshell_write(&quot;my-app/README.md&quot;, &quot;...&quot;)
+  ↓
+ToolPipeline 路由 → Executor 沙盒执行 → 结果返回 LLM
+  ↓
+LLM 评估: &quot;项目创建成功，已生成文档&quot;
+</div></code></pre>
+<p><strong>设计思想</strong>:</p>
+<ul>
+<li>LLM 只看到<strong>工具描述</strong>，不知道具体实现</li>
+<li>Executor 负责<strong>实际执行</strong>，控制权限和边界</li>
+<li>用户始终可通过 Normal 模式<strong>逐步确认</strong>危险操作</li>
+</ul>
+<hr>
+<h2 id="%E6%80%BB%E7%BB%93" tabindex="-1">总结</h2>
+<p>RemindAI 通过四层工程化设计，将 LLM 从&quot;对话机器人&quot;升级为&quot;自主 Agent&quot;：</p>
+<ol>
+<li><strong>Prompt Engineering</strong>: 动态构建 System Prompt，注入角色、技能、工具定义</li>
+<li><strong>Context Engineering</strong>: 智能压缩上下文，Cache-Aligned 节省 95% 成本</li>
+<li><strong>Harness Engineering</strong>: 多源工具整合，沙盒隔离，权限控制</li>
+<li><strong>Loop Engineering</strong>: 流式处理，自治迭代，熔断保护</li>
+</ol>
+<p><strong>核心设计哲学</strong>:</p>
+<ul>
+<li><strong>分层解耦</strong>: 每层职责清晰，可独立优化</li>
+<li><strong>协议统一</strong>: OpenAI 格式作为交换协议，跨模型无缝切换</li>
+<li><strong>安全可控</strong>: 沙盒 + 权限 + 熔断，三重保护</li>
+<li><strong>性能优化</strong>: Cache-Aligned 压缩，RTK 输出压缩，对话中压缩</li>
+</ul>
+<hr>
+<p><strong>参考文献</strong>:</p>
+<ul>
+<li><a href="https://github.com/PythonnotJava/RemindAI">RemindAI GitHub</a></li>
+<li><a href="https://docs.anthropic.com/en/docs/prompt-caching">Anthropic Prompt Caching</a></li>
+<li><a href="https://platform.openai.com/docs/guides/function-calling">OpenAI Function Calling</a></li>
+</ul>
+
+    </div>
+</body>
+</html>
