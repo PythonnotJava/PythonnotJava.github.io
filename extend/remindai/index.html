@@ -486,7 +486,7 @@
 
 <!-- Hero -->
 <section class="hero">
-    <div class="version-badge">v1.0.4</div>
+    <div class="version-badge">v1.0.5</div>
     <h1 data-i18n="hero.title">把 AI 从聊天框里释放出来</h1>
     <p class="subtitle" data-i18n="hero.subtitle">RemindAI — 开源桌面 AI 助手，为大模型提供完整的工具外壳，让 AI 直接操作文件、执行代码、管理记忆。</p>
     <div class="hero-buttons">
@@ -498,27 +498,23 @@
 
 <!-- Showcase -->
 <div class="showcase">
-    <img src="assets/results_promotion.png" data-i18n-alt="showcase.alt" alt="RemindAI 效果展示" />
+    <img src="https://raw.githubusercontent.com/PythonnotJava/RemindAI/main/snapshots/results_promotion.png" data-i18n-alt="showcase.alt" alt="RemindAI 效果展示" />
 </div>
 
-<!-- V1.0.4 Changelog Highlights -->
+<!-- V1.0.5 Changelog Highlights -->
 <section class="changelog-section" id="changelog">
     <div class="changelog-card">
         <div class="changelog-header">
-            <h2 data-i18n="changelog.title">🆕 v1.0.4 更新</h2>
+            <h2 data-i18n="changelog.title">🆕 v1.0.5 更新</h2>
         </div>
         <ul class="changelog-list">
-            <li data-i18n="changelog.f1">长对话思考防卡顿优化</li>
-            <li data-i18n="changelog.f2">软失效过滤优化，避免过时记忆与新记忆同权重混合</li>
-            <li data-i18n="changelog.f3">多 Agent 并行理解大量文档编排</li>
-            <li data-i18n="changelog.f4">可控 AgentLoop 模式：思考 → 编写 → 测试 → 验证 循环流水线</li>
-            <li data-i18n="changelog.f5">技能支持批量导入</li>
-            <li data-i18n="changelog.f6">代码高亮文本优化</li>
-            <li data-i18n="changelog.f7">使用 archify 对对话进行流程图总结</li>
-            <li data-i18n="changelog.f8">更为可靠的版本工作流</li>
-            <li data-i18n="changelog.f9">知识库功能</li>
-            <li data-i18n="changelog.f10">优化 MCP 服务器的载入和启动配置</li>
-            <li data-i18n="changelog.f11">Agent 自主生成的文件默认保存在工作目录下</li>
+            <li data-i18n="changelog.f1">优化流式 UI 中断处理，用户打断不渲染但内容仍保留在上下文</li>
+            <li data-i18n="changelog.f2">修复超长对话 / 单轮大量 UI 生成时的渲染卡顿</li>
+            <li data-i18n="changelog.f3">优化对话流式 UI 呈现效果</li>
+            <li data-i18n="changelog.f4">模型卡片支持配置上下文窗口与最大输出 Token（默认 128K / 12.8K）</li>
+            <li data-i18n="changelog.f5">增强 Anthropic 协议支持</li>
+            <li data-i18n="changelog.f6">新增 Linux / macOS WebView H5 渲染（尚未完整验证）</li>
+            <li data-i18n="changelog.f7">其他若干卡顿修复与 UI 打磨</li>
         </ul>
     </div>
 </section>
@@ -530,7 +526,7 @@
         <div class="feature-card">
             <div class="feature-icon">🐚</div>
             <h3 data-i18n="features.toolshell.title">ToolShell</h3>
-            <p data-i18n="features.toolshell.desc">文件沙盒 + Python/Shell/JS 执行器 + RTK 压缩 60-90% token 消耗，AI 直接操作你的项目。</p>
+            <p data-i18n="features.toolshell.desc">文件沙盒 + Python/Shell/JS 执行器 + RTK 压缩 60-90% token 消耗 + 不完整 JSON 自修复 + DSML 兼容层。</p>
         </div>
         <div class="feature-card">
             <div class="feature-icon">🔌</div>
@@ -579,13 +575,13 @@
         </div>
         <div class="feature-card">
             <div class="feature-icon">🗜️</div>
-            <h3 data-i18n="features.compress.title">上下文压缩</h3>
-            <p data-i18n="features.compress.desc">RTK 命令输出压缩 + 上下文智能裁剪，减少 60-90% token 消耗。</p>
+            <h3 data-i18n="features.compress.title">智能上下文管理</h3>
+            <p data-i18n="features.compress.desc">Cache-Aligned 压缩 95%+ 缓存命中 + Token 预算驱动裁剪 + 输出预留 + 工具结果智能压缩 + 频繁压缩检测。</p>
         </div>
         <div class="feature-card">
             <div class="feature-icon">🔄</div>
             <h3 data-i18n="features.agentloop.title">可控 AgentLoop</h3>
-            <p data-i18n="features.agentloop.desc">思考 → 编写 → 测试 → 验证 的循环流水线模式，长对话防卡顿优化。</p>
+            <p data-i18n="features.agentloop.desc">思考 → 编写 → 测试 → 验证 循环流水线 + Tool Call 三层防御 + 中断恢复 + 长对话防卡顿。</p>
         </div>
         <div class="feature-card">
             <div class="feature-icon">📚</div>
@@ -594,8 +590,8 @@
         </div>
         <div class="feature-card">
             <div class="feature-icon">⚡</div>
-            <h3 data-i18n="features.parallel.title">并行只读理解</h3>
-            <p data-i18n="features.parallel.desc">/sub-readers 自动规划最多 6 个只读子 Agent，并行理解大型代码库和多篇文档后统一汇总。</p>
+            <h3 data-i18n="features.parallel.title">并行工具执行</h3>
+            <p data-i18n="features.parallel.desc">支持并行读取、并行写入不同文件、并行删除不同文件、并行执行不同命令，智能冲突检测保障安全。</p>
         </div>
         <div class="feature-card">
             <div class="feature-icon">🌿</div>
@@ -757,9 +753,9 @@
                     <td data-i18n="completion.r17.desc">通过浏览器远程访问 RemindAI Agent</td>
                 </tr>
                 <tr>
-                    <td data-i18n="completion.r18.label">上下文压缩</td>
+                    <td data-i18n="completion.r18.label">智能上下文管理</td>
                     <td class="status-done">✅</td>
-                    <td data-i18n="completion.r18.desc">RTK Token 压缩 60-90% + 上下文管理优化</td>
+                    <td data-i18n="completion.r18.desc">Cache-Aligned 压缩 + Token 预算驱动 + 输出预留 + RTK 60-90% + 工具结果压缩 + 频繁压缩检测</td>
                 </tr>
                 <tr>
                     <td data-i18n="completion.r19.label">知识库</td>
@@ -767,9 +763,9 @@
                     <td data-i18n="completion.r19.desc">多知识库管理 + 文档索引 + 会话级向量召回</td>
                 </tr>
                 <tr>
-                    <td data-i18n="completion.r20.label">并行只读理解</td>
+                    <td data-i18n="completion.r20.label">并行工具执行</td>
                     <td class="status-done">✅</td>
-                    <td data-i18n="completion.r20.desc">/sub-readers 规划、并行执行与综合汇总</td>
+                    <td data-i18n="completion.r20.desc">/sub-readers 并行理解 + 并行写入/删除不同文件 + 智能冲突检测</td>
                 </tr>
                 <tr>
                     <td data-i18n="completion.r21.label">Worktree 版本工作流</td>
@@ -779,7 +775,7 @@
                 <tr>
                     <td data-i18n="completion.r22.label">并行工具调用</td>
                     <td class="status-done">✅</td>
-                    <td data-i18n="completion.r22.desc">互不依赖的只读查询可安全并发执行</td>
+                    <td data-i18n="completion.r22.desc">读取/写入/删除/执行均支持并行（操作不同目标时），智能资源冲突检测</td>
                 </tr>
             </tbody>
         </table>
@@ -857,21 +853,17 @@
             'hero.download': '📦 下载最新版',
             'hero.guide': '📖 配置指南',
             'showcase.alt': 'RemindAI 效果展示',
-            'changelog.title': '🆕 v1.0.4 更新',
-            'changelog.f1': '长对话思考防卡顿优化',
-            'changelog.f2': '软失效过滤优化，避免过时记忆与新记忆同权重混合',
-            'changelog.f3': '多 Agent 并行理解大量文档编排',
-            'changelog.f4': '可控 AgentLoop 模式：思考 → 编写 → 测试 → 验证 循环流水线',
-            'changelog.f5': '技能支持批量导入',
-            'changelog.f6': '代码高亮文本优化',
-            'changelog.f7': '使用 <a href="https://github.com/tt-a1i/archify" target="_blank" style="color:var(--accent2)">archify</a> 对对话进行流程图总结',
-            'changelog.f8': '更为可靠的版本工作流',
-            'changelog.f9': '知识库功能',
-            'changelog.f10': '优化 MCP 服务器的载入和启动配置',
-            'changelog.f11': '优化 Agent 自主生成文件默认在工作目录下',
+            'changelog.title': '🆕 v1.0.5 更新',
+            'changelog.f1': '优化流式 UI 中断处理，用户打断不渲染但内容仍保留在上下文',
+            'changelog.f2': '修复超长对话 / 单轮大量 UI 生成时的渲染卡顿',
+            'changelog.f3': '优化对话流式 UI 呈现效果',
+            'changelog.f4': '模型卡片支持配置上下文窗口与最大输出 Token（默认 128K / 12.8K）',
+            'changelog.f5': '增强 Anthropic 协议支持',
+            'changelog.f6': '新增 Linux / macOS WebView H5 渲染（尚未完整验证）',
+            'changelog.f7': '其他若干卡顿修复与 UI 打磨',
             'features.title': '✨ 核心特性',
             'features.toolshell.title': 'ToolShell',
-            'features.toolshell.desc': '文件沙盒 + Python/Shell/JS 执行器 + RTK 压缩 60-90% token 消耗，AI 直接操作你的项目。',
+            'features.toolshell.desc': '文件沙盒 + Python/Shell/JS 执行器 + RTK 压缩 60-90% token 消耗 + 不完整 JSON 自修复 + DSML 兼容层。',
             'features.mcp.title': 'MCP 协议',
             'features.mcp.desc': 'stdio / SSE / Streamable HTTP 三传输全覆盖，工具自动发现、动态注入 Agent。',
             'features.memory.title': '向量记忆',
@@ -891,14 +883,14 @@
             'features.api.desc': '内置 HTTP 服务器，三种端点：OpenAI 聚合、Claude Agent、Claude 代理透传。',
             'features.online.title': '在线访问 Agent',
             'features.online.desc': '通过浏览器远程访问 RemindAI Agent，支持在线会话管理。',
-            'features.compress.title': '上下文压缩',
-            'features.compress.desc': 'RTK 命令输出压缩 + 上下文智能裁剪，减少 60-90% token 消耗。',
+            'features.compress.title': '智能上下文管理',
+            'features.compress.desc': 'Cache-Aligned 压缩 95%+ 缓存命中 + Token 预算驱动裁剪 + 输出预留 + 工具结果智能压缩 + 频繁压缩检测。',
             'features.agentloop.title': '可控 AgentLoop',
-            'features.agentloop.desc': '思考 → 编写 → 测试 → 验证 的循环流水线模式，长对话防卡顿优化。',
+            'features.agentloop.desc': '思考 → 编写 → 测试 → 验证 循环流水线 + Tool Call 三层防御 + 中断恢复 + 长对话防卡顿。',
             'features.kb.title': '知识库',
             'features.kb.desc': '独立知识库管理、文档批量索引、向量召回，并可在会话中按需接入多个知识库。',
-            'features.parallel.title': '并行只读理解',
-            'features.parallel.desc': '/sub-readers 自动规划最多 6 个只读子 Agent，并行理解大型代码库和多篇文档后统一汇总。',
+            'features.parallel.title': '并行工具执行',
+            'features.parallel.desc': '支持并行读取、并行写入不同文件、并行删除不同文件、并行执行不同命令，智能冲突检测保障安全。',
             'features.worktree.title': 'Git Worktree 隔离',
             'features.worktree.desc': '高风险改动可在独立工作树实验，支持差异审查、检查点、回退、合并与安全丢弃。',
             'features.pet.title': '全局宠物 Agent',
@@ -960,16 +952,16 @@
             'completion.r16.desc': '内置 HTTP 服务器，三种端点：OpenAI 聚合 / Claude Agent / Claude 代理',
             'completion.r17.label': '在线访问 Agent',
             'completion.r17.desc': '通过浏览器远程访问 RemindAI Agent',
-            'completion.r18.label': '上下文压缩',
-            'completion.r18.desc': 'RTK Token 压缩 60-90% + 上下文管理优化',
+            'completion.r18.label': '智能上下文管理',
+            'completion.r18.desc': 'Cache-Aligned 压缩 + Token 预算驱动 + 输出预留 + RTK 60-90% + 工具结果压缩 + 频繁压缩检测',
             'completion.r19.label': '知识库',
             'completion.r19.desc': '多知识库管理 + 文档索引 + 会话级向量召回',
-            'completion.r20.label': '并行只读理解',
-            'completion.r20.desc': '/sub-readers 规划、并行执行与综合汇总',
+            'completion.r20.label': '并行工具执行',
+            'completion.r20.desc': '/sub-readers 并行理解 + 并行写入/删除不同文件 + 智能冲突检测',
             'completion.r21.label': 'Worktree 版本工作流',
             'completion.r21.desc': '隔离实验 + 检查点 + 回退 + 差异审查 + 合并/丢弃',
             'completion.r22.label': '并行工具调用',
-            'completion.r22.desc': '互不依赖的只读查询可安全并发执行',
+            'completion.r22.desc': '读取/写入/删除/执行均支持并行（操作不同目标时），智能资源冲突检测',
             'cli.title': '📦 内置 CLI 工具',
             'cli.rg': 'ripgrep — 极速正则搜索',
             'cli.fd': 'fd — 现代化文件查找',
@@ -1006,21 +998,17 @@
             'hero.download': '📦 Download Latest',
             'hero.guide': '📖 Configuration Guide',
             'showcase.alt': 'RemindAI Showcase',
-            'changelog.title': '🆕 v1.0.4 Updates',
-            'changelog.f1': 'Long-conversation stutter prevention optimization',
-            'changelog.f2': 'Soft-failure filter optimization to prevent stale and fresh memories mixing with equal weight',
-            'changelog.f3': 'Multi-agent parallel document comprehension orchestration',
-            'changelog.f4': 'Controllable AgentLoop pipeline: Think → Write → Test → Verify',
-            'changelog.f5': 'Skills now support batch import',
-            'changelog.f6': 'Code highlighting text optimization',
-            'changelog.f7': 'Summarize conversations as flowcharts with <a href="https://github.com/tt-a1i/archify" target="_blank" style="color:var(--accent2)">archify</a>',
-            'changelog.f8': 'More reliable version workflows',
-            'changelog.f9': 'Knowledge base functionality',
-            'changelog.f10': 'Optimized MCP server loading and startup configuration',
-            'changelog.f11': 'Optimized the default location of Agent-generated files in the working directory',
+            'changelog.title': '🆕 v1.0.5 Updates',
+            'changelog.f1': 'Streaming UI interrupt handling refined — content skips rendering on user interruption but is still preserved in context',
+            'changelog.f2': 'Fixed rendering lag in very long conversations and when a large amount of UI is generated near the end of a turn',
+            'changelog.f3': 'Refined the streaming UI experience during conversations',
+            'changelog.f4': 'Model cards now support configuring context window size and max output tokens (defaults to 128K / 12.8K)',
+            'changelog.f5': 'Enhanced support for the Anthropic protocol',
+            'changelog.f6': 'Added WebView-based H5 rendering for Linux and macOS (not yet fully verified)',
+            'changelog.f7': 'Various other lag fixes and UI polish',
             'features.title': '✨ Core Features',
             'features.toolshell.title': 'ToolShell',
-            'features.toolshell.desc': 'File sandbox + Python/Shell/JS executor + RTK compression (60-90% token savings). AI operates your project directly.',
+            'features.toolshell.desc': 'File sandbox + Python/Shell/JS executor + RTK compression (60-90% token savings) + incomplete JSON auto-repair + DSML compatibility layer.',
             'features.mcp.title': 'MCP Protocol',
             'features.mcp.desc': 'stdio / SSE / Streamable HTTP — all three transports covered. Auto-discovery of tools with dynamic Agent injection.',
             'features.memory.title': 'Vector Memory',
@@ -1040,14 +1028,14 @@
             'features.api.desc': 'Built-in HTTP server with three endpoints: OpenAI aggregation, Claude Agent, and Claude proxy pass-through.',
             'features.online.title': 'Online Agent Access',
             'features.online.desc': 'Remote access to RemindAI Agent via browser with online session management.',
-            'features.compress.title': 'Context Compression',
-            'features.compress.desc': 'RTK command output compression + intelligent context trimming, 60-90% token savings.',
+            'features.compress.title': 'Smart Context Management',
+            'features.compress.desc': 'Cache-Aligned compression with 95%+ cache hits + token budget-driven trimming + output reservation + intelligent tool result compression + frequent compression detection.',
             'features.agentloop.title': 'Controllable AgentLoop',
-            'features.agentloop.desc': 'Think → Write → Test → Verify cyclic pipeline mode with long-conversation stutter prevention.',
+            'features.agentloop.desc': 'Think → Write → Test → Verify cyclic pipeline + three-layer tool call defense + interrupt recovery + long-conversation stutter prevention.',
             'features.kb.title': 'Knowledge Bases',
             'features.kb.desc': 'Manage isolated knowledge bases, batch-index documents, retrieve by vector similarity, and attach multiple bases per chat session.',
-            'features.parallel.title': 'Parallel Read-Only Comprehension',
-            'features.parallel.desc': '/sub-readers plans up to 6 read-only sub-agents to understand large codebases and document sets in parallel, then merges the findings.',
+            'features.parallel.title': 'Parallel Tool Execution',
+            'features.parallel.desc': 'Parallel reads, parallel writes to different files, parallel deletes, parallel command execution — with intelligent conflict detection for safety.',
             'features.worktree.title': 'Git Worktree Isolation',
             'features.worktree.desc': 'Run risky changes in an isolated worktree with diff review, checkpoints, rollback, merge, and safe discard.',
             'features.pet.title': 'Global Pet Agent',
@@ -1109,16 +1097,16 @@
             'completion.r16.desc': 'Built-in HTTP server, three endpoints: OpenAI aggregation / Claude Agent / Claude proxy',
             'completion.r17.label': 'Online Agent Access',
             'completion.r17.desc': 'Remote access to RemindAI Agent via browser',
-            'completion.r18.label': 'Context Compression',
-            'completion.r18.desc': 'RTK Token compression 60-90% + context management optimization',
+            'completion.r18.label': 'Smart Context Management',
+            'completion.r18.desc': 'Cache-Aligned compression + token budget-driven + output reservation + RTK 60-90% + tool result compression + frequent compression detection',
             'completion.r19.label': 'Knowledge Bases',
             'completion.r19.desc': 'Multi-base management + document indexing + session-level vector recall',
-            'completion.r20.label': 'Parallel Read-Only Comprehension',
-            'completion.r20.desc': '/sub-readers planning, parallel execution, and merged synthesis',
+            'completion.r20.label': 'Parallel Tool Execution',
+            'completion.r20.desc': '/sub-readers parallel comprehension + parallel writes/deletes to different files + intelligent conflict detection',
             'completion.r21.label': 'Worktree Version Workflow',
             'completion.r21.desc': 'Isolated experiments + checkpoints + rollback + diff review + merge/discard',
             'completion.r22.label': 'Parallel Tool Calls',
-            'completion.r22.desc': 'Independent read-only queries can execute safely in parallel',
+            'completion.r22.desc': 'Read/write/delete/exec all support parallelism (when targeting different resources) with intelligent conflict detection',
             'cli.title': '📦 Bundled CLI Tools',
             'cli.rg': 'ripgrep — Blazing-fast regex search',
             'cli.fd': 'fd — Modern file finder',

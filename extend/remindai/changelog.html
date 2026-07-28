@@ -249,11 +249,50 @@
 <!-- Timeline -->
 <div class="timeline">
 
-    <!-- V1.0.4 -->
+    <!-- V1.0.5 -->
     <div class="version-entry latest">
         <div class="version-header">
+            <span class="version-tag">v1.0.5</span>
+            <span class="version-badge badge-latest" data-i18n="v105.badge">最新版</span>
+        </div>
+        <div class="version-date" data-i18n="v105.date">2026 年 7 月</div>
+        <ul class="changes-list">
+            <li>
+                <span class="change-icon change-improve">⚡</span>
+                <span data-i18n="v105.c1">优化流式 UI 中断处理，用户打断不渲染但内容仍保留在上下文</span>
+            </li>
+            <li>
+                <span class="change-icon change-fix">🔧</span>
+                <span data-i18n="v105.c2">修复超长对话 / 单轮大量 UI 生成时的渲染卡顿</span>
+            </li>
+            <li>
+                <span class="change-icon change-improve">⚡</span>
+                <span data-i18n="v105.c3">优化对话流式 UI 呈现效果</span>
+            </li>
+            <li>
+                <span class="change-icon change-feat">✨</span>
+                <span data-i18n="v105.c4">模型卡片支持配置上下文窗口与最大输出 Token（默认 128K / 12.8K）</span>
+            </li>
+            <li>
+                <span class="change-icon change-improve">⚡</span>
+                <span data-i18n="v105.c5">增强 Anthropic 协议支持</span>
+            </li>
+            <li>
+                <span class="change-icon change-feat">✨</span>
+                <span data-i18n="v105.c6">新增 Linux / macOS WebView H5 渲染（尚未完整验证）</span>
+            </li>
+            <li>
+                <span class="change-icon change-improve">⚡</span>
+                <span data-i18n="v105.c7">其他若干卡顿修复与 UI 打磨</span>
+            </li>
+        </ul>
+    </div>
+
+    <!-- V1.0.4 -->
+    <div class="version-entry">
+        <div class="version-header">
             <span class="version-tag">v1.0.4</span>
-            <span class="version-badge badge-latest" data-i18n="v104.badge">最新版</span>
+            <span class="version-badge badge-stable">stable</span>
         </div>
         <div class="version-date" data-i18n="v104.date">2026 年 7 月</div>
         <ul class="changes-list">
@@ -300,6 +339,26 @@
             <li>
                 <span class="change-icon change-improve">⚡</span>
                 <span data-i18n="v104.c11">优化了 Agent 自主生成文件默认在工作目录下</span>
+            </li>
+            <li>
+                <span class="change-icon change-feat">✨</span>
+                <span data-i18n="v104.c12">Cache-Aligned 上下文压缩 — 95%+ Prompt Cache 命中率 + Token 预算驱动 + 输出预留防溢出</span>
+            </li>
+            <li>
+                <span class="change-icon change-feat">✨</span>
+                <span data-i18n="v104.c13">并行工具执行支持写入/删除不同文件 — 智能资源冲突检测替代全面禁止</span>
+            </li>
+            <li>
+                <span class="change-icon change-fix">🔧</span>
+                <span data-i18n="v104.c14">修复 tool_calls 配对完整性 — 三层防御避免 HTTP 400 错误</span>
+            </li>
+            <li>
+                <span class="change-icon change-fix">🔧</span>
+                <span data-i18n="v104.c15">修复压缩标志中断后残留 — 对话开始时主动重置 + 轮次 1 预检</span>
+            </li>
+            <li>
+                <span class="change-icon change-improve">⚡</span>
+                <span data-i18n="v104.c16">Agent 时间感知 — 系统提示词注入当前日期</span>
             </li>
         </ul>
     </div>
@@ -462,6 +521,15 @@
             'nav.quickstart': '快速开始',
             'nav.releases': '📦 Releases',
             'hero.title': '📋 版本历史',
+            'v105.badge': '最新版',
+            'v105.date': '2026 年 7 月',
+            'v105.c1': '优化流式 UI 中断处理，用户打断不渲染但内容仍保留在上下文',
+            'v105.c2': '修复超长对话 / 单轮大量 UI 生成时的渲染卡顿',
+            'v105.c3': '优化对话流式 UI 呈现效果',
+            'v105.c4': '模型卡片支持配置上下文窗口与最大输出 Token（默认 128K / 12.8K）',
+            'v105.c5': '增强 Anthropic 协议支持',
+            'v105.c6': '新增 Linux / macOS WebView H5 渲染（尚未完整验证）',
+            'v105.c7': '其他若干卡顿修复与 UI 打磨',
             'v104.badge': '最新版',
             'v104.date': '2026 年 7 月',
             'v104.c1': '优化了长对话思考时途中可能产生卡顿的问题',
@@ -475,6 +543,11 @@
             'v104.c9': '知识库功能',
             'v104.c10': '优化了 MCP 服务器的载入和启动配置',
             'v104.c11': '优化了 Agent 自主生成文件默认在工作目录下',
+            'v104.c12': 'Cache-Aligned 上下文压缩 — 95%+ Prompt Cache 命中率 + Token 预算驱动 + 输出预留防溢出',
+            'v104.c13': '并行工具执行支持写入/删除不同文件 — 智能资源冲突检测替代全面禁止',
+            'v104.c14': '修复 tool_calls 配对完整性 — 三层防御避免 HTTP 400 错误',
+            'v104.c15': '修复压缩标志中断后残留 — 对话开始时主动重置 + 轮次 1 预检',
+            'v104.c16': 'Agent 时间感知 — 系统提示词注入当前日期',
             'v103.date': '2026 年 6 月',
             'v103.c1': '提供了在线访问 Agent 的功能',
             'v103.c2': '优化了上下文压缩',
@@ -516,6 +589,15 @@
             'nav.quickstart': 'Quick Start',
             'nav.releases': '📦 Releases',
             'hero.title': '📋 Changelog',
+            'v105.badge': 'Latest',
+            'v105.date': 'July 2026',
+            'v105.c1': 'Streaming UI interrupt handling refined — content skips rendering on user interruption but is still preserved in context',
+            'v105.c2': 'Fixed rendering lag in very long conversations and when a large amount of UI is generated near the end of a turn',
+            'v105.c3': 'Refined the streaming UI experience during conversations',
+            'v105.c4': 'Model cards now support configuring context window size and max output tokens (defaults to 128K / 12.8K)',
+            'v105.c5': 'Enhanced support for the Anthropic protocol',
+            'v105.c6': 'Added WebView-based H5 rendering for Linux and macOS (not yet fully verified)',
+            'v105.c7': 'Various other lag fixes and UI polish',
             'v104.badge': 'Latest',
             'v104.date': 'July 2026',
             'v104.c1': 'Optimized the issue of potential stuttering during long conversations',
@@ -529,6 +611,11 @@
             'v104.c9': 'Knowledge base functionality',
             'v104.c10': 'Optimized MCP server loading and startup configuration',
             'v104.c11': 'Optimized the default location of Agent-generated files in the working directory',
+            'v104.c12': 'Cache-Aligned context compression — 95%+ Prompt Cache hit rate + token budget-driven + output reservation to prevent overflow',
+            'v104.c13': 'Parallel tool execution now supports writing/deleting different files — intelligent conflict detection replaces blanket blocking',
+            'v104.c14': 'Fixed tool_calls pairing integrity — three-layer defense prevents HTTP 400 errors',
+            'v104.c15': 'Fixed compression flag residue after interrupts — proactive reset at conversation start + round 1 pre-check',
+            'v104.c16': 'Agent time awareness — current date injected into system prompt',
             'v103.date': 'June 2026',
             'v103.c1': 'Provided online access to Agent functionality',
             'v103.c2': 'Optimized context compression',

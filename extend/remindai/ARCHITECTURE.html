@@ -6,30 +6,37 @@
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.0/dist/mermaid.min.js"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box}
-body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.7;font-size:14px;color:#1f2328;max-width:1040px;margin:0 auto;padding:32px 40px;background:#fff}
-h1{font-size:30px;border-bottom:2px solid #8250df;padding-bottom:10px;margin-top:48px}
-h2{font-size:22px;margin-top:40px;border-bottom:1px solid #d8dee4;padding-bottom:8px}
-h3{font-size:17px;margin-top:28px}
-hr{border:none;border-top:1px solid #d8dee4;margin:24px 0}
-blockquote{border-left:4px solid #8250df;margin:16px 0;padding:4px 20px;color:#57606a;background:#f6f8fa;border-radius:0 6px 6px 0}
-.mw{position:relative;margin:28px 0;background:#f6f8fa;border:1px solid #d0d7de;border-radius:8px;overflow:hidden}
-.mw-tb{display:flex;align-items:center;gap:6px;padding:6px 12px;background:#f0f1f2;border-bottom:1px solid #d0d7de;user-select:none}
-.mw-tb>span:first-child{font-size:11px;color:#57606a;margin-right:auto;font-weight:500}
-.mw-tb button{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:1px solid #d0d7de;border-radius:5px;background:#fff;cursor:pointer;font-size:14px;color:#24292f;transition:all .12s;line-height:1;padding:0}
-.mw-tb button:hover{background:#e8eaed;border-color:#b0b8c1}
-.mw-tb button:active{background:#d5d8dc}
+body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.7;font-size:14px;color:#e8e8ed;max-width:1040px;margin:0 auto;padding:32px 40px;background:#0a0a0f}
+h1{font-size:30px;border-bottom:2px solid #7c5cfc;padding-bottom:10px;margin-top:48px;background:linear-gradient(135deg,#7c5cfc,#00c8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+h2{font-size:22px;margin-top:40px;border-bottom:1px solid #2a2a3a;padding-bottom:8px;color:#e8e8ed}
+h3{font-size:17px;margin-top:28px;color:#e8e8ed}
+hr{border:none;border-top:1px solid #2a2a3a;margin:24px 0}
+blockquote{border-left:4px solid #7c5cfc;margin:16px 0;padding:4px 20px;color:#8888aa;background:#1a1a24;border-radius:0 6px 6px 0}
+.mw{position:relative;margin:28px 0;background:#13131a;border:1px solid #2a2a3a;border-radius:8px;overflow:hidden}
+.mw-tb{display:flex;align-items:center;gap:6px;padding:6px 12px;background:#1a1a24;border-bottom:1px solid #2a2a3a;user-select:none}
+.mw-tb>span:first-child{font-size:11px;color:#8888aa;margin-right:auto;font-weight:500}
+.mw-tb button{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:1px solid #2a2a3a;border-radius:5px;background:#1a1a24;cursor:pointer;font-size:14px;color:#e8e8ed;transition:all .12s;line-height:1;padding:0}
+.mw-tb button:hover{background:#2a2a3a;border-color:#7c5cfc}
+.mw-tb button:active{background:#3a3a4a}
 .mw-tb .btn-reset{width:auto;padding:0 8px;font-size:11px;font-weight:500}
-.zb{font-size:10px;color:#57606a;min-width:36px;text-align:center}
+.zb{font-size:10px;color:#8888aa;min-width:36px;text-align:center}
 .mw-svg{padding:16px;overflow:hidden;cursor:grab;position:relative;min-height:200px;max-height:70vh}
 .mw-svg:active{cursor:grabbing}
 .mw-svg.dragging{cursor:grabbing}
 .mw-svg svg{display:block;max-width:none;transition:transform .04s linear}
-pre{background:#f6f8fa;padding:14px 18px;border-radius:6px;overflow-x:auto;font-size:12.5px;border:1px solid #d0d7de}
-p{margin:8px 0}
-@media print{body{font-size:11px;padding:24px}.mw{break-inside:avoid;border:none;background:none}.mw-tb{display:none}.mw-svg{padding:8px;cursor:default;max-height:none;overflow:visible}.mw-svg svg{max-width:100%!important;transform:none!important}}
+pre{background:#13131a;padding:14px 18px;border-radius:6px;overflow-x:auto;font-size:12.5px;border:1px solid #2a2a3a;color:#e8e8ed}
+p{margin:8px 0;color:#c4c8cc}
+a{color:#7c5cfc;text-decoration:none}
+a:hover{color:#00c8ff}
+@media print{body{font-size:11px;padding:24px;background:#fff;color:#000}.mw{break-inside:avoid;border:none;background:none}.mw-tb{display:none}.mw-svg{padding:8px;cursor:default;max-height:none;overflow:visible}.mw-svg svg{max-width:100%!important;transform:none!important}}
 </style>
 </head>
 <body>
+<nav style="position:fixed;top:0;left:0;right:0;padding:12px 40px;background:rgba(10,10,15,0.9);backdrop-filter:blur(20px);border-bottom:1px solid #2a2a3a;z-index:100;display:flex;align-items:center;gap:16px;">
+<a href="index.html" style="color:#8888aa;text-decoration:none;font-size:13px;">← 首页</a>
+<span style="color:#e8e8ed;font-size:14px;font-weight:600;">RemindAI 架构全景图</span>
+</nav>
+<div style="padding-top:50px;">
 <h1>🧠 RemindAI 架构全景图</h1>
 <br>
 <blockquote>开源桌面 AI 助手 — 不只是对话，而是真正的工具外壳 (ToolShell)</blockquote>
@@ -144,9 +151,10 @@ mindmap
         WorktreeManager 隔离实验
         Checkpoint 检查点与回退
         DiffReview 差异审查
-      并行理解
-        toolshell_run_parallel 只读并发
+      并行执行
+        toolshell_run_parallel 智能并发
         SubReadersOrchestrator 子Agent编排
+        ResourceConflictDetector 冲突检测
       技能系统
         SkillRegistry 注册中心
         SkillModel 技能模型
@@ -427,14 +435,14 @@ mindmap
         toolshell_run_js JS执行
         toolshell_memory_store 记忆存储
         toolshell_memory_recall 记忆召回
-        toolshell_run_parallel 并行只读查询
+        toolshell_run_parallel 并行执行(智能冲突检测)
         toolshell_worktree_start 开启隔离工作树
         toolshell_worktree_checkpoint 创建检查点
         toolshell_worktree_revert 回退检查点
         toolshell_worktree_diff 审查差异
         toolshell_worktree_finish 合并或丢弃
       slash命令
-        sub-readers 并行只读理解
+        sub-readers 并行文档理解
         archify-draw 生成自包含图表
         skill-temp 创建项目技能
         skill-cti 创建全局技能
@@ -633,7 +641,8 @@ mindmap
 <blockquote>📝 使用Remind AI基于 RemindAI v1.0.4 源码分析并且进行了校核  </blockquote>
 <blockquote>🏗️ 架构持续演进中</blockquote>
 <br>
-<script>mermaid.initialize({startOnLoad:true,theme:'default',securityLevel:'loose'});</script>
+</div>
+<script>mermaid.initialize({startOnLoad:true,theme:'dark',securityLevel:'loose'});</script>
 <script>
 (function(){var sm=new Map();function ipz(svg,tb){var ct=svg.parentElement;var st={s:1,x:0,y:0,p:0,sx:0,sy:0,spx:0,spy:0};sm.set(svg,st);function sf(ss,xx,yy){st.s=ss;st.x=xx;st.y=yy;svg.style.transform="translate("+xx+"px,"+yy+"px) scale("+ss+")";svg.style.transformOrigin="0 0";var b=tb.querySelector(".zb");if(b)b.textContent=Math.round(ss*100)+"%";}ct.addEventListener("wheel",function(e){e.preventDefault();var r=ct.getBoundingClientRect();var mx=e.clientX-r.left,my=e.clientY-r.top;var f=e.deltaY<0?1.12:0.89;var ns=Math.min(5,Math.max(0.15,st.s*f));var nx=mx-(mx-st.x)*(ns/st.s);var ny=my-(my-st.y)*(ns/st.s);sf(ns,nx,ny);},{passive:false});ct.addEventListener("mousedown",function(e){if(e.button!==0)return;st.p=1;st.sx=e.clientX;st.sy=e.clientY;st.spx=st.x;st.spy=st.y;ct.classList.add("dragging");e.preventDefault();});window.addEventListener("mousemove",function(e){if(!st.p)return;sf(st.s,st.spx+e.clientX-st.sx,st.spy+e.clientY-st.sy);});window.addEventListener("mouseup",function(){st.p=0;ct.classList.remove("dragging");});tb.querySelector(".btn-zi").onclick=function(){sf(Math.min(5,st.s*1.25),st.x,st.y);};tb.querySelector(".btn-zo").onclick=function(){sf(Math.max(0.15,st.s*0.8),st.x,st.y);};tb.querySelector(".btn-reset").onclick=function(){sf(1,0,0);};}function ea(){var cs=document.querySelectorAll(".mermaid");var idx=0;cs.forEach(function(el){var svg=el.querySelector("svg");if(!svg)return;idx++;var w=document.createElement("div");w.className="mw";var tb=document.createElement("div");tb.className="mw-tb";tb.innerHTML='<span>Diagram '+idx+'</span><button class="btn-zo" title="Zoom out">&minus;</button><span class="zb">100%</span><button class="btn-zi" title="Zoom in">+</button><button class="btn-reset" title="Reset">Reset</button>';var sc=document.createElement("div");sc.className="mw-svg";sc.appendChild(svg.cloneNode(true));w.appendChild(tb);w.appendChild(sc);el.parentNode.replaceChild(w,el);ipz(sc.querySelector("svg"),tb);});}setTimeout(ea,200);})();
 </script>

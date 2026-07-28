@@ -285,7 +285,7 @@ body{display:flex;overflow:hidden}
 <li><strong>Shell Exec</strong>：跨平台 Shell 命令执行（Bash / PowerShell / CMD）</li>
 <li><strong>Python Runner</strong>：Python 代码执行，自动捕获 Matplotlib 图表</li>
 <li><strong>JS Runner</strong>：JavaScript/TypeScript 执行，Bun/Node 双运行时</li>
-<li><strong>Parallel Runner</strong>：最多 8 个子调用的并行执行引擎</li>
+<li><strong>Parallel Runner</strong>：最多 8 个子调用的并行执行引擎，支持并行读取、写入不同文件、删除不同文件、执行不同命令，通过智能资源冲突检测保障安全</li>
 </ul>
 
 <h3>3.4 工具生态层（Tool Ecosystem）</h3>
@@ -397,7 +397,7 @@ body{display:flex;overflow:hidden}
 
 <p><strong>原则一：最小化 LLM 调用。</strong>能在一次 Tool Call 中完成的操作不分多次调用。例如，读取多个文件使用并行调用而非逐个读取。</p>
 
-<p><strong>原则二：上下文压缩。</strong>当 Token 使用接近窗口上限时，Context Manager 自动触发历史压缩：保留 System Prompt 和最近几轮的完整内容，将较早的对话轮次替换为摘要。</p>
+<p><strong>原则二：上下文压缩。</strong>当 Token 使用接近窗口上限时，Context Manager 自动触发历史压缩。RemindAI 采用 <strong>Cache-Aligned</strong> 策略：复用原始消息前缀作为摘要提示词，实现 95%+ 的 Prompt Cache 命中率。压缩采用 Token 预算驱动（25% 可用输入空间），带输出预留（12.8K tokens）防止 LLM 输出溢出，并在压缩间隔过短（<10 轮）时自动检测并调整策略。</p>
 
 <p><strong>原则三：结果标准化。</strong>工具执行的结果以结构化格式返回（包含状态码、stdout、stderr、图片路径等），便于 Agent Loop 解析和下一轮决策。</p>
 
@@ -423,7 +423,7 @@ body{display:flex;overflow:hidden}
 <p>跨平台 Shell 命令执行。Windows 上自动选择 PowerShell（无则降级 CMD），Linux/macOS 上选择 Bash（无则降级 sh）。支持超时控制和 cwd 指定。长时间命令（build、install）有超时保护。</p>
 
 <h3>5.5 Parallel Runner</h3>
-<p>并行子调用引擎：在一次决策中发起多个互不依赖的只读/查询类调用。单批最多 8 个子调用。写/删/执行类工具禁止并行以避免竞态条件。这是提升 Agent 响应速度的关键优化。</p>
+<p>并行子调用引擎：在一次决策中发起多个互不依赖的调用。单批最多 8 个子调用。支持并行读取、并行写入不同文件、并行删除不同文件、并行执行不同命令。框架通过<strong>智能资源冲突检测</strong>保障安全：检查写路径冲突、写+删交叉冲突、重复命令冲突，仅拒绝真正存在竞态的操作组合。嵌套 parallel 调用被禁止。</p>
 
 <hr>
 
@@ -721,12 +721,14 @@ body{display:flex;overflow:hidden}
 <table>
 <tr><th>维度</th><th>AutoGPT / BabyAGI</th><th>Claude Code / Codex CLI</th><th>RemindAI</th></tr>
 <tr><td><strong>任务管理</strong></td><td>自主链式分解</td><td>—</td><td>Schedule P0/P1/P2</td></tr>
-<tr><td><strong>工具执行</strong></td><td>插件式</td><td>内置 CLI</td><td>ToolShell 统一抽象</td></tr>
+<tr><td><strong>工具执行</strong></td><td>插件式</td><td>内置 CLI</td><td>ToolShell 统一抽象 + 智能并行</td></tr>
 <tr><td><strong>知识注入</strong></td><td>—</td><td>有限自定义</td><td>Skill 分层 + MCP</td></tr>
 <tr><td><strong>记忆系统</strong></td><td>向量数据库</td><td>会话级</td><td>SQLite + Qdrant + MIND/REMIND</td></tr>
 <tr><td><strong>安全模型</strong></td><td>基础权限</td><td>确认机制</td><td>Normal/Auto + 安全边界</td></tr>
 <tr><td><strong>隔离实验</strong></td><td>—</td><td>—</td><td>Git Worktree + Checkpoint</td></tr>
 <tr><td><strong>环境感知</strong></td><td>—</td><td>内置规则</td><td>System Probe 自动探测</td></tr>
+<tr><td><strong>上下文管理</strong></td><td>简单裁剪</td><td>SDK 自动</td><td>Cache-Aligned + Token 预算 + 输出预留</td></tr>
+<tr><td><strong>多 Agent</strong></td><td>—</td><td>—</td><td>指挥/工作/审查 + 并行文档理解</td></tr>
 </table>
 
 <p>AutoGPT 和 BabyAGI 是早期的自主 Agent 框架，强调链式思考和自主任务分解。RemindAI 借鉴了它们的任务分解思想（体现在 Schedule 系统中），但在工具执行抽象、安全模型、记忆策略等方面做出了显著改进。</p>
@@ -738,17 +740,17 @@ body{display:flex;overflow:hidden}
 <!-- ===== 16. 未来展望 ===== -->
 <h2 id="s16">16. 未来展望</h2>
 
-<h3>16.1 多 Agent 协作</h3>
-<p>当前 RemindAI 是单 Agent 模式。未来的一个重要方向是<strong>多 Agent 协作</strong>：一个"架构 Agent"负责拆解需求和设计系统架构，一个"开发 Agent"负责编码实现，一个"测试 Agent"负责验证。Agent 之间通过共享的 Memory 和 Schedule 进行协调。</p>
-
-<h3>16.2 可视化 Skill 编辑器</h3>
+<h3>16.1 可视化 Skill 编辑器</h3>
 <p>当前的 Skill 和 Schedule 主要通过文本配置。一个可视化的拖拽式编辑器可以让非技术用户也能创建和定制 Agent 工作流。</p>
 
-<h3>16.3 更强的上下文管理</h3>
-<p>随着 LLM 上下文窗口的不断扩大（从 4K 到 128K 再到 1M+），Context Manager 需要更精细的"注意力预算"管理：不是简单地裁剪，而是根据内容的重要性动态分配 Token。</p>
+<h3>16.2 更强的上下文管理</h3>
+<p>随着 LLM 上下文窗口的不断扩大（从 4K 到 128K 再到 1M+），Context Manager 需要更精细的"注意力预算"管理：不是简单地裁剪，而是根据内容的重要性动态分配 Token。当前已实现 Cache-Aligned 压缩和 Token 预算驱动策略，未来将探索基于语义重要性的自适应裁剪。</p>
 
-<h3>16.4 联邦式 Memory</h3>
+<h3>16.3 联邦式 Memory</h3>
 <p>当前 Memory 是本地化的（SQLite + Qdrant）。未来可以将 Memory 扩展为联邦式架构：个人私有记忆保留在本地，团队共享记忆同步到中心节点，社区公共记忆通过 MCP 协议接入。</p>
+
+<h3>16.4 跨平台扩展</h3>
+<p>当前正式支持 Windows 平台。未来将完善 Linux 和 macOS 的原生支持，包括系统级集成（通知、快捷键、文件关联）和平台特有功能。</p>
 
 <hr>
 
