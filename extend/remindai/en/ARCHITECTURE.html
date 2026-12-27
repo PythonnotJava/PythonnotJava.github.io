@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture · RemindAI V2</title>
+<meta name="description" content="Trace a request through the desktop client and understand what may leave your machine.">
+<meta name="theme-color" content="#f7f9ff">
+<link rel="canonical" href="https://www.robot-shadow.cn/extend/remindai/en/ARCHITECTURE.html">
+<link rel="alternate" hreflang="zh-CN" href="https://www.robot-shadow.cn/extend/remindai/ARCHITECTURE.html">
+<meta property="og:title" content="Architecture · RemindAI V2">
+<meta property="og:description" content="Trace a request through the desktop client and understand what may leave your machine.">
+<meta property="og:image" content="https://www.robot-shadow.cn/extend/remindai/assets/v2/chat.png">
+<meta property="og:url" content="https://www.robot-shadow.cn/extend/remindai/en/ARCHITECTURE.html">
+<link rel="icon" href="../assets/v2/remindai.png" type="image/png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="reference"><a href="#main" class="skip">Skip to content</a>
+<header class="header"><div class="wrap bar"><a class="brand" href="./"><img src="../assets/v2/remindai.png" width="42" height="42" alt="">RemindAI</a>
+<nav id="nav" aria-label="Main navigation"><a href="index.html#features" class="" >Features</a><a href="configure.html" class="" >Manual</a><a href="skill-dev.html" class="" >Skills</a><a href="changelog.html" class="" >Releases</a></nav>
+<div class="actions"><a class="lang" href="../ARCHITECTURE.html" lang="zh-CN"><svg class="ico" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c6 6 6 13 0 19-6-6-6-13 0-19Z"/></svg>中文</a>
+<a class="github" href="https://github.com/PythonnotJava/RemindAI" aria-label="GitHub"><svg class="ico" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 21.7v-3c-3 .8-4.3-1-4.8-2.4M15.5 21.7v-3.9c0-1.2-.4-1.9-.9-2.3 3.2-.4 6-1.7 6-6.1 0-1.4-.5-2.6-1.4-3.6.1-.6.5-2.1-.2-3.9-1.2-.2-3.4.9-4.3 1.6a14 14 0 0 0-5.4 0C8.4 2.8 6.2 1.7 5 1.9c-.7 1.8-.3 3.3-.2 3.9a5.3 5.3 0 0 0-1.4 3.6c0 4.4 2.8 5.7 6 6.1-.5.4-.9 1.1-.9 2.3v1"/></svg><span>GitHub</span></a>
+<button type="button" class="hamb" aria-controls="nav" aria-expanded="false" aria-label="Menu"><svg class="ico" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div></div></header>
+<main id="main"><div class="wrap docs"><div class="toc">
+<button class="sections" type="button" aria-expanded="false" aria-controls="tocbody"><svg class="ico" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h1m4 0h13M3 12h1m4 0h13M3 18h1m4 0h13"/></svg>On this page<span>⌄</span></button>
+<div id="tocbody"><div class="toclist"><a href="#overview"><span>01</span>Inside the desktop app</a><a href="#context"><span>02</span>Chat and file boundaries</a><a href="#storage"><span>03</span>Storage and transmission</a><a href="#links"><span>04</span>Continue reading</a></div><a href="https://github.com/PythonnotJava/RemindAI/issues" class="link" >Report an issue<svg class="ico" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div></div>
+<article><div class="doc-intro"><div class="bread"><a href="./">RemindAI</a>　/　V2.0.1</div><div class="doc-title"><h1>Architecture</h1></div><p>Trace a request through the desktop client and understand what may leave your machine.</p></div>
+<div class="empty" hidden>No results. Try a shorter phrase or clear the search box.</div>
+<section class="chapter" id="overview">
+<div class="print-head">RemindAI · V2.0.1 <span>Architecture / 01</span></div>
+<h2><a href="#overview"><span>01</span>Inside the desktop app</a></h2>
+<div class="flow"><div><svg class="ico" aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6q0-3 3-3h12q3 0 3 3v9q0 3-3 3H9l-6 4z"/><path d="M8 9h8m-8 4h5"/></svg><b>React · TypeScript</b><p>Workspaces, model cards, messages</p></div><div><svg class="ico" aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M6 8v8m0 0c0-6 12 0 12-8"/></svg><b>Agent</b><p>Context, tool results, next requests</p></div><div><svg class="ico" aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m7 9 3 3-3 3m6 0h4"/></svg><b>Rust · Tauri 2</b><p>Files, processes, storage, network, MCP</p></div></div>
+<p>The UI handles user input and streaming updates. The agent builds requests and routes tool calls and approval decisions. The desktop backend interacts with the operating system.</p>
+</section><section class="chapter" id="context">
+<div class="print-head">RemindAI · V2.0.1 <span>Architecture / 02</span></div>
+<h2><a href="#context"><span>02</span>Chat and file boundaries</a></h2>
+<p>A workspace points to a folder. Each chat has its own history, while other chats in the workspace can retrieve shared memories. The active model card selects the endpoint.</p>
+<p>A branch captures the conversation context at that point. Files on disk are still shared. Give concurrent changes separate working copies when needed.</p>
+</section><section class="chapter" id="storage">
+<div class="print-head">RemindAI · V2.0.1 <span>Architecture / 03</span></div>
+<h2><a href="#storage"><span>03</span>Storage and transmission</a></h2>
+<p>The desktop stores settings and chats. Memory supports keyword retrieval and embedding-based search. The Windows package includes Qdrant, ripgrep and RTK.</p>
+<aside class="tip"><svg class="ico" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.1"/></svg><p>Providers can receive prompts, tool results and attachments. Embeddings, search, voice, images and remote MCP can also involve external services. Check your configuration before using private files.</p></aside>
+</section><section class="chapter" id="links">
+<div class="print-head">RemindAI · V2.0.1 <span>Architecture / 04</span></div>
+<h2><a href="#links"><span>04</span>Continue reading</a></h2>
+<a href="agent-workflow.html" class="link" >Trace one task<svg class="ico" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+<a href="https://github.com/PythonnotJava/RemindAI" class="link" >View the source<svg class="ico" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+</section>
+<div class="doc-end"><a href="index.html" class="link" ><svg class="ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5m6-6-6 6 6 6"/></svg>Home</a><a href="#main" class="link" >Back to top ↑</a></div>
+</article></div></main>
+<footer><div class="wrap"><div class="foot-main"><div><a class="brand" href="./"><img src="../assets/v2/remindai.png" width="42" height="42" alt="">RemindAI</a><p>Open-source desktop AI agent</p></div>
+<div><b>Product</b><a href="configure.html" class="" >Manual</a><a href="changelog.html" class="" >Changelog</a><a href="https://github.com/PythonnotJava/RemindAI/releases" class="" >Downloads</a></div>
+<div><b>Explore</b><a href="ARCHITECTURE.html" class="" >Architecture</a><a href="agent-workflow.html" class="" >Agent workflow</a><a href="skill-dev.html" class="" >Build a skill</a></div>
+<div><b>Community</b><a href="https://github.com/PythonnotJava/RemindAI" class="" >GitHub</a><a href="https://github.com/PythonnotJava/RemindAI/issues" class="" >Issues</a><a href="sponsor.html" class="" >Support</a></div></div>
+<div class="credit"><span>© 2026 <a href="https://github.com/PythonnotJava" class="" >PythonnotJava</a> · MIT License</span><span>Mascot design · Yu</span></div></div></footer>
+<dialog id="zoom" aria-label="Screenshot preview"><form method="dialog"><button aria-label="Close"><svg class="ico" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14M19 5 5 19"/></svg></button></form><div class="zoomview"><img alt=""></div><div class="zoomline"><span></span><button type="button">Original size</button></div></dialog>
+</body></html>

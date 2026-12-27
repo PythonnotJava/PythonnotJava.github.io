@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build your first skill · RemindAI V2</title>
+<meta name="description" content="Turn a weekly bookstore report into a reusable SKILL.md file. This example reads a CSV and reports in chat.">
+<meta name="theme-color" content="#f7f9ff">
+<link rel="canonical" href="https://www.robot-shadow.cn/extend/remindai/en/skill-dev.html">
+<link rel="alternate" hreflang="zh-CN" href="https://www.robot-shadow.cn/extend/remindai/skill-dev.html">
+<meta property="og:title" content="Build your first skill · RemindAI V2">
+<meta property="og:description" content="Turn a weekly bookstore report into a reusable SKILL.md file. This example reads a CSV and reports in chat.">
+<meta property="og:image" content="https://www.robot-shadow.cn/extend/remindai/assets/v2/chat.png">
+<meta property="og:url" content="https://www.robot-shadow.cn/extend/remindai/en/skill-dev.html">
+<link rel="icon" href="../assets/v2/remindai.png" type="image/png">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="reference"><a href="#main" class="skip">Skip to content</a>
+<header class="header"><div class="wrap bar"><a class="brand" href="./"><img src="../assets/v2/remindai.png" width="42" height="42" alt="">RemindAI</a>
+<nav id="nav" aria-label="Main navigation"><a href="index.html#features" class="" >Features</a><a href="configure.html" class="" >Manual</a><a href="skill-dev.html" class="on" aria-current="page">Skills</a><a href="changelog.html" class="" >Releases</a></nav>
+<div class="actions"><a class="lang" href="../skill-dev.html" lang="zh-CN"><svg class="ico" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c6 6 6 13 0 19-6-6-6-13 0-19Z"/></svg>中文</a>
+<a class="github" href="https://github.com/PythonnotJava/RemindAI" aria-label="GitHub"><svg class="ico" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 21.7v-3c-3 .8-4.3-1-4.8-2.4M15.5 21.7v-3.9c0-1.2-.4-1.9-.9-2.3 3.2-.4 6-1.7 6-6.1 0-1.4-.5-2.6-1.4-3.6.1-.6.5-2.1-.2-3.9-1.2-.2-3.4.9-4.3 1.6a14 14 0 0 0-5.4 0C8.4 2.8 6.2 1.7 5 1.9c-.7 1.8-.3 3.3-.2 3.9a5.3 5.3 0 0 0-1.4 3.6c0 4.4 2.8 5.7 6 6.1-.5.4-.9 1.1-.9 2.3v1"/></svg><span>GitHub</span></a>
+<button type="button" class="hamb" aria-controls="nav" aria-expanded="false" aria-label="Menu"><svg class="ico" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div></div></header>
+<main id="main"><div class="wrap docs"><div class="toc">
+<button class="sections" type="button" aria-expanded="false" aria-controls="tocbody"><svg class="ico" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h1m4 0h13M3 12h1m4 0h13M3 18h1m4 0h13"/></svg>On this page<span>⌄</span></button>
+<div id="tocbody"><div class="toclist"><a href="#overview"><span>01</span>Prepare the example files</a><a href="#anatomy"><span>02</span>Choose the scope</a><a href="#skillmd"><span>03</span>Edit SKILL.md</a><a href="#tutorial"><span>04</span>Check the result</a></div><a href="https://github.com/PythonnotJava/RemindAI/issues" class="link" >Report an issue<svg class="ico" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div></div>
+<article><div class="doc-intro"><div class="bread"><a href="./">RemindAI</a>　/　V2.0.1</div><div class="doc-title"><h1>Build your first skill</h1></div><p>Turn a weekly bookstore report into a reusable SKILL.md file. This example reads a CSV and reports in chat.</p></div>
+<div class="empty" hidden>No results. Try a shorter phrase or clear the search box.</div>
+<section class="chapter" id="overview">
+<div class="print-head">RemindAI · V2.0.1 <span>Build your first skill / 01</span></div>
+<h2><a href="#overview"><span>01</span>Prepare the example files</a></h2>
+<p>Run the sample once in chat before adding the reporting skill. You can inspect every rule in SKILL.md.</p>
+<div class="row"><a href="../assets/v2/bookshop.zip" class="btn outline" download><svg class="ico" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Bookstore</a><a href="../assets/v2/weekly-report.zip" class="btn primary" download><svg class="ico" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Reporting skill</a></div>
+</section><section class="chapter" id="anatomy">
+<div class="print-head">RemindAI · V2.0.1 <span>Build your first skill / 02</span></div>
+<h2><a href="#anatomy"><span>02</span>Choose the scope</a></h2>
+<p>For folder-only use, extract the package into this layout. Keep the leading dot and avoid nesting two folders with the same name.</p>
+<div class="clipboard"><pre><code>海风书店/
+├─ 销售记录/
+│  ├─ 本周销售.csv
+│  └─ 库存.csv
+└─ .toolshell/
+   └─ skills/
+      └─ weekly-report/
+         └─ SKILL.md</code></pre><button class="copy" type="button" aria-label="Copy"><svg class="ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 4q0-1-2-1H5q-2 0-2 2v8q0 2 2 2"/></svg><span>Copy</span></button></div>
+<p>For use across projects, import the ZIP under Skills and enable it globally. Avoid adding duplicate names in one workspace.</p>
+</section><section class="chapter" id="skillmd">
+<div class="print-head">RemindAI · V2.0.1 <span>Build your first skill / 03</span></div>
+<h2><a href="#skillmd"><span>03</span>Edit SKILL.md</a></h2>
+<p>Start with YAML front matter. Name the skill and explain its trigger in the description. The body describes inputs, steps, error handling and the expected response. The working example below uses Chinese column names.</p>
+<div class="clipboard"><pre><code>---
+name: weekly-report
+description: 汇总书店每周销售记录，按分类核对销量和收入。用户要求制作销售周报时使用。
+---
+
+# 书店周报
+
+1. 读取“销售记录”目录中的本周销售 CSV。只读原始文件。
+2. 检查“分类、书名、册数、实收金额”四列。有缺列或非数字金额时，先列出问题行，请用户确认。
+3. 按分类汇总册数与实收金额。单册收入等于分类收入除以册数，册数为零时标为“无数据”。
+4. 先给总计，再给分类表，最后写明数据来源。除非用户明确要求，不创建或覆盖文件。</code></pre><button class="copy" type="button" aria-label="Copy"><svg class="ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 4q0-1-2-1H5q-2 0-2 2v8q0 2 2 2"/></svg><span>Copy</span></button></div>
+<aside class="tip"><svg class="ico" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.1"/></svg><p>Keep credentials out of the file. Read third-party instructions and scripts before enabling a skill.</p></aside>
+</section><section class="chapter" id="tutorial">
+<div class="print-head">RemindAI · V2.0.1 <span>Build your first skill / 04</span></div>
+<h2><a href="#tutorial"><span>04</span>Check the result</a></h2>
+<p>Check the skill list in the conversation. If weekly-report is missing after copying, reopen the app and check the directory structure.</p>
+<div class="clipboard"><pre><code>Use weekly-report to summarize this week’s sales. Include totals, categories and the source file.</code></pre><button class="copy" type="button" aria-label="Copy"><svg class="ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 4q0-1-2-1H5q-2 0-2 2v8q0 2 2 2"/></svg><span>Copy</span></button></div>
+<p>Expect 300 copies and CNY 12,960. On a copy of the file, replace a quantity with text. The skill should flag that row and ask for clarification.</p>
+<a href="configure.html#mcp" class="link" >Connect external tools with MCP<svg class="ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+</section>
+<div class="doc-end"><a href="index.html" class="link" ><svg class="ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5m6-6-6 6 6 6"/></svg>Home</a><a href="#main" class="link" >Back to top ↑</a></div>
+</article></div></main>
+<footer><div class="wrap"><div class="foot-main"><div><a class="brand" href="./"><img src="../assets/v2/remindai.png" width="42" height="42" alt="">RemindAI</a><p>Open-source desktop AI agent</p></div>
+<div><b>Product</b><a href="configure.html" class="" >Manual</a><a href="changelog.html" class="" >Changelog</a><a href="https://github.com/PythonnotJava/RemindAI/releases" class="" >Downloads</a></div>
+<div><b>Explore</b><a href="ARCHITECTURE.html" class="" >Architecture</a><a href="agent-workflow.html" class="" >Agent workflow</a><a href="skill-dev.html" class="" >Build a skill</a></div>
+<div><b>Community</b><a href="https://github.com/PythonnotJava/RemindAI" class="" >GitHub</a><a href="https://github.com/PythonnotJava/RemindAI/issues" class="" >Issues</a><a href="sponsor.html" class="" >Support</a></div></div>
+<div class="credit"><span>© 2026 <a href="https://github.com/PythonnotJava" class="" >PythonnotJava</a> · MIT License</span><span>Mascot design · Yu</span></div></div></footer>
+<dialog id="zoom" aria-label="Screenshot preview"><form method="dialog"><button aria-label="Close"><svg class="ico" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14M19 5 5 19"/></svg></button></form><div class="zoomview"><img alt=""></div><div class="zoomline"><span></span><button type="button">Original size</button></div></dialog>
+</body></html>

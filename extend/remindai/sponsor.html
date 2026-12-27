@@ -1,238 +1,34 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>赞助 RemindAI - Sponsor</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .container {
-      background: white;
-      border-radius: 20px;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-      max-width: 800px;
-      width: 100%;
-      padding: 60px 40px;
-      text-align: center;
-      animation: fadeIn 0.6s ease-out;
-    }
-
-    @keyframes fadeIn {
-      from {
-        opacity: 0;
-        transform: translateY(20px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    .logo {
-      width: 80px;
-      height: 80px;
-      margin: 0 auto 20px;
-      animation: float 3s ease-in-out infinite;
-    }
-
-    @keyframes float {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-10px); }
-    }
-
-    h1 {
-      font-size: 2.5rem;
-      color: #2d3748;
-      margin-bottom: 10px;
-      font-weight: 700;
-    }
-
-    .subtitle {
-      font-size: 1.1rem;
-      color: #718096;
-      margin-bottom: 40px;
-      line-height: 1.6;
-    }
-
-    .description {
-      font-size: 1rem;
-      color: #4a5568;
-      margin-bottom: 50px;
-      line-height: 1.8;
-      max-width: 600px;
-      margin-left: auto;
-      margin-right: auto;
-    }
-
-    .qr-container {
-      display: flex;
-      justify-content: center;
-      gap: 60px;
-      flex-wrap: wrap;
-      margin-bottom: 40px;
-    }
-
-    .qr-item {
-      text-align: center;
-      transition: transform 0.3s ease;
-    }
-
-    .qr-item:hover {
-      transform: translateY(-5px);
-    }
-
-    .qr-item img {
-      width: 200px;
-      height: 200px;
-      border-radius: 12px;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-      margin-bottom: 15px;
-      border: 3px solid #f7fafc;
-      transition: box-shadow 0.3s ease;
-    }
-
-    .qr-item:hover img {
-      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-    }
-
-    .qr-label {
-      font-size: 1.1rem;
-      font-weight: 600;
-      color: #2d3748;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-
-    .wechat-icon {
-      color: #09bb07;
-    }
-
-    .alipay-icon {
-      color: #1677ff;
-    }
-
-    .footer {
-      margin-top: 50px;
-      padding-top: 30px;
-      border-top: 1px solid #e2e8f0;
-    }
-
-    .footer-text {
-      font-size: 0.95rem;
-      color: #718096;
-      margin-bottom: 15px;
-    }
-
-    .github-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 12px 24px;
-      background: #2d3748;
-      color: white;
-      text-decoration: none;
-      border-radius: 8px;
-      font-weight: 500;
-      transition: background 0.3s ease;
-    }
-
-    .github-link:hover {
-      background: #1a202c;
-    }
-
-    .heart {
-      color: #e53e3e;
-      animation: heartbeat 1.5s ease-in-out infinite;
-    }
-
-    @keyframes heartbeat {
-      0%, 100% { transform: scale(1); }
-      10%, 30% { transform: scale(0.9); }
-      20%, 40% { transform: scale(1.1); }
-    }
-
-    @media (max-width: 768px) {
-      .container {
-        padding: 40px 20px;
-      }
-
-      h1 {
-        font-size: 2rem;
-      }
-
-      .qr-container {
-        gap: 40px;
-      }
-
-      .qr-item img {
-        width: 180px;
-        height: 180px;
-      }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>支持 RemindAI</title>
+<meta name="description" content="欢迎提交问题、分享用法，或自愿赞助项目维护。">
+<meta name="theme-color" content="#f7f9ff">
+<link rel="canonical" href="https://www.robot-shadow.cn/extend/remindai/sponsor.html">
+<link rel="alternate" hreflang="en" href="https://www.robot-shadow.cn/extend/remindai/en/sponsor.html">
+<meta property="og:title" content="支持 RemindAI">
+<meta property="og:description" content="欢迎提交问题、分享用法，或自愿赞助项目维护。">
+<meta property="og:image" content="https://www.robot-shadow.cn/extend/remindai/assets/v2/chat.png">
+<meta property="og:url" content="https://www.robot-shadow.cn/extend/remindai/sponsor.html">
+<link rel="icon" href="assets/v2/remindai.png" type="image/png">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js" defer></script>
 </head>
-<body>
-  <div class="container">
-    <img src="https://raw.githubusercontent.com/PythonnotJava/RemindAI/main/snapshots/logos/logo_egg.png" alt="RemindAI Logo" class="logo">
-
-    <h1>💚 赞助 RemindAI</h1>
-
-    <p class="subtitle">
-      感谢您对开源项目的支持！
-    </p>
-
-    <p class="description">
-      RemindAI 是一个完全开源的桌面 AI 助手，致力于为大模型提供完整的工具外壳。<br>
-      您的赞助将帮助我们持续改进项目、添加新功能、维护文档，让 AI 真正走出对话框。
-    </p>
-
-    <div class="qr-container">
-      <div class="qr-item">
-        <img src="https://raw.githubusercontent.com/PythonnotJava/RemindAI/main/snapshots/sponsor/wechat.jpg" alt="微信赞赏码">
-        <div class="qr-label">
-          <span class="wechat-icon">💚</span>
-          <span>微信赞赏</span>
-        </div>
-      </div>
-
-      <div class="qr-item">
-        <img src="https://raw.githubusercontent.com/PythonnotJava/RemindAI/main/snapshots/sponsor/alipay.jpg" alt="支付宝赞赏码">
-        <div class="qr-label">
-          <span class="alipay-icon">🔵</span>
-          <span>支付宝赞赏</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="footer">
-      <p class="footer-text">
-        开发不易，您的支持是我们最大的动力 <span class="heart">❤️</span>
-      </p>
-
-      <a href="https://github.com/PythonnotJava/RemindAI" class="github-link" target="_blank">
-        <svg width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
-          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
-        </svg>
-        <span>返回 GitHub</span>
-      </a>
-    </div>
-  </div>
-</body>
-</html>
+<body class=""><a href="#main" class="skip">跳到正文</a>
+<header class="header"><div class="wrap bar"><a class="brand" href="./"><img src="assets/v2/remindai.png" width="42" height="42" alt="">RemindAI</a>
+<nav id="nav" aria-label="主导航"><a href="index.html#features" class="" >功能预览</a><a href="configure.html" class="" >使用手册</a><a href="skill-dev.html" class="" >技能开发</a><a href="changelog.html" class="" >版本记录</a></nav>
+<div class="actions"><a class="lang" href="en/sponsor.html" lang="en"><svg class="ico" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c6 6 6 13 0 19-6-6-6-13 0-19Z"/></svg>EN</a>
+<a class="github" href="https://github.com/PythonnotJava/RemindAI" aria-label="GitHub"><svg class="ico" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 21.7v-3c-3 .8-4.3-1-4.8-2.4M15.5 21.7v-3.9c0-1.2-.4-1.9-.9-2.3 3.2-.4 6-1.7 6-6.1 0-1.4-.5-2.6-1.4-3.6.1-.6.5-2.1-.2-3.9-1.2-.2-3.4.9-4.3 1.6a14 14 0 0 0-5.4 0C8.4 2.8 6.2 1.7 5 1.9c-.7 1.8-.3 3.3-.2 3.9a5.3 5.3 0 0 0-1.4 3.6c0 4.4 2.8 5.7 6 6.1-.5.4-.9 1.1-.9 2.3v1"/></svg><span>GitHub</span></a>
+<button type="button" class="hamb" aria-controls="nav" aria-expanded="false" aria-label="菜单"><svg class="ico" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div></div></header>
+<main id="main"><section class="wrap support"><h1>支持 RemindAI</h1><p>欢迎提交问题、分享用法，或自愿赞助项目维护。</p>
+<div class="payments"><figure><img src="https://raw.githubusercontent.com/PythonnotJava/RemindAI/main/snapshots/sponsor/wechat.jpg" alt="微信赞赏" referrerpolicy="no-referrer"><figcaption>微信赞赏</figcaption></figure><figure><img src="https://raw.githubusercontent.com/PythonnotJava/RemindAI/main/snapshots/sponsor/alipay.jpg" alt="支付宝" referrerpolicy="no-referrer"><figcaption>支付宝</figcaption></figure></div>
+<p>赞助完全自愿，付款前请核对收款人。</p><a href="https://github.com/PythonnotJava/RemindAI/issues" class="btn outline" >在 GitHub 反馈问题<svg class="ico" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></section></main>
+<footer><div class="wrap"><div class="foot-main"><div><a class="brand" href="./"><img src="assets/v2/remindai.png" width="42" height="42" alt="">RemindAI</a><p>开源桌面 AI 智能体</p></div>
+<div><b>产品</b><a href="configure.html" class="" >使用手册</a><a href="changelog.html" class="" >版本记录</a><a href="https://github.com/PythonnotJava/RemindAI/releases" class="" >下载中心</a></div>
+<div><b>深入了解</b><a href="ARCHITECTURE.html" class="" >软件架构</a><a href="agent-workflow.html" class="" >任务执行流程</a><a href="skill-dev.html" class="" >编写技能</a></div>
+<div><b>社区</b><a href="https://github.com/PythonnotJava/RemindAI" class="" >GitHub</a><a href="https://github.com/PythonnotJava/RemindAI/issues" class="" >问题反馈</a><a href="sponsor.html" class="" >支持作者</a></div></div>
+<div class="credit"><span>© 2026 <a href="https://github.com/PythonnotJava" class="" >PythonnotJava</a> · MIT License</span><span>章鱼形象设计 · Yu</span></div></div></footer>
+<dialog id="zoom" aria-label="截图预览"><form method="dialog"><button aria-label="关闭"><svg class="ico" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14M19 5 5 19"/></svg></button></form><div class="zoomview"><img alt=""></div><div class="zoomline"><span></span><button type="button">查看原图</button></div></dialog>
+</body></html>
