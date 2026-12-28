@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Candle 编程语言 · 原生并行与异步编程</title>
+  <meta name="description" content="Candle（烛）是一门支持原生并行、异步编程和 MCP 工具的编程语言。浏览可运行的代码示例、实测数据和 Grandeur 控件画廊，下载 Windows x64 SDK。">
+  <link rel="canonical" href="https://www.robot-shadow.cn/extend/candle/">
+  <meta property="og:title" content="Candle 编程语言">
+  <meta property="og:description" content="从第一行代码到多核并行，下载 Candle 0.1.0 并试运行示例。">
+  <meta property="og:url" content="https://www.robot-shadow.cn/extend/candle/">
+  <meta property="og:image" content="https://www.robot-shadow.cn/extend/candle/images/candle.png">
+  <link rel="icon" href="images/candle.png">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="site.js"></script>
+</head>
+<body id="home">
+<a class="skip" href="#examples">跳到代码示例</a>
+<header><div class="wrap head">
+  <a class="brand" href="#home"><img width="42" height="42" alt="" src="images/candle.png">Candle</a>
+  <nav id="nav" aria-label="主导航">
+    <a href="#examples">语言示例</a><a href="#performance">并行实测</a><a href="#gallery">项目展示</a><a href="#start">快速开始</a><a href="#docs">文档</a>
+  </nav>
+  <a class="github" href="https://github.com/PythonnotJava/Candle">GitHub <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button type="button" id="menu" aria-label="导航菜单" aria-expanded="false" aria-controls="nav"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M3 7h18M3 17h18"/></svg></button>
+</div></header>
+<main>
+<section class="mast">
+  <div class="wrap intro">
+    <div class="lead">
+      <div class="eyebrow">CANDLE LANGUAGE <a href="https://github.com/PythonnotJava/Candle/releases/tag/v0.1.0" class="version"><span></span> v0.1.0 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div>
+      <h1>Candle<span>.</span></h1>
+      <h2>把并行写进语法。</h2>
+      <p>Candle（烛）是一门多范式编程语言。用 <code>parallel</code> 把工作分给多个核心，用 <code>async</code> 和 <code>await</code> 处理等待，再通过 LLVM 编译为原生程序。</p>
+      <div class="actions">
+        <a class="primary" href="https://github.com/PythonnotJava/Candle/releases/download/v0.1.0/Candle-0.1.0-windows-x86_64.zip"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>下载 Windows x64</a>
+        <a class="secondary" href="#start">快速开始 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+      </div>
+    </div>
+    <div id="examples" class="editor">
+      <div class="tabs" role="group" aria-label="切换语言示例">
+        <button type="button" data-sample="parallel" aria-pressed="true">并行</button><button type="button" data-sample="async" aria-pressed="false">异步</button><button type="button" data-sample="panum" aria-pressed="false">Panum</button><button type="button" data-sample="mcp" aria-pressed="false">MCP</button>
+      </div>
+      <article id="parallel" aria-label="信号与等待">
+        <div class="filename"><span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 3h12l4 4v14H4zM8 11h8M8 15h5"/></svg>parallel.candle</span><button type="button" class="copy" data-copy="parallel-code" aria-label="复制代码" title="复制代码"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M8 8h12v13H8zM4 16H3V3h12v1"/></svg><span>复制</span></button></div>
+        <pre tabindex="0"><code id="parallel-code"><span class="line"><span class="type">int</span> main() {</span>
+<span class="line">    <span class="keyword">parallel</span> {</span>
+<span class="line">        <span class="keyword">section</span> {</span>
+<span class="line">            <span class="keyword">signal</span>(ready) { <span class="keyword">print</span>(<span class="string">"ready"</span>); }</span>
+<span class="line">            <span class="keyword">print</span>(<span class="string">"producer"</span>);</span>
+<span class="line">        }</span>
+<span class="line">        <span class="keyword">delay</span>(ready) <span class="keyword">section</span> {</span>
+<span class="line">            <span class="keyword">print</span>(<span class="string">"consumer"</span>);</span>
+<span class="line">        }</span>
+<span class="line">    }</span>
+<span class="line">    <span class="keyword">return</span> <span class="num">0</span>;</span>
+<span class="line">}</span></code></pre>
+        <div class="note"><p>信号块执行成功后，消费者就能开始。它和生产者的后续代码可以并行执行。</p><a href="https://github.com/PythonnotJava/Candle/blob/main/spec/PARALLEL_1.md">信号与等待 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div>
+      </article>
+      <article id="async" hidden aria-label="异步与等待">
+        <div class="filename"><span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 3h12l4 4v14H4zM8 11h8M8 15h5"/></svg>async.candle</span><button type="button" class="copy" data-copy="async-code" aria-label="复制代码" title="复制代码"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M8 8h12v13H8zM4 16H3V3h12v1"/></svg><span>复制</span></button></div>
+        <pre tabindex="0"><code id="async-code"><span class="line"><span class="type">Future</span>&lt;<span class="type">int</span>&gt; answer() <span class="keyword">async</span> {</span>
+<span class="line">    <span class="keyword">await</span> <span class="type">Future</span>.delayed(</span>
+<span class="line">        <span class="type">Duration</span>(milliseconds: <span class="num">20</span>)</span>
+<span class="line">    );</span>
+<span class="line">    <span class="keyword">return</span> <span class="num">42</span>;</span>
+<span class="line">}</span>
+<span class="line"></span>
+<span class="line"><span class="type">Future</span>&lt;<span class="type">int</span>&gt; main() <span class="keyword">async</span> {</span>
+<span class="line">    <span class="type">int</span> value = <span class="keyword">await</span> answer();</span>
+<span class="line">    <span class="keyword">print</span>(value);</span>
+<span class="line">    <span class="keyword">return</span> <span class="num">0</span>;</span>
+<span class="line">}</span></code></pre>
+        <div class="note"><p>等待计时器时，当前函数会挂起。计时器到期后，函数恢复执行并返回 42。</p><a href="https://github.com/PythonnotJava/Candle/blob/main/examples/async_await.candle">异步与等待 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div>
+      </article>
+      <article id="panum" hidden aria-label="矩阵乘法">
+        <div class="filename"><span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 3h12l4 4v14H4zM8 11h8M8 15h5"/></svg>matrix.candle</span><button type="button" class="copy" data-copy="panum-code" aria-label="复制代码" title="复制代码"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M8 8h12v13H8zM4 16H3V3h12v1"/></svg><span>复制</span></button></div>
+        <pre tabindex="0"><code id="panum-code"><span class="line"><span class="keyword">import</span> panum.linalg_bootstrap;</span>
+<span class="line"></span>
+<span class="line"><span class="type">int</span> main() {</span>
+<span class="line">    <span class="type">Array</span>&lt;<span class="type">double</span>&gt; x = <span class="type">Array</span>&lt;<span class="type">double</span>&gt;.arange(</span>
+<span class="line">        <span class="num">1.0</span>, <span class="num">7.0</span>, <span class="num">1.0</span></span>
+<span class="line">    );</span>
+<span class="line">    <span class="type">Array</span>&lt;<span class="type">double</span>&gt; a = x.reshape([<span class="num">2</span>, <span class="num">3</span>]);</span>
+<span class="line">    <span class="type">Array</span>&lt;<span class="type">double</span>&gt; g = <span class="type">LinAlg</span>.matmul(</span>
+<span class="line">        a, a.transpose()</span>
+<span class="line">    );</span>
+<span class="line">    <span class="keyword">print</span>(g.get([<span class="num">0</span>, <span class="num">1</span>]));</span>
+<span class="line">    <span class="keyword">return</span> <span class="num">0</span>;</span>
+<span class="line">}</span></code></pre>
+        <div class="note"><p>将 1 到 6 排成两行三列，再与转置矩阵相乘。结果中第 1 行、第 2 列的值是 32。</p><a href="https://github.com/PythonnotJava/Candle/blob/main/lib/panum/README.md">矩阵乘法 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div>
+      </article>
+      <article id="mcp" hidden aria-label="MCP 工具">
+        <div class="filename"><span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 3h12l4 4v14H4zM8 11h8M8 15h5"/></svg>add.candle</span><button type="button" class="copy" data-copy="mcp-code" aria-label="复制代码" title="复制代码"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M8 8h12v13H8zM4 16H3V3h12v1"/></svg><span>复制</span></button></div>
+        <pre tabindex="0"><code id="mcp-code"><span class="line"><span class="comment">/// 计算两个整数的和。</span></span>
+<span class="line"><span class="comment">/// @param a 第一个整数</span></span>
+<span class="line"><span class="comment">/// @param b 第二个整数</span></span>
+<span class="line"><span class="comment">/// @return 两数之和</span></span>
+<span class="line"><span class="keyword">@register</span>(timeout: <span class="num">1000</span>)</span>
+<span class="line"><span class="type">int</span> add(<span class="type">int</span> a, <span class="type">int</span> b) =&gt; a + b;</span></code></pre>
+        <div class="note"><p>注册顶层函数后，工具说明来自文档注释。使用 stdio 启动时，服务会等待客户端发来请求。</p><a href="https://github.com/PythonnotJava/Candle/blob/main/spec/MCP.md">MCP 工具 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div>
+      </article>
+    </div>
+  </div>
+</section>
+<section class="wrap split bench" id="performance">
+  <div>
+    <div class="eyebrow">01 <b>/</b> PARALLEL</div>
+    <h2>从串行到多核</h2>
+    <p>总工作量固定为 16 组数值计算，共 9,600 万次迭代。每组运行 7 次，取耗时中位数。分成 8 个 <code>section</code> 后，耗时从 145 ms 降到 19 ms，结果与串行一致。</p>
+    <a class="link" href="https://github.com/PythonnotJava/Candle/blob/main/benchmarks/native/parallel_sections.py">查看基准脚本 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  </div>
+  <figure class="plot">
+    <figcaption>运行时间 <span>越短越快 · ms</span></figcaption>
+    <div class="bar"><span>串行</span><div><i style="width:100.00%"></i></div><strong>145 ms</strong></div>
+    <div class="bar"><span>1 section</span><div><i style="width:100.00%"></i></div><strong>145 ms</strong></div>
+    <div class="bar"><span>2 sections</span><div><i style="width:50.34%"></i></div><strong>73 ms</strong></div>
+    <div class="bar"><span>4 sections</span><div><i style="width:25.52%"></i></div><strong>37 ms</strong></div>
+    <div class="bar"><span>8 sections</span><div><i style="width:13.10%"></i></div><strong>19 ms</strong></div>
+    <div class="bar"><span>16 sections</span><div><i style="width:13.10%"></i></div><strong>19 ms</strong></div>
+    <p class="small">Ryzen 7 5800H · 8 核 16 线程 · Windows x64 · Release</p>
+  </figure>
+</section>
+<section id="gallery"><div class="wrap split gallery">
+  <div class="gtext">
+    <div class="eyebrow">02 <b>/</b> BUILT WITH CANDLE</div>
+    <h2><img src="images/grandeur.png" alt="" width="40" height="40">Grandeur</h2>
+    <p>用 Candle 编写的桌面控件画廊，展示 15 个分类中的 65 个控件。选择一个页面，查看 Grandeur 0.1.0 的实际运行截图。</p>
+    <div class="views" role="group" aria-label="切换 Grandeur 截图">
+      <button type="button" data-img="images/scene.png" data-desc="深色主题下的透视相机、网格与深度遮挡。" aria-pressed="true">三维场景</button>
+      <button type="button" data-img="images/controls.png" data-desc="按钮、状态标签与键盘快捷键。" aria-pressed="false">基础控件</button>
+      <button type="button" data-img="images/data.png" data-desc="表格与一万行数据的虚拟列表。" aria-pressed="false">数据列表</button>
+      <button type="button" data-img="images/stream.png" data-desc="可折叠的思考区与持续更新的正文。" aria-pressed="false">流式内容</button>
+      <button type="button" data-img="images/markdown.png" data-desc="载入 example.md 后的原生排版效果。" aria-pressed="false">Markdown</button>
+    </div>
+    <p class="small">Grandeur 是独立项目，暂未随 Candle SDK 发布。</p>
+  </div>
+  <figure class="shot">
+    <button type="button" id="expand" aria-label="放大查看截图"><img src="images/scene.png" id="preview" loading="lazy" alt="Grandeur 三维场景" width="1080" height="760"><span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M10 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12M15 15l6 6M7 10h6m-3-3v6"/></svg></span></button>
+    <figcaption aria-live="polite">深色主题下的透视相机、网格与深度遮挡。</figcaption>
+  </figure>
+</div></section>
+<section class="wrap split start" id="start">
+  <div><div class="eyebrow">03 <b>/</b> QUICK START</div><h2>写下第一段代码</h2>
+    <p><a href="https://github.com/PythonnotJava/Candle/releases/download/v0.1.0/Candle-0.1.0-windows-x86_64.zip">下载 SDK</a>，将压缩包解压到一个独立目录，把其中的 <code>bin</code> 加到 <code>Path</code>。打开新的 PowerShell 窗口，运行 <code>candlec --version</code> 检查安装。</p>
+    <p>保存入门示例为 <code>hello.candle</code>。在文件所在目录用解释器运行，你会看到 <samp>Hello, Candle!</samp></p>
+    <p class="small">构建原生程序还需要 LLVM Clang、MSVC 构建工具和 Windows SDK。使用解释器可以跳过这一步。</p>
+  </div>
+  <div class="quick">
+    <div class="filename"><span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 3h12l4 4v14H4zM8 11h8M8 15h5"/></svg>hello.candle</span><button type="button" class="copy" data-copy="hello" aria-label="复制代码" title="复制代码"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M8 8h12v13H8zM4 16H3V3h12v1"/></svg><span>复制</span></button></div>
+    <pre tabindex="0"><code id="hello"><span class="line"><span class="type">int</span> main() {</span>
+<span class="line">    <span class="keyword">print</span>(<span class="string">"Hello, Candle!"</span>);</span>
+<span class="line">    <span class="keyword">return</span> <span class="num">0</span>;</span>
+<span class="line">}</span></code></pre>
+    <h3>使用解释器运行</h3>
+    <div class="cmd"><code id="interpret">candlec run hello.candle --backend interpreter</code><button type="button" class="copy" data-copy="interpret" aria-label="复制命令" title="复制命令"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M8 8h12v13H8zM4 16H3V3h12v1"/></svg><span>复制</span></button></div>
+    <h3>编译为原生程序</h3>
+    <div class="cmd"><code id="build">candlec build hello.candle --release -o hello.exe</code><button type="button" class="copy" data-copy="build" aria-label="复制命令" title="复制命令"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M8 8h12v13H8zM4 16H3V3h12v1"/></svg><span>复制</span></button></div>
+  </div>
+</section>
+<section class="wrap" id="docs">
+  <div class="eyebrow">04 <b>/</b> RESOURCES</div>
+  <h2>文档与示例</h2>
+  <div class="links"><a href="https://github.com/PythonnotJava/Candle/blob/main/spec/PARALLEL_1.md">并行与信号 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="https://github.com/PythonnotJava/Candle/blob/main/examples/async_await.candle">异步编程 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="https://github.com/PythonnotJava/Candle/blob/main/lib/panum/README.md">Panum 数值计算 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="https://github.com/PythonnotJava/Candle/blob/main/spec/MCP.md">MCP 工具服务 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="https://github.com/PythonnotJava/Candle/tree/main/lib">标准库 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="https://github.com/PythonnotJava/Candle/tree/main/examples">示例源码 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div>
+</section>
+</main>
+<footer><div class="wrap"><a class="brand" href="#home"><img width="42" height="42" alt="" src="images/candle.png">Candle</a><a href="https://github.com/PythonnotJava/Candle/releases/tag/v0.1.0">v0.1.0</a><a href="https://github.com/PythonnotJava/Candle/issues">反馈问题 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="#home">回到顶部 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg></a></div></footer>
+<dialog aria-label="Grandeur 截图大图">
+  <div class="picture"><img id="full" alt="" width="1080" height="760"></div>
+  <div class="tools"><button type="button" id="prev" aria-label="上一张"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M20 12H4m6 6-6-6 6-6"/></svg></button><span aria-live="polite" id="count"></span><button type="button" id="next" aria-label="下一张"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button><button type="button" id="close" aria-label="关闭" autofocus><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button></div>
+</dialog>
+<div role="status" id="toast"></div>
+</body>
+</html>
