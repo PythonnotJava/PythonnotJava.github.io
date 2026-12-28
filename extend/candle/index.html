@@ -19,7 +19,7 @@
 <header><div class="wrap head">
   <a class="brand" href="#home"><img width="42" height="42" alt="" src="images/candle.png">Candle</a>
   <nav id="nav" aria-label="主导航">
-    <a href="#examples">语言示例</a><a href="#performance">并行实测</a><a href="#gallery">项目展示</a><a href="#start">快速开始</a><a href="#docs">文档</a>
+    <a href="#examples">语言示例</a><a href="#performance">并行实测</a><a href="#gallery">项目展示</a><a href="#start">快速开始</a><a href="docs/">文档</a>
   </nav>
   <a class="github" href="https://github.com/PythonnotJava/Candle">GitHub <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
   <button type="button" id="menu" aria-label="导航菜单" aria-expanded="false" aria-controls="nav"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M3 7h18M3 17h18"/></svg></button>
@@ -55,7 +55,7 @@
 <span class="line">    }</span>
 <span class="line">    <span class="keyword">return</span> <span class="num">0</span>;</span>
 <span class="line">}</span></code></pre>
-        <div class="note"><p>信号块执行成功后，消费者就能开始。它和生产者的后续代码可以并行执行。</p><a href="https://github.com/PythonnotJava/Candle/blob/main/spec/PARALLEL_1.md">信号与等待 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div>
+        <div class="note"><p>信号块执行成功后，消费者就能开始。它和生产者的后续代码可以并行执行。</p><a href="docs/#signals">信号与等待 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div>
       </article>
       <article id="async" hidden aria-label="异步与等待">
         <div class="filename"><span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 3h12l4 4v14H4zM8 11h8M8 15h5"/></svg>async.candle</span><button type="button" class="copy" data-copy="async-code" aria-label="复制代码" title="复制代码"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M8 8h12v13H8zM4 16H3V3h12v1"/></svg><span>复制</span></button></div>
@@ -71,7 +71,7 @@
 <span class="line">    <span class="keyword">print</span>(value);</span>
 <span class="line">    <span class="keyword">return</span> <span class="num">0</span>;</span>
 <span class="line">}</span></code></pre>
-        <div class="note"><p>等待计时器时，当前函数会挂起。计时器到期后，函数恢复执行并返回 42。</p><a href="https://github.com/PythonnotJava/Candle/blob/main/examples/async_await.candle">异步与等待 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div>
+        <div class="note"><p>等待计时器时，当前函数会挂起。计时器到期后，函数恢复执行并返回 42。</p><a href="docs/#future">异步与等待 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div>
       </article>
       <article id="panum" hidden aria-label="矩阵乘法">
         <div class="filename"><span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 3h12l4 4v14H4zM8 11h8M8 15h5"/></svg>matrix.candle</span><button type="button" class="copy" data-copy="panum-code" aria-label="复制代码" title="复制代码"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M8 8h12v13H8zM4 16H3V3h12v1"/></svg><span>复制</span></button></div>
@@ -88,7 +88,7 @@
 <span class="line">    <span class="keyword">print</span>(g.get([<span class="num">0</span>, <span class="num">1</span>]));</span>
 <span class="line">    <span class="keyword">return</span> <span class="num">0</span>;</span>
 <span class="line">}</span></code></pre>
-        <div class="note"><p>将 1 到 6 排成两行三列，再与转置矩阵相乘。结果中第 1 行、第 2 列的值是 32。</p><a href="https://github.com/PythonnotJava/Candle/blob/main/lib/panum/README.md">矩阵乘法 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div>
+        <div class="note"><p>将 1 到 6 排成两行三列，再与转置矩阵相乘。结果中第 1 行、第 2 列的值是 32。</p><a href="docs/#matrix">矩阵乘法 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div>
       </article>
       <article id="mcp" hidden aria-label="MCP 工具">
         <div class="filename"><span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 3h12l4 4v14H4zM8 11h8M8 15h5"/></svg>add.candle</span><button type="button" class="copy" data-copy="mcp-code" aria-label="复制代码" title="复制代码"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M8 8h12v13H8zM4 16H3V3h12v1"/></svg><span>复制</span></button></div>
@@ -98,7 +98,7 @@
 <span class="line"><span class="comment">/// @return 两数之和</span></span>
 <span class="line"><span class="keyword">@register</span>(timeout: <span class="num">1000</span>)</span>
 <span class="line"><span class="type">int</span> add(<span class="type">int</span> a, <span class="type">int</span> b) =&gt; a + b;</span></code></pre>
-        <div class="note"><p>注册顶层函数后，工具说明来自文档注释。使用 stdio 启动时，服务会等待客户端发来请求。</p><a href="https://github.com/PythonnotJava/Candle/blob/main/spec/MCP.md">MCP 工具 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div>
+        <div class="note"><p>注册顶层函数后，工具说明来自文档注释。使用 stdio 启动时，服务会等待客户端发来请求。</p><a href="docs/#mcp">MCP 工具 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div>
       </article>
     </div>
   </div>
@@ -133,7 +133,8 @@
       <button type="button" data-img="images/stream.png" data-desc="可折叠的思考区与持续更新的正文。" aria-pressed="false">流式内容</button>
       <button type="button" data-img="images/markdown.png" data-desc="载入 example.md 后的原生排版效果。" aria-pressed="false">Markdown</button>
     </div>
-    <p class="small">Grandeur 是独立项目，暂未随 Candle SDK 发布。</p>
+    <p class="small">Grandeur 是独立项目，需单独安装。</p>
+    <a class="repo-link" href="https://github.com/PythonnotJava/grandeur">Grandeur GitHub <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
   </div>
   <figure class="shot">
     <button type="button" id="expand" aria-label="放大查看截图"><img src="images/scene.png" id="preview" loading="lazy" alt="Grandeur 三维场景" width="1080" height="760"><span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M10 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12M15 15l6 6M7 10h6m-3-3v6"/></svg></span></button>
@@ -161,7 +162,8 @@
 <section class="wrap" id="docs">
   <div class="eyebrow">04 <b>/</b> RESOURCES</div>
   <h2>文档与示例</h2>
-  <div class="links"><a href="https://github.com/PythonnotJava/Candle/blob/main/spec/PARALLEL_1.md">并行与信号 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="https://github.com/PythonnotJava/Candle/blob/main/examples/async_await.candle">异步编程 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="https://github.com/PythonnotJava/Candle/blob/main/lib/panum/README.md">Panum 数值计算 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="https://github.com/PythonnotJava/Candle/blob/main/spec/MCP.md">MCP 工具服务 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="https://github.com/PythonnotJava/Candle/tree/main/lib">标准库 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="https://github.com/PythonnotJava/Candle/tree/main/examples">示例源码 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div>
+  <p>查阅 43 个关键字，或从 28 个带实测输出的案例开始学习。</p>
+  <div class="links"><a href="docs/">中文手册 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="docs/#keywords">关键字索引 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="docs/#catalog">在线示例库 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="docs/#signals">并行与信号 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="docs/#future">异步编程 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="docs/#mcp">MCP 工具服务 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="docs/#matrix">Panum 数值计算 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="https://github.com/PythonnotJava/Candle/tree/main/lib">标准库源码 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="https://github.com/PythonnotJava/Candle/tree/main/examples">更多示例 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div>
 </section>
 </main>
 <footer><div class="wrap"><a class="brand" href="#home"><img width="42" height="42" alt="" src="images/candle.png">Candle</a><a href="https://github.com/PythonnotJava/Candle/releases/tag/v0.1.0">v0.1.0</a><a href="https://github.com/PythonnotJava/Candle/issues">反馈问题 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="#home">回到顶部 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg></a></div></footer>

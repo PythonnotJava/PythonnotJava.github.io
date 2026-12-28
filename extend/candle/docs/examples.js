@@ -1,0 +1,333 @@
+// Examples verified with both backends of Candle 0.1.0.
+const examples = {
+  hello: {
+    "group": "入门",
+    "title": "第一个程序",
+    "desc": "从 main 开始，向终端打印一行文字。",
+    "note": "把代码保存成 hello.candle，在同一目录下执行运行命令。print 会输出一行，main 返回的 0 表示正常结束。",
+    "files": {
+      "hello.candle": "int main() {\n    print(\"Hello, Candle!\");\n    return 0;\n}"
+    },
+    "out": "Hello, Candle!"
+  },
+  variables: {
+    "group": "入门",
+    "title": "常量与变量",
+    "desc": "把天数换算成小时，区分三种绑定。",
+    "note": "hours 是编译期常量。days 的类型由 2 推断，可以继续累加。total 在运行时算出，使用 final 后只能赋值一次。",
+    "files": {
+      "variables.candle": "int main() {\n    const int hours = 24;\n    alias days = 2;\n    days += 1;\n    final int total = hours * days;\n    print(total);\n    return 0;\n}"
+    },
+    "out": "72"
+  },
+  logic: {
+    "group": "入门",
+    "title": "布尔值与分支",
+    "desc": "判断任务是否可以开始。",
+    "note": "&& 要求两个条件都满足。!paused 会将 false 取反，因此程序走进第一个分支。把 paused 改成 true 就会输出 wait。",
+    "files": {
+      "logic.candle": "int main() {\n    bool ready = true;\n    bool paused = false;\n    if (ready && !paused) {\n        print(\"go\");\n    } else {\n        print(\"wait\");\n    }\n    return 0;\n}"
+    },
+    "out": "go"
+  },
+  nullable: {
+    "group": "入门",
+    "title": "空值与默认值",
+    "desc": "用 ?? 处理暂时缺失的昵称。",
+    "note": "String? 允许 null。只有左边为空时才计算 ?? 右侧的表达式。空字符串仍是一个值，不会触发默认值。",
+    "files": {
+      "nullable.candle": "int main() {\n    String? nickname = null;\n    print(nickname ?? \"guest\");\n    nickname = \"Candle\";\n    print(nickname ?? \"guest\");\n    return 0;\n}"
+    },
+    "out": "guest\nCandle"
+  },
+  cast: {
+    "group": "入门",
+    "title": "从 Object 取出具体类型",
+    "desc": "把同一行里的数字和文字恢复为不同类型。",
+    "note": "用 assert 声明预期类型。取到的值实际是字符串时，改写为 assert int 不会将文字解析成数字。",
+    "files": {
+      "cast.candle": "int main() {\n    List<Object> row = [21, \"Candle\"];\n    int count = row[0] assert int;\n    String name = row[1] assert String;\n    print(count * 2);\n    print(name);\n    return 0;\n}"
+    },
+    "out": "42\nCandle"
+  },
+  operators: {
+    "group": "入门",
+    "title": "幂、整除与余数",
+    "desc": "试一试右结合的幂运算和负数整除。",
+    "note": "2 ** 3 ** 2 先算 3 的平方。~/ 的结果向下取整，所以 -7 ~/ 2 等于 -4。% 可以用来检测一个数能否被整除。",
+    "files": {
+      "operators.candle": "int main() {\n    print(2 ** 3 ** 2);\n    print(7 ~/ 2);\n    print(-7 ~/ 2);\n    print(7 % 2);\n    return 0;\n}"
+    },
+    "out": "512\n3\n-4\n1"
+  },
+  loops: {
+    "group": "流程控制",
+    "title": "提前退出循环",
+    "desc": "遇到 6 停止，跳过前面的偶数。",
+    "note": "break 会结束当前循环。continue 会跳过本轮余下代码，转入更新表达式。本例只累加了 1、3 和 5。",
+    "files": {
+      "loops.candle": "int main() {\n    int total = 0;\n    for (int i = 1; i <= 10; i++) {\n        if (i == 6) { break; }\n        if (i % 2 == 0) { continue; }\n        total += i;\n    }\n    print(total);\n    return 0;\n}"
+    },
+    "out": "9"
+  },
+  iterate: {
+    "group": "流程控制",
+    "title": "逐项访问列表",
+    "desc": "在不手写下标的情况下遍历列表。",
+    "note": "in 左侧声明每次迭代使用的变量，右侧给出可迭代的数据。列表没有元素时循环体不会执行。",
+    "files": {
+      "iterate.candle": "int main() {\n    List<int> scores = [9, 12, 21];\n    int total = 0;\n    for (int score in scores) {\n        total += score;\n    }\n    print(total);\n    return 0;\n}"
+    },
+    "out": "42"
+  },
+  countdown: {
+    "group": "流程控制",
+    "title": "按条件倒计时",
+    "desc": "只要剩余次数大于零就重复执行。",
+    "note": "when 在进入每一轮之前求值。循环体必须让条件有机会变为 false，也可以用 break 主动退出。",
+    "files": {
+      "countdown.candle": "int main() {\n    int left = 3;\n    when (left > 0) {\n        print(left);\n        left--;\n    }\n    print(\"Go!\");\n    return 0;\n}"
+    },
+    "out": "3\n2\n1\nGo!"
+  },
+  errors: {
+    "group": "流程控制",
+    "title": "抛出错误与清理",
+    "desc": "捕获负数输入，结束时执行清理。",
+    "note": "check 在输入非法时抛出字符串。catch 接收被抛出的值，final 块在离开 try 结构时执行，适合释放资源。",
+    "files": {
+      "errors.candle": "int check(int n) {\n    if (n < 0) { throw \"negative\"; }\n    return n;\n}\n\nint main() {\n    try {\n        print(check(-1));\n    } catch (error) {\n        print(error);\n    } final {\n        print(\"done\");\n    }\n    return 0;\n}"
+    },
+    "out": "negative\ndone"
+  },
+  named: {
+    "group": "函数与模块",
+    "title": "必填参数和默认值",
+    "desc": "通过参数名传入数量，也可以指定单价。",
+    "note": "花括号内声明命名参数。第一个调用省略 unit，使用默认值 5。第二个调用传入 7。省略 count 会在检查阶段报错。",
+    "files": {
+      "named.candle": "int price({required int count, int unit = 5}) {\n    return count * unit;\n}\n\nint main() {\n    print(price(count: 3));\n    print(price(count: 3, unit: 7));\n    return 0;\n}"
+    },
+    "out": "15\n21"
+  },
+  callbacks: {
+    "group": "函数与模块",
+    "title": "把函数作为参数",
+    "desc": "声明函数类型，传入一个匿名函数。",
+    "note": "int Function(int) 从左到右分别说明返回类型和参数类型。Transform 是这个类型的别名。lambda 表达式把参数乘以 3。",
+    "files": {
+      "callbacks.candle": "typedef Transform = int Function(int);\n\nint apply(Transform transform, int value) {\n    return transform(value);\n}\n\nint main() {\n    Transform triple = lambda (int n) => n * 3;\n    print(apply(triple, 14));\n    return 0;\n}"
+    },
+    "out": "42"
+  },
+  modules: {
+    "group": "函数与模块",
+    "title": "导出与排除名称",
+    "desc": "用两个文件定义模块的公开接口。",
+    "note": "将两个文件放在同一目录。numbers 导出两个函数，入口通过 except 排除 cube，所以可以直接调用 square。本版本的别名导入与名称筛选需分开使用。",
+    "files": {
+      "modules.candle": "import numbers except cube;\n\nint main() {\n    print(square(6));\n    return 0;\n}",
+      "numbers.candle": "export {square, cube};\n\nint square(int n) => n * n;\nint cube(int n) => n * n * n;"
+    },
+    "out": "36"
+  },
+  namespace: {
+    "group": "函数与模块",
+    "title": "给模块起别名",
+    "desc": "通过 math.square 明确函数来自哪个模块。",
+    "note": "把两个文件放在同一目录。使用 alias 后，以别名限定模块中的名称。0.1.0 不支持在同一条别名导入中再写 export 或 except。",
+    "files": {
+      "namespace.candle": "import numbers alias math;\n\nint main() {\n    print(math.square(6));\n    return 0;\n}",
+      "numbers.candle": "export {square, cube};\n\nint square(int n) => n * n;\nint cube(int n) => n * n * n;"
+    },
+    "out": "36"
+  },
+  docs: {
+    "group": "函数与模块",
+    "title": "读取文档注释",
+    "desc": "用 docOf 读取紧贴函数的三斜线注释。",
+    "note": "在声明前用连续的 /// 写说明。docOf(add) 读取声明上的文档，传入的是符号 add，写成 add(20, 22) 则会调用函数。",
+    "files": {
+      "docs.candle": "/// 计算两个整数的和。\nint add(int a, int b) => a + b;\n\nint main() {\n    print(docOf(add));\n    print(add(20, 22));\n    return 0;\n}"
+    },
+    "out": "计算两个整数的和。\n42"
+  },
+  counter: {
+    "group": "类型与对象",
+    "title": "构造对象与封装",
+    "desc": "在类内部保存计数，通过公开方法修改。",
+    "note": "构造函数 Counter(this.value) 把实参写入实例字段。private 字段由类内部维护，调用方通过 next() 获取递增结果。",
+    "files": {
+      "counter.candle": "class Counter {\n    private int value;\n    public Counter(this.value);\n\n    public int next() {\n        this.value++;\n        return this.value;\n    }\n}\n\nint main() {\n    Counter counter = Counter(40);\n    print(counter.next());\n    print(counter.next());\n    return 0;\n}"
+    },
+    "out": "41\n42"
+  },
+  shared: {
+    "group": "类型与对象",
+    "title": "共享类成员",
+    "desc": "在同一个类上维护连续的票号。",
+    "note": "直接用类名访问静态字段和方法。此例顺序执行，多个并行任务同时更新同一计数器时需要同步。",
+    "files": {
+      "shared.candle": "class Ticket {\n    static int issued = 0;\n\n    static int issue() {\n        Ticket.issued++;\n        return Ticket.issued;\n    }\n}\n\nint main() {\n    print(Ticket.issue());\n    print(Ticket.issue());\n    return 0;\n}"
+    },
+    "out": "1\n2"
+  },
+  inheritance: {
+    "group": "类型与对象",
+    "title": "继承与接口",
+    "desc": "继承父类行为，并通过接口调用。",
+    "note": "Dog 只继承一个父类 Animal，并实现 Speaker 接口。@override 标记对父类方法的重写。super.speak() 先取得父类的问候语。",
+    "files": {
+      "inheritance.candle": "ellipsis class Speaker {\n    String speak();\n}\n\nclass Animal {\n    String speak() => \"Hello\";\n}\n\nclass Dog inherit Animal implement Speaker {\n    @override\n    String speak() => super.speak() + \" Woof!\";\n}\n\nint main() {\n    Speaker speaker = Dog();\n    print(speaker.speak());\n    return 0;\n}"
+    },
+    "out": "Hello Woof!"
+  },
+  extension: {
+    "group": "类型与对象",
+    "title": "给已有类型添加方法",
+    "desc": "在 int 上添加计算平方的方法。",
+    "note": "reflect 允许添加方法和计算属性，不改变对象的字段布局。已有成员优先，不能用这种写法替换原方法。",
+    "files": {
+      "extension.candle": "reflect int {\n    int square() => this * this;\n}\n\nint main() {\n    int side = 7;\n    print(side.square());\n    return 0;\n}"
+    },
+    "out": "49"
+  },
+  generic: {
+    "group": "类型与对象",
+    "title": "泛型容器",
+    "desc": "用类型参数保存一个具体类型的值。",
+    "note": "Box<T> 中 T 代表实例化时传入的类型。Box<int> 的 value 就是 int，也可以把两个 int 都改为 String 并传入一个字符串。",
+    "files": {
+      "generic.candle": "class Box<T> {\n    final T value;\n    Box(this.value);\n}\n\nint main() {\n    Box<int> number = Box<int>(42);\n    print(number.value);\n    return 0;\n}"
+    },
+    "out": "42"
+  },
+  generator: {
+    "group": "异步与并行",
+    "title": "同步生成器",
+    "desc": "按需产生小于上限的奇数。",
+    "note": "sync* 声明同步生成器，返回 Iterable<int>。每次 yield 交出一个值，下一次迭代时从暂停处继续。",
+    "files": {
+      "generator.candle": "Iterable<int> odds(int limit) sync* {\n    for (int i = 1; i < limit; i += 2) {\n        yield i;\n    }\n}\n\nint main() {\n    for (int value in odds(6)) {\n        print(value);\n    }\n    return 0;\n}"
+    },
+    "out": "1\n3\n5"
+  },
+  future: {
+    "group": "异步与并行",
+    "title": "等待异步结果",
+    "desc": "用 Future 表示稍后完成的计算。",
+    "note": "调用 answer() 得到 Future<int>。await 暂停当前异步函数，完成后取得 int。等待计时器不需要自己编写轮询循环。",
+    "files": {
+      "future.candle": "Future<int> answer() async {\n    await Future.delayed(\n        Duration(milliseconds: 20)\n    );\n    return 42;\n}\n\nFuture<int> main() async {\n    int value = await answer();\n    print(value);\n    return 0;\n}"
+    },
+    "out": "42"
+  },
+  stream: {
+    "group": "异步与并行",
+    "title": "逐条消费异步流",
+    "desc": "两次推送之间有等待，接收端按顺序求和。",
+    "note": "async* 返回 Stream<int>，每次 yield 发出一个事件。await for 会等到有事件时才执行循环体，流结束后才打印总和。",
+    "files": {
+      "stream.candle": "Stream<int> samples() async* {\n    yield 20;\n    await Future.delayed(Duration(milliseconds: 5));\n    yield 22;\n}\n\nFuture<int> main() async {\n    int total = 0;\n    await for (int n in samples()) {\n        total += n;\n    }\n    print(total);\n    return 0;\n}"
+    },
+    "out": "42"
+  },
+  sections: {
+    "group": "异步与并行",
+    "title": "独立任务并行执行",
+    "desc": "启动两个互不依赖的任务，等它们完成。",
+    "note": "section 表示一个任务。A 与 B 的先后顺序不固定，joined 总在两者之后。要观察多核执行，请使用原生 Release 模式。",
+    "files": {
+      "sections.candle": "int main() {\n    parallel {\n        section { print(\"A\"); }\n        section { print(\"B\"); }\n    }\n    print(\"joined\");\n    return 0;\n}"
+    },
+    "out": "A\nB\njoined"
+  },
+  signals: {
+    "group": "异步与并行",
+    "title": "用信号协调任务",
+    "desc": "准备好数据后立即放行消费者。",
+    "note": "signal(ready) 的块成功结束后，等待 ready 的 section 就可执行。ready 一定最先输出，producer 和 consumer 的相对顺序未指定。",
+    "files": {
+      "signals.candle": "int main() {\n    parallel {\n        section {\n            signal(ready) { print(\"ready\"); }\n            print(\"producer\");\n        }\n        delay(ready) section {\n            print(\"consumer\");\n        }\n    }\n    return 0;\n}"
+    },
+    "out": "ready\nproducer\nconsumer"
+  },
+  reduction: {
+    "group": "异步与并行",
+    "title": "并行求和",
+    "desc": "使用 parallel for 计算 1 到 100 的和。",
+    "note": "编译器能识别这种 sum += i 的归约写法，合并各部分的结果。不要据此假设任意共享对象的修改都是线程安全的。",
+    "files": {
+      "reduction.candle": "int main() {\n    int sum = 0;\n    parallel for (int i = 1; i <= 100; i++) {\n        sum += i;\n    }\n    print(sum);\n    return 0;\n}"
+    },
+    "out": "5050"
+  },
+  matrix: {
+    "group": "标准库与工具",
+    "title": "Panum 矩阵乘法",
+    "desc": "把一维数据变为矩阵，再与转置相乘。",
+    "note": "两行分别为 [1, 2, 3] 和 [4, 5, 6]。第 1 行与第 2 行的点积是 4 + 10 + 18 = 32。get 的下标从 0 开始。",
+    "files": {
+      "matrix.candle": "import panum.linalg_bootstrap;\n\nint main() {\n    Array<double> x = Array<double>.arange(\n        1.0, 7.0, 1.0\n    );\n    Array<double> a = x.reshape([2, 3]);\n    Array<double> g = LinAlg.matmul(\n        a, a.transpose()\n    );\n    print(g.get([0, 1]));\n    return 0;\n}"
+    },
+    "out": "32"
+  },
+  mcp: {
+    "group": "标准库与工具",
+    "title": "注册 MCP 工具",
+    "desc": "把带有文档注释的顶层函数公开为 add 工具。",
+    "note": "以 stdio 模式运行后，进程会等待客户端消息。将下方单行 JSON-RPC 请求粘贴到标准输入，查看返回的 structuredContent。普通运行模式才需要 main 入口。",
+    "files": {
+      "mcp.candle": "/// 计算两个整数的和。\n/// @param a 第一个整数\n/// @param b 第二个整数\n/// @return 两数之和\n@register(timeout: 1000)\nint add(int a, int b) => a + b;"
+    },
+    "out": "{\"id\":1,\"jsonrpc\":\"2.0\",\"result\":{\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"mcp\",\"version\":\"0.1.0\"}},\"content\":[{\"text\":\"42\",\"type\":\"text\"}],\"isError\":false,\"resultType\":\"complete\",\"structuredContent\":42}}",
+    "request": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{}},\"name\":\"add\",\"arguments\":{\"a\":20,\"b\":22}}}"
+  },
+};
+
+// [example, meaning, syntax, usage, ...additional examples]
+const keywords = {
+  "alias": ["variables","推断变量类型或给模块取别名","alias days = 2;","根据初始值推断类型，后续赋值仍须符合该类型。放在 import 后可以为模块取别名。","namespace"],
+  "assert": ["cast","断言表达式的类型","int count = row[0] assert int;","把静态类型较宽的值作为指定类型使用。实际类型不兼容时会报错。它不用于检查布尔条件。"],
+  "async": ["future","声明异步函数或异步生成器","Future<int> answer() async { … }","放在参数列表之后。普通 async 函数用 Future 交付单个结果，async* 通过 Stream 连续发出事件。","stream"],
+  "await": ["future","等待异步结果","int value = await answer();","在异步函数中等待 Future 完成，错误可以在等待处用 try 和 catch 处理。用 await for 逐项消费异步流。","stream"],
+  "break": ["loops","结束当前循环","if (i == 6) { break; }","跳到最内层循环之后。如果只想跳过当前一次迭代，用 continue。"],
+  "catch": ["errors","捕获异常","catch (error) { print(error); }","紧跟 try 代码块，括号内的变量接收异常。也可以用 catch (类型 变量名) 匹配具体异常类型。"],
+  "class": ["counter","声明类","class Counter { … }","把字段、构造函数和方法组织到一种类型中。使用类名和圆括号创建实例。类名后还可加类型参数。","generic"],
+  "const": ["variables","声明编译期常量","const int hours = 24;","初始化表达式必须能在编译时确定。只有运行时才能得到的值，可以使用 final。"],
+  "continue": ["loops","跳到下一次迭代","if (i % 2 == 0) { continue; }","跳过本轮余下代码。普通 for 会先执行更新表达式，when 则重新判断条件。","countdown"],
+  "delay": ["signals","等待信号再执行任务","delay(ready) section { … }","放在 section 之前，括号里写要等待的信号名。这里等待的是依赖条件，与计时器的延时不同。"],
+  "ellipsis": ["inheritance","声明只给出签名的接口","ellipsis class Speaker { String speak(); }","接口描述调用方可以使用的方法。具体类通过 implement 提供方法体，再把实例作为接口类型传递。"],
+  "else": ["logic","指定条件不满足时的分支","if (ready) { … } else { … }","前面的 if 条件为 false 时才执行。多个条件可以用 else if 串联。"],
+  "except": ["modules","排除模块中的名称","import numbers except cube;","导入模块的其他公开名称，排除 cube。也可用 export {} except 名称; 从导出列表中排除成员。"],
+  "export": ["modules","声明模块公开的名称","export {square, cube};","写在模块顶层，列出外部可以导入的名称。import numbers export square; 则只引入 square。"],
+  "false": ["logic","布尔假值","bool paused = false;","用于条件、标志和逻辑表达式。!false 的结果为 true。"],
+  "final": ["variables","只赋值一次或执行收尾代码","final int total = hours * days;","修饰变量时，只能赋值一次。final class 限制继承。跟在 try 或 catch 之后的 final 块用于清理。","errors"],
+  "for": ["iterate","执行计数循环或遍历集合","for (int score in scores) { … }","使用 in 顺序访问元素。需要控制下标时写 for (初始化; 条件; 更新)。适合拆分的循环可使用 parallel for。","loops","reduction"],
+  "Function": ["callbacks","表示函数类型","int Function(int)","第一个 int 表示返回类型，括号中是参数类型。Function 区分大小写，可以用来声明参数、字段或类型别名。"],
+  "if": ["logic","按条件执行代码","if (ready && !paused) { … }","圆括号内填写布尔条件，条件为 true 时执行紧随其后的代码块。"],
+  "implement": ["inheritance","实现接口","class Dog inherit Animal implement Speaker { … }","在类名或父类之后写出接口。一个类可以实现多个接口，多个接口名之间用逗号隔开。"],
+  "import": ["modules","导入其他模块","import numbers;","在文件顶层写模块路径，省略 .candle 后缀。可导入同目录模块，也可通过点分路径使用标准库。","namespace","matrix"],
+  "in": ["iterate","指定遍历的数据源","for (int score in scores) { … }","位于循环变量和可迭代表达式之间。也可用在 await for 中逐条接收异步事件。","stream"],
+  "inherit": ["inheritance","指定一个父类","class Dog inherit Animal { … }","类只能直接继承一个父类。派生类可以通过 super 调用父类实现，并用 @override 标记重写的方法。"],
+  "lambda": ["callbacks","创建匿名函数","lambda (int n) => n * 3","适合把一段计算作为值传递。只有一个表达式时用 =>，也可写带 return 的语句块。"],
+  "null": ["nullable","表示没有值","String? nickname = null;","类型后加 ? 表示允许空值。用 ?? 提供默认值，避免在空值上直接访问成员。"],
+  "parallel": ["sections","并行执行任务或循环","parallel { section { … } section { … } }","用 section 划分工作，离开 parallel 块前会等待所有任务完成。规则的迭代计算可以使用 parallel for。","signals","reduction"],
+  "private": ["counter","限制类成员的可见性","private int value;","将字段或方法留给类内使用，外部通过公开方法操作对象。也可以限制构造函数的可见性。"],
+  "public": ["counter","公开类成员","public int next() { … }","显式允许外部访问成员。在当前版本中，未标为 private 的普通类成员默认公开。"],
+  "reflect": ["extension","给已有类型扩展方法","reflect int { int square() => this * this; }","可以添加方法和计算属性，不能添加存储字段。this 指向接收调用的具体值。"],
+  "required": ["named","标记必填参数","int price({required int count, int unit = 5})","调用方必须为 count 提供值。调用时写 price(count: 3)，无需重复 required。"],
+  "return": ["named","结束函数并返回结果","return count * unit;","执行到这里就离开函数，表达式需匹配返回类型。void 函数可用 return; 提前返回。","hello"],
+  "section": ["sections","声明一个并行任务","section { print(\"A\"); }","放在 parallel 块中。独立任务的相对完成顺序不固定，有依赖关系时使用 signal 和 delay。","signals"],
+  "signal": ["signals","在任务中发布信号","signal(ready) { print(\"ready\"); }","信号块成功执行完毕才放行等待同名信号的任务，生产者不必先结束整个 section。"],
+  "static": ["shared","声明类级别的字段或方法","static int issued = 0;","通过类名访问，不需要创建对象。静态方法不持有当前实例，不能直接使用 this。"],
+  "super": ["inheritance","访问父类实现","super.speak()","方法被重写后，仍可在子类中调用父类版本。在构造函数初始化列表里可用 : super(参数) 调用父类构造函数。"],
+  "sync": ["generator","声明同步生成器","Iterable<int> odds(int limit) sync* { … }","与星号一起使用。生成器通过 yield 逐个提供元素，调用方可以用 for … in 消费。"],
+  "this": ["counter","引用当前实例","Counter(this.value);","在实例方法里用 this.value 访问当前对象的字段。在构造参数中，this.value 会将参数直接写入同名字段。"],
+  "throw": ["errors","抛出异常","throw \"negative\";","立即中断当前执行路径，转入匹配的异常处理器。可以抛出字符串，也可以抛出错误对象。"],
+  "true": ["logic","布尔真值","bool ready = true;","与 false 一起构成 bool 类型的两个值。if 和 when 在条件为 true 时进入代码块。","countdown"],
+  "try": ["errors","为可能失败的代码设置处理范围","try { … } catch (error) { … } final { … }","把可能抛出异常的操作放进 try。catch 处理异常，final 负责离开该结构时的清理。"],
+  "typedef": ["callbacks","为类型声明别名","typedef Transform = int Function(int);","为复杂类型取一个可复用的名称。右侧可以是函数类型，也可以是 List<int> 等普通类型。"],
+  "when": ["countdown","在条件保持为真时循环","when (left > 0) { left--; }","先判断再执行，每次迭代前都会重新判断。如果第一次就不成立，循环体不会执行。"],
+  "yield": ["generator","交出一个生成器元素","yield i;","在 sync* 或 async* 中发出当前元素，并保留继续生成的能力。需要结束整个函数时使用 return。","stream"],
+};

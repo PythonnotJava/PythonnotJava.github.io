@@ -193,3 +193,4 @@ body:has(dialog[open]){overflow:hidden}
   :root{scroll-behavior:auto}
   *{transition:none!important}
 }
+.repo-link{display:inline-flex;align-items:center;gap:8px;margin-top:15px;color:#ffbe8e;font:600 15px "Segoe UI",sans-serif}.repo-link:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
