@@ -272,16 +272,141 @@ const examples = {
     },
     "out": "32"
   },
-  mcp: {
-    "group": "标准库与工具",
-    "title": "注册 MCP 工具",
-    "desc": "把带有文档注释的顶层函数公开为 add 工具。",
-    "note": "以 stdio 模式运行后，进程会等待客户端消息。将下方单行 JSON-RPC 请求粘贴到标准输入，查看返回的 structuredContent。普通运行模式才需要 main 入口。",
+  "mcp": {
+    "group": "MCP 工具",
+    "title": "函数注册为 MCP 工具",
+    "desc": "模型上下文协议（MCP）让 AI 客户端可以发现工具、查看参数并请求执行。给 Candle 顶层函数写好文档并加上 @register()，就可以用同一份源码启动工具服务。",
+    "note": "客户端用 tools/list 发现 add。函数的两个 int 参数对应必填整数 a 和 b，返回类型 int 对应整数输出。tools/call 传入 20 和 22 后，result.structuredContent 是数字 42。",
+    "intro": "把代码保存为 mcp.candle。这个工具无需导入库或编写 main()。不指定 name 时沿用函数名，timeout 以毫秒为单位。",
     "files": {
       "mcp.candle": "/// 计算两个整数的和。\n/// @param a 第一个整数\n/// @param b 第二个整数\n/// @return 两数之和\n@register(timeout: 1000)\nint add(int a, int b) => a + b;"
     },
-    "out": "{\"id\":1,\"jsonrpc\":\"2.0\",\"result\":{\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"mcp\",\"version\":\"0.1.0\"}},\"content\":[{\"text\":\"42\",\"type\":\"text\"}],\"isError\":false,\"resultType\":\"complete\",\"structuredContent\":42}}",
-    "request": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{}},\"name\":\"add\",\"arguments\":{\"a\":20,\"b\":22}}}"
+    "out": "{\"id\":2,\"jsonrpc\":\"2.0\",\"result\":{\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"mcp\",\"version\":\"0.1.0\"}},\"content\":[{\"text\":\"42\",\"type\":\"text\"}],\"isError\":false,\"resultType\":\"complete\",\"structuredContent\":42}}",
+    "request": "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{}},\"name\":\"add\",\"arguments\":{\"a\":20,\"b\":22}}}",
+    "discovery": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+    "tool": {
+      "description": "计算两个整数的和。",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "a": {
+            "description": "第一个整数",
+            "type": "integer"
+          },
+          "b": {
+            "description": "第二个整数",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "a",
+          "b"
+        ],
+        "type": "object"
+      },
+      "name": "add",
+      "outputSchema": {
+        "description": "两数之和",
+        "type": "integer"
+      }
+    },
+    "invalid": "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{}},\"name\":\"add\",\"arguments\":{}}}",
+    "error": "Missing arguments.a"
+  },
+  "mcp-wrapper": {
+    "group": "MCP 工具",
+    "title": "包装已有的订单函数",
+    "desc": "已有业务函数可以继续供本地程序调用。用 @registerWrapper 注册一个转发函数，就能继承原函数的说明、参数文档和返回值文档。",
+    "note": "每件商品 250 分，3 件合计 750 分。本地 main 调用 subtotal，MCP 客户端调用 order_total。工具清单只列出 order_total，不会把 subtotal 和 main 一起公开。",
+    "intro": "把代码保存为 mcp-wrapper.candle。包装函数按原顺序转发全部参数，参数名、类型和返回类型都要匹配。若还要换算单位或添加逻辑，改用 @register 并写明新的行为。",
+    "files": {
+      "mcp-wrapper.candle": "/// 计算订单小计，金额以分为单位。\n/// @param price 单价，单位为分\n/// @param count 购买数量\n/// @return 小计，单位为分\nint subtotal(int price, int count) => price * count;\n\n@registerWrapper(name: \"order_total\", timeout: 2000)\nint orderTotal(int price, int count) => subtotal(price, count);\n\nint main() {\n    print(subtotal(250, 3));\n    return 0;\n}"
+    },
+    "out": "{\"id\":2,\"jsonrpc\":\"2.0\",\"result\":{\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"mcp-wrapper\",\"version\":\"0.1.0\"}},\"content\":[{\"text\":\"750\",\"type\":\"text\"}],\"isError\":false,\"resultType\":\"complete\",\"structuredContent\":750}}",
+    "request": "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{}},\"name\":\"order_total\",\"arguments\":{\"price\":250,\"count\":3}}}",
+    "discovery": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+    "tool": {
+      "description": "计算订单小计，金额以分为单位。",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "description": "购买数量",
+            "type": "integer"
+          },
+          "price": {
+            "description": "单价，单位为分",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "price",
+          "count"
+        ],
+        "type": "object"
+      },
+      "name": "order_total",
+      "outputSchema": {
+        "description": "小计，单位为分",
+        "type": "integer"
+      }
+    },
+    "invalid": "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{}},\"name\":\"order_total\",\"arguments\":{}}}",
+    "error": "Missing arguments.price"
+  },
+  "mcp-parallel": {
+    "group": "MCP 工具",
+    "title": "并行统计与结构化返回",
+    "desc": "一个工具也能调用并行标准库。客户端传入一组整数，工具返回带有 count 和 sumSquares 两个字段的对象。",
+    "note": "3、4、12 的平方和是 9 + 16 + 144 = 169。返回值 Summary 的两个公开字段会出现在 outputSchema 里。客户端直接读取 result.structuredContent.sumSquares 即可，不用从文字里提取数字。",
+    "intro": "把代码保存为 mcp-parallel.candle。0.1.0 原生后端的 parallel for 不能直接捕获外层列表。这里用局部函数 square 读取列表，再由 Parallel.sumInt 对下标区间 [0, count) 求和。实际并行度由运行时决定。",
+    "files": {
+      "mcp-parallel.candle": "final class Summary {\n    /// 读数个数\n    final int count;\n    /// 所有读数的平方和\n    final int sumSquares;\n    Summary(this.count, this.sumSquares);\n}\n\n/// 统计整数读数的个数和平方和。\n/// @param values 要分析的整数列表\n/// @return 读数个数和平方和\n@register(name: \"summarize\", timeout: 5000)\nSummary summarize(List<int> values) {\n    int count = values.length;\n    int square(int i) {\n        int value = values[i];\n        return value * value;\n    }\n    int total = Parallel.sumInt(0, count, square);\n    return Summary(count, total);\n}"
+    },
+    "out": "{\"id\":2,\"jsonrpc\":\"2.0\",\"result\":{\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"mcp-parallel\",\"version\":\"0.1.0\"}},\"content\":[{\"text\":\"{\\\"count\\\":3,\\\"sumSquares\\\":169}\",\"type\":\"text\"}],\"isError\":false,\"resultType\":\"complete\",\"structuredContent\":{\"count\":3,\"sumSquares\":169}}}",
+    "request": "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{}},\"name\":\"summarize\",\"arguments\":{\"values\":[3,4,12]}}}",
+    "discovery": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
+    "tool": {
+      "description": "统计整数读数的个数和平方和。",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "values": {
+            "description": "要分析的整数列表",
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "values"
+        ],
+        "type": "object"
+      },
+      "name": "summarize",
+      "outputSchema": {
+        "additionalProperties": false,
+        "description": "读数个数和平方和",
+        "properties": {
+          "count": {
+            "description": "读数个数",
+            "type": "integer"
+          },
+          "sumSquares": {
+            "description": "所有读数的平方和",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "count",
+          "sumSquares"
+        ],
+        "type": "object"
+      }
+    },
+    "invalid": "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{}},\"name\":\"summarize\",\"arguments\":{}}}",
+    "error": "Missing arguments.values"
   },
 };
 

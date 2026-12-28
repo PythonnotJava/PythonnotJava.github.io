@@ -39,7 +39,7 @@ function renderNav() {
     keys.sort((a,b)=>Number(matches(b,q))-Number(matches(a,q)));
     const demos = exampleIds.filter(id=>{
       const data=examples[id];
-      return matches([id,data.group,data.title,data.note,data.desc,...Object.values(data.files)].join(" "),q);
+      return matches([id,data.group,data.title,data.note,data.desc,data.intro,...Object.values(data.files)].join(" "),q);
     });
     if (keys.length) html += navSection("关键字 · "+keys.length, keys.map(k=>link(k,'<code>'+k+'</code> '+keywords[k][1],"match")).join(""));
     if (demos.length) html += navSection("示例 · "+demos.length, demos.map(id=>link(id,examples[id].title)).join(""));
@@ -98,7 +98,7 @@ function output(id) {
   return '<section class="result"><h3><i></i>'+prefix+'</h3><pre tabindex="0"><samp>'+esc(value)+'</samp></pre></section>';
 }
 function command(id, native) {
-  const mcp = id==="mcp" ? " --mcp --transport stdio" : "";
+  const mcp = examples[id].tool ? " --mcp --transport stdio" : "";
   return "candlec run "+id+".candle"+(native?" --release":" --backend interpreter")+mcp;
 }
 function pager(seq, id) {
@@ -115,6 +115,77 @@ function indices(which) {
   else for (const g of groups) text+='<h2>'+g+'</h2><div class="tiles">'+exampleIds.filter(k=>examples[k].group===g).map(topicLink).join("")+'</div>';
   return [title,text];
 }
+function mcpIntro(id,ex) {
+  const pages=[
+    ["mcp","直接注册"],["mcp-wrapper","复用函数"],["mcp-parallel","并行统计"]
+  ];
+  const nav='<div class="mcp-pages" role="navigation" aria-label="MCP 教程">'+
+    pages.map(([key,label])=>link(key,label)).join("")+'</div>';
+  const use=id==="mcp" ? '<p>在普通 Candle 程序里，仍然可以写 <code>add(20, 22)</code>。传入 <code>--mcp</code> 时，Candle 用函数签名生成工具接口，用 <code>///</code>、<code>@param</code> 和 <code>@return</code> 填写说明，并负责收发 JSON-RPC 消息。</p>' : "";
+  return nav+use+'<h2>1. 写下函数</h2><p>'+esc(ex.intro)+'</p>';
+}
+
+function httpExample(id,ex) {
+  const server=id+"-server.exe";
+  const address=" --transport http --host 127.0.0.1 --port 8080";
+  const launch="candlec run "+id+".candle --backend interpreter --mcp"+address;
+  const build="candlec build "+id+".candle --release --mcp -o "+server+"\n.\\"+server+address;
+  const request=[
+    "$headers = @{",
+    '    Accept = "application/json, text/event-stream"',
+    '    "MCP-Protocol-Version" = "2026-07-28"',
+    '    "Mcp-Method" = "tools/call"',
+    '    "Mcp-Name" = "'+ex.tool.name+'"',
+    '}',
+    "$body = '"+ex.request+"'",
+    "$url = 'http://127.0.0.1:8080/mcp'",
+    '$r = Invoke-RestMethod -Uri $url -Method Post -Headers $headers -ContentType application/json -Body $body',
+    '$r.result.structuredContent'
+  ].join("\n");
+  return '<details class="mcp-detail"><summary>通过 HTTP 调用，或编译为独立服务</summary>'+
+    '<p>在本机的第一个 PowerShell 窗口选择一种启动方式。以下命令都监听回环地址，端口占用时可统一改成其他端口。</p>'+
+    '<h3>用解释器启动</h3>'+codeRow("http-launch",launch,"HTTP 启动命令")+
+    '<h3>编译后启动</h3>'+codeRow("http-build",build,"构建与启动命令")+
+    '<h3>在第二个窗口调用</h3><p>将下面的请求发送到 <code>POST /mcp</code>。请求头中的工具名、方法名须与 JSON 正文一致。</p>'+
+    codeRow("http-call",request,"PowerShell 请求")+
+    '<p>两种方式都返回上方示例中的结构化结果。测试完成后，在服务窗口按 Ctrl+C 停止。</p></details>';
+}
+
+function mcpLocal(ex) {
+  return '<h3 class="request">先试一次普通调用</h3>'+
+    codeRow("local-call","candlec run mcp-wrapper.candle --backend interpreter","普通运行命令")+
+    '<p class="hint">本地入口打印 750。下面加上 <code>--mcp</code> 后，Candle 跳过 main，改为等待客户端请求。</p>';
+}
+
+function mcpCall(id,ex) {
+  const result=JSON.parse(ex.out).result.structuredContent;
+  const tool=ex.tool;
+  const properties=tool.inputSchema.properties;
+  const fields=Object.entries(properties).map(([key,spec])=>{
+    const type=spec.type==="array" ? spec.items.type+"[]" : spec.type;
+    return '<dt><code>'+esc(key)+'</code></dt><dd>'+esc(spec.description)+' · '+esc(type)+(tool.inputSchema.required.includes(key)?" · 必填":"")+'</dd>';
+  }).join("");
+  const schema='<dl class="mcp-schema"><dt>工具名</dt><dd><code>'+esc(tool.name)+'</code> · '+esc(tool.description)+'</dd>'+
+    fields+'<dt>返回值</dt><dd>'+esc(tool.outputSchema.description)+' · '+esc(tool.outputSchema.type)+'</dd></dl>';
+  const listing='<details class="mcp-detail"><summary>查看 tools/list 返回的工具定义</summary><p>下面是实测响应中的 <code>result.tools[0]</code>。输入和输出的 JSON Schema 由 Candle 生成。</p><pre tabindex="0"><code>'+esc(JSON.stringify(tool,null,2))+'</code></pre></details>';
+  return '<p>启动后，终端会等待输入。依次复制下面两条请求，每条各占一行，粘贴到同一个终端后按回车。这里使用 Candle 0.1.0 支持的 MCP 2026-07-28 消息格式。</p>'+
+    '<h2>3. 发现工具</h2><p>发送 <code>tools/list</code>，查看客户端能发现哪些函数。</p>'+
+    codeRow("discovery",ex.discovery,"工具清单请求")+schema+listing+
+    '<h2>4. 调用 '+esc(tool.name)+'</h2><p>用 <code>tools/call</code> 指定工具名和参数。</p>'+
+    codeRow("request",ex.request,"调用请求")+
+    '<section class="result"><h3><i></i>实测结果 · result.structuredContent</h3><pre tabindex="0"><samp id="structured">'+esc(JSON.stringify(result,null,2))+'</samp></pre></section>'+
+    '<p>'+esc(ex.note)+'</p>'+
+    '<details class="mcp-detail"><summary>查看完整 JSON-RPC 响应</summary>'+output(id)+'</details>'+
+    '<details class="mcp-detail"><summary>漏传必填参数会怎样？</summary>'+
+    '<p>把 arguments 设为空对象，再发送一次。检查响应的 <code>result.isError</code>，这次它的值为 <code>true</code>。</p>'+
+    codeRow("bad-call",ex.invalid,"错误示例请求")+'<p>实测错误信息为 <code>'+esc(ex.error)+'</code>。</p></details>'+
+    httpExample(id,ex)+
+    '<h2>注册范围与限制</h2><p>0.1.0 只公开入口文件中显式注册的同步、非泛型顶层函数。类、实例方法和 main 不能直接注册。工具内部仍可以调用方法、使用并行库，或把数据类作为输入和输出。</p>'+
+    '<p>每个工具都需要非空说明。用 <code>@register()</code> 为工具编写文档，用 <code>@registerWrapper</code> 复用原函数的文档。超时按毫秒计算，传输方式和端口通过启动命令选择。</p>'+
+    '<a class="link" href="https://github.com/PythonnotJava/Candle/blob/v0.1.0/spec/MCP.md">查看类型映射、句柄、超时与取消 ↗</a>'+
+    '<h2>继续学习</h2><div class="tiles">'+exampleIds.filter(key=>key!==id && examples[key].tool).map(topicLink).join("")+'</div>';
+}
+
 function article() {
   const word = Object.hasOwn(keywords,active) ? keywords[active] : null;
   const id=word ? word[0] : active;
@@ -131,15 +202,17 @@ function article() {
     text+='<h1>'+title+'</h1>';
   }
   text+='<p class="summary">'+ex.desc+'</p>';
+  if (ex.tool) text+=mcpIntro(id,ex);
   if (id==="hello") text+='<p class="hint">还没有编译器？先<a href="../#start">安装 Windows SDK</a>，然后将下方代码保存为 <code>hello.candle</code>。</p>';
   if (Object.keys(ex.files).length>1) text+='<p class="hint">下载以下两个文件，放入同一目录。在第一个文件所在目录运行命令。</p>';
   text+=Object.entries(ex.files).map(([f,s],n)=>sourcePanel(f,s,n)).join("");
-  text+='<div class="run-header"><h2>在本地运行</h2><div class="modes" role="group" aria-label="选择运行后端"><button data-mode="native" aria-pressed="'+nativeMode+'">原生</button><button data-mode="interp" aria-pressed="'+(!nativeMode)+'">解释器</button></div></div>';
+  if (id==="mcp-wrapper") text+=mcpLocal();
+  if (ex.tool) text+='<p class="hint">保存后，在文件所在目录先检查工具声明。</p>'+codeRow("check","candlec check "+id+".candle --mcp","检查命令");
+  text+='<div class="run-header"><h2>'+(ex.tool?"2. 启动 stdio 服务":"在本地运行")+'</h2><div class="modes" role="group" aria-label="选择运行后端"><button data-mode="native" aria-pressed="'+nativeMode+'">原生</button><button data-mode="interp" aria-pressed="'+(!nativeMode)+'">解释器</button></div></div>';
   text+=codeRow("cmd",command(id,nativeMode),"运行命令");
   text+='<p class="runtime"><a href="../#start">环境要求</a> · <span id="dependencies"></span></p>';
-  if(ex.request) text+='<h3 class="request">启动后，在标准输入发送这条请求</h3>'+codeRow("request",ex.request,"请求");
-  text+=output(id)+'<h2>运行过程</h2><p>'+ex.note+'</p>';
-  if (id==="mcp") text+='<a class="link" href="https://github.com/PythonnotJava/Candle/blob/v0.1.0/spec/MCP.md">查看 MCP 协议与参数说明 ↗</a>';
+  if (ex.tool) text+=mcpCall(id,ex);
+  else text+=output(id)+'<h2>运行过程</h2><p>'+ex.note+'</p>';
   if (related.length) text+='<h2>代码中的关键字</h2><div class="tagged">'+related.map(wordLink).join("")+'</div>';
   if (word && word.length>4) text+='<h2>更多用法</h2><div class="tiles">'+word.slice(4).map(topicLink).join("")+'</div>';
   if (id==="hello") text+='<div class="guide">'+link("catalog","浏览全部示例 ↗")+link("keywords","查阅所有关键字 ↗")+'</div>';

@@ -120,3 +120,43 @@ main p{line-height:1.95;font-size:16px;color:#43453e}
 
 #content:focus-visible{outline:none}
 #list .mini-index [aria-current="page"]{border-color:#d98858;background:#fff0e4}
+
+.mcp-pages{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 25px}
+.mcp-pages a{padding:7px 15px;font-size:14px;font-weight:600;border:1px solid var(--rule);border-radius:8px}
+.mcp-pages a:hover{background:#f6f1e8}
+.mcp-pages [aria-current]{border-color:#edb28a;background:#fff0e4;color:#983712}
+.mcp-schema{display:grid;grid-template-columns:auto 1fr;gap:0 30px;margin:18px 0 22px;background:#faf9f6;padding:8px 22px;border-radius:9px;border:1px solid var(--rule);font-size:15px}
+.mcp-schema dd,.mcp-schema dt{margin:0;padding:10px 0;overflow-wrap:anywhere}
+.mcp-schema dt,.mcp-schema code{font-weight:600}
+.mcp-schema dd{color:#535650}
+.mcp-schema dd code{color:#a13d14}
+.mcp-detail{border:1px solid var(--rule);border-radius:10px;margin:12px 0;background:#fff}
+.mcp-detail summary{cursor:pointer;padding:14px 18px;font-size:15px;font-weight:600}
+.mcp-detail summary::marker{color:#b94c1f}
+.mcp-detail[open]{padding:0 18px 16px}
+.mcp-detail[open] summary{margin-inline:-18px}
+.mcp-detail[open] summary,.mcp-detail summary:hover{color:#a43f16}
+.mcp-detail p{font-size:15px;margin:5px 0 11px}
+.mcp-detail h3{font-size:15px;margin:16px 0 6px}
+.mcp-detail .command,.mcp-detail pre{margin:8px 0 10px}
+.mcp-detail .command code{white-space:pre-wrap}
+.mcp-detail>pre{background:#f4f5f2;font-size:14px;padding:15px 20px;border-radius:9px}
+.mcp-detail .result{margin-top:0}
+.mcp-detail .result h3{margin-top:0}
+.mcp-detail .result pre{margin:0}
+.mcp-detail .copy{align-self:start}
+#request,#discovery,#bad-call{font-size:14px}
+#structured{font-size:17px}
+.result+p{margin:13px 0 18px}
+.mcp-pages~p+p{margin-top:12px}
+@media(max-width:550px){
+  .mcp-pages{gap:6px}
+  .mcp-pages a{padding:6px 9px;font-size:13px}
+  .mcp-schema{font-size:13px;padding:6px 13px;gap:0 15px}
+  .mcp-detail summary{font-size:14px}
+  #request,#discovery,#bad-call{font-size:12px}
+  .mcp-pages~.command,.mcp-detail .command{display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
+  .mcp-pages~.command .copy,.mcp-detail .copy{justify-self:end}
+  .mcp-pages~.run-header{flex-wrap:wrap;gap:8px}
+  .mcp-pages~.source .line{white-space:pre-wrap;overflow-wrap:anywhere}
+}
