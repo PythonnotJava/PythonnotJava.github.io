@@ -255,12 +255,12 @@ const examples = {
   reduction: {
     "group": "异步与并行",
     "title": "并行求和",
-    "desc": "使用 parallel for 计算 1 到 100 的和。",
-    "note": "编译器能识别这种 sum += i 的归约写法，合并各部分的结果。不要据此假设任意共享对象的修改都是线程安全的。",
+    "desc": "用 parallel for 计算 1 到 100 的整数和，再对数组中的浮点数加权求和。",
+    "note": "归约支持 int 和 double。第二个循环只读捕获 a 和 scale，合并时只加一次初值 0.25。浮点分组可能影响末位。只求整个数组的和可以直接用 a.sum()。",
     "files": {
-      "reduction.candle": "int main() {\n    int sum = 0;\n    parallel for (int i = 1; i <= 100; i++) {\n        sum += i;\n    }\n    print(sum);\n    return 0;\n}"
+      "reduction.candle": "int main() {\n    int sum = 0;\n    parallel for (int i = 1; i <= 100; i++) {\n        sum += i;\n    }\n    print(sum);\n\n    Array<double> a = Array<double>.arange(1.0, 5.0, 1.0);\n    double scale = 0.5;\n    double total = 0.25;\n    parallel for (int i = 0; i < 4; i++) {\n        total += a._get_flat(i) * scale;\n    }\n    print(total);\n    return 0;\n}"
     },
-    "out": "5050"
+    "out": "5050\n5.25"
   },
   matrix: {
     "group": "标准库与工具",
@@ -359,7 +359,7 @@ const examples = {
     "title": "并行统计与结构化返回",
     "desc": "一个工具也能调用并行标准库。客户端传入一组整数，工具返回带有 count 和 sumSquares 两个字段的对象。",
     "note": "3、4、12 的平方和是 9 + 16 + 144 = 169。返回值 Summary 的两个公开字段会出现在 outputSchema 里。客户端直接读取 result.structuredContent.sumSquares 即可，不用从文字里提取数字。",
-    "intro": "把代码保存为 mcp-parallel.candle。0.1.0 原生后端的 parallel for 不能直接捕获外层列表。这里用局部函数 square 读取列表，再由 Parallel.sumInt 对下标区间 [0, count) 求和。实际并行度由运行时决定。",
+    "intro": "把代码保存为 mcp-parallel.candle。这里用局部函数 square 读取列表，再由 Parallel.sumInt 对下标区间 [0, count) 求和。实际并行度由运行时决定。",
     "files": {
       "mcp-parallel.candle": "final class Summary {\n    /// 读数个数\n    final int count;\n    /// 所有读数的平方和\n    final int sumSquares;\n    Summary(this.count, this.sumSquares);\n}\n\n/// 统计整数读数的个数和平方和。\n/// @param values 要分析的整数列表\n/// @return 读数个数和平方和\n@register(name: \"summarize\", timeout: 5000)\nSummary summarize(List<int> values) {\n    int count = values.length;\n    int square(int i) {\n        int value = values[i];\n        return value * value;\n    }\n    int total = Parallel.sumInt(0, count, square);\n    return Summary(count, total);\n}"
     },
