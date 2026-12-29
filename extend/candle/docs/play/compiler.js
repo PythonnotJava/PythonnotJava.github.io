@@ -4,7 +4,8 @@
 let compiler, sdk, manifest;
 const dependencies = Object.create(null);
 async function asset(name) {
-  const response = await fetch(name + ".bin");
+  const fingerprints={compiler:"ade493d8748b",sdk:"0b096b616f2a"};
+  const response = await fetch(name + ".bin?asset="+fingerprints[name]);
   if (!response.ok) throw Error(name + " 加载失败，请刷新后重试。");
   if (!self.DecompressionStream) throw Error("请使用支持 DecompressionStream 的新版浏览器。");
   return new Response(response.body.pipeThrough(new DecompressionStream("gzip")));
@@ -31,7 +32,7 @@ async function fetchSource(path, hash) {
   throw Error("无法加载或验证 Grandeur 模块 "+path+"。请检查 GitHub 连接，或还原示例使用内置预览。");
 }
 async function loadUI(chart) {
-  manifest ??= await (await fetch("grandeur.json")).json();
+  manifest ??= await (await fetch("grandeur.json?asset=1ed4a5d3ae59")).json();
   const queue = Object.entries({...manifest.base,...(chart ? manifest.chart : {})});
   const count = queue.length;
   let loaded=0;

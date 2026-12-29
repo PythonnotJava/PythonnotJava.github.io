@@ -33,5 +33,5 @@ onmessage = ({data})=>{
       } catch(e){ finish(1,e); }
     }
   };
-  try { importScripts("runtime.js"); } catch(e){ finish(1,e); }
+  try { importScripts("runtime.js?asset=655eb0dd88cd"); } catch(e){ finish(1,e); }
 };

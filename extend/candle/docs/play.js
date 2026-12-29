@@ -132,7 +132,7 @@ const playground = (() => {
         iframe.title=ex.title;
         iframe.height=original.height;
         iframe.setAttribute("sandbox","allow-scripts");
-        iframe.src="play/preview.html";
+        iframe.src="play/preview.html?asset=cbab60e8c343";
         function receive(e){
           if(!valid() || e.source!==iframe.contentWindow || !e.data) return;
           if(e.data.error) return fail(e.data.error);
@@ -167,7 +167,7 @@ const playground = (() => {
           try { call={name:params.name,arguments:JSON.parse(args.value)}; }
           catch(e){ return fail("工具参数需要有效的 JSON。\n"+e.message); }
         }
-        compiler ??= new Worker("play/compiler.js");
+        compiler ??= new Worker("play/compiler.js?asset=e93dca1ba970");
         running=compiler;
         timer=setTimeout(()=>fail("编译或依赖下载超时，已停止。"),ex.live?75000:30000);
         compiler.onerror=e=>fail(e.message || "无法加载编译器，请刷新后重试。");
@@ -180,7 +180,7 @@ const playground = (() => {
           status.textContent="正在运行…";
           timer=setTimeout(()=>fail("运行超过 8 秒，已停止。请检查循环和等待条件。"),8000);
           if(data.canvas) return preview(data.code);
-          const worker=running=new Worker("play/console.js");
+          const worker=running=new Worker("play/console.js?asset=55bb45aab2d7");
           worker.onerror=e=>fail(e.message || "无法启动运行环境。");
           worker.onmessage=({data:r})=>{
             if(!valid()) return;
