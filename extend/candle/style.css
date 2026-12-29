@@ -21,7 +21,7 @@ p code{font-size:.95em;color:var(--ink);background:#ecebe5;border-radius:4px;pad
 .skip{position:fixed;z-index:50;top:-100px;left:12px;background:#fff;padding:10px}
 .skip:focus{top:10px}
 header{background:rgba(252,251,248,.94);border-bottom:1px solid #e9e7df;position:sticky;top:0;z-index:5;backdrop-filter:blur(16px)}
-.head,.brand,nav,.github,.actions,.primary,.secondary,.eyebrow,.version,.filename,.filename>span,.copy,.links a,.tools,footer .wrap,.cmd,.actions a{display:flex;align-items:center}
+.head,.brand,nav,.github,.actions,.primary,.secondary,.eyebrow,.release-link,.filename,.filename>span,.copy,.links a,.tools,footer .wrap,.cmd,.actions a{display:flex;align-items:center}
 .head{height:72px;justify-content:space-between}
 .brand{font:bold 28px/1 var(--serif);gap:8px;letter-spacing:-1.2px}
 .brand img{object-fit:contain}
@@ -36,9 +36,9 @@ nav a{padding:10px 0}
 .intro{padding:clamp(68px,6.4vw,110px) 0}
 .eyebrow{gap:12px;font:600 12px/1.5 var(--mono);letter-spacing:.12em;color:#a6401c}
 .eyebrow b{font-weight:400;color:#bf8970}
-.version{font:500 12px/20px var(--mono);letter-spacing:.01em;gap:6px;border-radius:20px;background:#ffedda;padding:2px 10px;color:#a4330a}
-.version span{width:6px;height:6px;border-radius:50%;background:var(--fire)}
-.version .icon{width:12px}
+.release-link{font:500 12px/20px var(--mono);letter-spacing:.01em;gap:6px;border-radius:20px;background:#ffedda;padding:2px 10px;color:#a4330a}
+.release-link span{width:6px;height:6px;border-radius:50%;background:var(--fire)}
+.release-link .icon{width:12px}
 .lead h1{font:normal clamp(108px,10.2vw,152px)/1.08 var(--serif);letter-spacing:-.052em;margin:13px 0 12px -.045em}
 .lead h1 span{color:var(--fire)}
 h2{font-size:clamp(30px,3vw,42px);line-height:1.32;letter-spacing:-.023em;font-weight:650;margin:18px 0 20px}
@@ -224,3 +224,14 @@ body:has(dialog[open]){overflow:hidden}
 .live-counter .filename{padding:14px 20px;color:#ffe0be}
 .live-counter iframe{display:block;border:none;width:100%;background:white}
 #source-sdk code{overflow-wrap:anywhere}
+
+.editor-actions,.try{display:flex;align-items:center;gap:12px}
+.try{color:#ffb280;gap:5px;font:600 13px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+.try svg{width:13px;fill:currentColor}
+.try:hover{color:#ffdbbe}
+@media(max-width:470px){
+  .editor-actions{gap:5px}
+  .editor-actions .icon{display:none}
+  .editor-actions .copy,.try{font-size:12px}
+  .filename{flex-wrap:wrap;row-gap:6px}
+}

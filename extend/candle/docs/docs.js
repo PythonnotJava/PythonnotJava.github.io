@@ -85,7 +85,8 @@ function sourcePanel(filename, source, n) {
   const id="src"+n;
   return '<section class="source"><div class="filename"><span>'+filename+'</span><div>'+
     '<button type="button" class="copy" data-file="'+filename+'" data-id="'+id+'" aria-label="下载 '+filename+'">'+icon.download+'下载</button>'+
-    copyButton(id,filename)+'</div></div><pre tabindex="0"><code id="'+id+'">'+highlight(source,active)+'</code></pre></section>';
+    copyButton(id,filename)+'</div></div><div class="edit-pane"><pre aria-hidden="true"><code></code></pre>'+
+    '<textarea class="editor-input" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" wrap="off" id="'+id+'" aria-label="编辑 '+filename+'" data-name="'+filename+'"></textarea></div></section>';
 }
 function codeRow(id,value,title) {
   return '<div class="command"><code id="'+id+'">'+esc(value)+'</code>'+copyButton(id,title)+'</div>';
@@ -109,8 +110,8 @@ function pager(seq, id) {
 function indices(which) {
   const keys=which==="keywords";
   const title=keys?"关键字索引":"在线示例库";
-  let text='<div class="eyebrow">CANDLE / 0.1.0</div><h1>'+title+'</h1><p class="summary">'+
-    (keys?"按字母顺序查阅 "+words.length+" 个关键字。选择一个词，查看语法、注意事项和完整示例。":"共 "+exampleIds.length+" 个示例，均已使用 Candle 0.1.0 的解释器和原生后端验证。每个案例都提供源码、运行命令和结果，Grandeur 案例可直接交互。")+'</p>';
+  let text='<div class="eyebrow">CANDLE / DOCS</div><h1>'+title+'</h1><p class="summary">'+
+    (keys?"按字母顺序查阅 "+words.length+" 个关键字。选择一个词，查看语法、注意事项和完整示例。":"共 "+exampleIds.length+" 个示例，涵盖语言语法、标准库与工具。选择案例即可修改代码、在线运行，也可以下载源码在本地测试。")+'</p>';
   if (keys) text+='<div class="allwords">'+words.map(w=>link(w,'<code>'+w+'</code><span>'+keywords[w][1]+'</span>')).join("")+'</div>';
   else for (const g of groups) text+='<h2>'+g+'</h2><div class="tiles">'+exampleIds.filter(k=>examples[k].group===g).map(topicLink).join("")+'</div>';
   return [title,text];
@@ -168,19 +169,19 @@ function mcpCall(id,ex) {
   const schema='<dl class="mcp-schema"><dt>工具名</dt><dd><code>'+esc(tool.name)+'</code> · '+esc(tool.description)+'</dd>'+
     fields+'<dt>返回值</dt><dd>'+esc(tool.outputSchema.description)+' · '+esc(tool.outputSchema.type)+'</dd></dl>';
   const listing='<details class="mcp-detail"><summary>查看 tools/list 返回的工具定义</summary><p>下面是实测响应中的 <code>result.tools[0]</code>。输入和输出的 JSON Schema 由 Candle 生成。</p><pre tabindex="0"><code>'+esc(JSON.stringify(tool,null,2))+'</code></pre></details>';
-  return '<p>启动后，终端会等待输入。依次复制下面两条请求，每条各占一行，粘贴到同一个终端后按回车。这里使用 Candle 0.1.0 支持的 MCP 2026-07-28 消息格式。</p>'+
+  return '<p>启动后，终端会等待输入。依次复制下面两条请求，每条各占一行，粘贴到同一个终端后按回车。这里使用 Candle 支持的 MCP 2026-07-28 消息格式。</p>'+
     '<h2>3. 发现工具</h2><p>发送 <code>tools/list</code>，查看客户端能发现哪些函数。</p>'+
     codeRow("discovery",ex.discovery,"工具清单请求")+schema+listing+
     '<h2>4. 调用 '+esc(tool.name)+'</h2><p>用 <code>tools/call</code> 指定工具名和参数。</p>'+
     codeRow("request",ex.request,"调用请求")+
     '<section class="result"><h3><i></i>实测结果 · result.structuredContent</h3><pre tabindex="0"><samp id="structured">'+esc(JSON.stringify(result,null,2))+'</samp></pre></section>'+
     '<p>'+esc(ex.note)+'</p>'+
-    '<details class="mcp-detail"><summary>查看完整 JSON-RPC 响应</summary>'+output(id)+'</details>'+
+    '<details class="mcp-detail"><summary>查看 JSON-RPC 响应（省略服务元数据）</summary>'+output(id)+'</details>'+
     '<details class="mcp-detail"><summary>漏传必填参数会怎样？</summary>'+
     '<p>把 arguments 设为空对象，再发送一次。检查响应的 <code>result.isError</code>，这次它的值为 <code>true</code>。</p>'+
     codeRow("bad-call",ex.invalid,"错误示例请求")+'<p>实测错误信息为 <code>'+esc(ex.error)+'</code>。</p></details>'+
     httpExample(id,ex)+
-    '<h2>注册范围与限制</h2><p>0.1.0 只公开入口文件中显式注册的同步、非泛型顶层函数。类、实例方法和 main 不能直接注册。工具内部仍可以调用方法、使用并行库，或把数据类作为输入和输出。</p>'+
+    '<h2>注册范围与限制</h2><p>Candle 只公开入口文件中显式注册的同步、非泛型顶层函数。类、实例方法和 main 不能直接注册。工具内部仍可以调用方法、使用并行库，或把数据类作为输入和输出。</p>'+
     '<p>每个工具都需要非空说明。用 <code>@register()</code> 为工具编写文档，用 <code>@registerWrapper</code> 复用原函数的文档。超时按毫秒计算，传输方式和端口通过启动命令选择。</p>'+
     '<a class="link" href="https://github.com/PythonnotJava/Candle/blob/main/spec/MCP.md">查看类型映射、句柄、超时与取消 ↗</a>'+
     '<h2>继续学习</h2><div class="tiles">'+exampleIds.filter(key=>key!==id && examples[key].tool).map(topicLink).join("")+'</div>';
@@ -208,10 +209,8 @@ function article() {
     text+='<section class="demo"><div><strong>WebAssembly · 在线运行</strong><a class="link" href="'+page+'" target="_blank" rel="noopener">新窗口打开 ↗</a></div>'+
       '<iframe title="'+ex.title+'" src="'+page+'" height="'+(id==="web-counter"?160:480)+'"></iframe></section><p>'+ex.note+'</p>';
   }
-  if (id==="html-fragment" || id==="matrix") text+='<p class="hint">请使用 <a href="../#source-sdk">主分支 SDK</a> 运行当前标准库示例。</p>';
-  if (id==="hello") text+='<p class="hint">还没有编译器？先<a href="../#start">安装 Windows SDK</a>，然后将下方代码保存为 <code>hello.candle</code>。</p>';
-  if (Object.keys(ex.files).length>1) text+='<p class="hint">下载以下两个文件，放入同一目录。在第一个文件所在目录运行命令。</p>';
-  text+=Object.entries(ex.files).map(([f,s],n)=>sourcePanel(f,s,n)).join("");
+  if (Object.keys(ex.files).length>1) text+='<p class="hint">两个文件都可以编辑。点击运行会一起编译，下载后请放在同一目录。</p>';
+  text+=playground.panel(id,ex);
   if (id==="mcp-wrapper") text+=mcpLocal();
   if (ex.tool) text+='<p class="hint">保存后，在文件所在目录先检查工具声明。</p>'+codeRow("check","candlec check "+id+".candle --mcp","检查命令");
   if (ex.live) {
@@ -223,7 +222,7 @@ function article() {
     text+=codeRow("cmd",command(id,nativeMode),"运行命令");
     text+='<p class="runtime"><a href="../#start">环境要求</a> · <span id="dependencies"></span></p>';
     if (ex.tool) text+=mcpCall(id,ex);
-    else text+=output(id)+'<h2>运行过程</h2><p>'+ex.note+'</p>';
+    else text+='<details class="reference"><summary>本地参考输出</summary>'+output(id)+'</details><h2>运行过程</h2><p>'+ex.note+'</p>';
   }
   if (related.length) text+='<h2>代码中的关键字</h2><div class="tagged">'+related.map(wordLink).join("")+'</div>';
   if (word && word.length>4) text+='<h2>更多用法</h2><div class="tiles">'+word.slice(4).map(topicLink).join("")+'</div>';
@@ -245,17 +244,25 @@ function toggleMenu(open) {
   menu.setAttribute("aria-label",open?"关闭文档目录":"打开文档目录");
 }
 function render() {
-  const hash=location.hash.slice(1);
+  playground.cancel();
+  let hash=location.hash.slice(1);
+  const auto=hash.startsWith("run/") && exampleIds.includes(hash.slice(4));
+  if(auto){
+    hash=hash.slice(4);
+    history.replaceState(null,"","#"+hash);
+  }
   active=words.includes(hash) || exampleIds.includes(hash) || ["keywords","catalog"].includes(hash) ? hash : "hello";
   const [title,html]=["keywords","catalog"].includes(active)?indices(active):article();
   main.innerHTML=html;
-  document.title=title+" · Candle 0.1.0";
+  document.title=title+" · Candle";
   setMode(nativeMode);
   input.value="";
   toggleMenu(false);
   window.scrollTo({top:0,behavior:"instant"});
   renderNav();
   main.focus({preventScroll:true});
+  const id=Object.hasOwn(keywords,active)?keywords[active][0]:active;
+  if(Object.hasOwn(examples,id)) playground.mount(id,examples[id],auto);
 }
 
 let active, nativeMode=false, timer;
@@ -272,9 +279,10 @@ main.addEventListener("click",async event=>{
   if(data.copy){
     const node=document.getElementById(data.copy);
     try {
-      await navigator.clipboard.writeText(node.textContent);
+      await navigator.clipboard.writeText(node.value ?? node.textContent);
       toast("已复制到剪贴板");
     } catch {
+      if(node instanceof HTMLTextAreaElement){node.focus();node.select();toast("已选中内容，请手动复制");return;}
       const range=document.createRange();
       range.selectNodeContents(node);
       const sel=window.getSelection();
@@ -283,7 +291,7 @@ main.addEventListener("click",async event=>{
     }
   }
   if(data.file) {
-    const blob=new Blob([document.getElementById(data.id).textContent+"\n"],{type:"text/plain;charset=utf-8"});
+    const blob=new Blob([document.getElementById(data.id).value.replace(/\n?$/,"\n")],{type:"text/plain;charset=utf-8"});
     const a=document.createElement("a");
     a.href=URL.createObjectURL(blob);
     a.download=data.file;
@@ -297,6 +305,7 @@ input.addEventListener("keydown",e=>{
   if (e.key==="Enter" && !e.isComposing) $("#list section a")?.click();
 });
 document.addEventListener("keydown",e=>{
+  if(e.target instanceof HTMLTextAreaElement) return;
   if(e.key==="/" && !e.ctrlKey && !e.metaKey && e.target!==input){
     e.preventDefault();
     if(menu.offsetWidth) toggleMenu(true);

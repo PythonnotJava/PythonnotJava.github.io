@@ -156,7 +156,7 @@ function(Module, instance) {
         cleanup.push(()=>{document.body.style.margin=oldMargin;document.body.style.overflow=oldOverflow;});
         document.body.style.margin="0";
         document.body.style.overflow="hidden";
-        listen();resize();input.focus({preventScroll:true});schedule();
+        listen();resize();if(window.origin!=="null") input.focus({preventScroll:true});schedule();
     }
     function quit(){
         if(state.draw)cancelAnimationFrame(state.draw);

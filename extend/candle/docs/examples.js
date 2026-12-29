@@ -1,4 +1,4 @@
-// Console samples use Candle 0.1.0. Interactive pages run the Web build of the displayed source.
+// Console samples use the Candle SDK. Interactive pages run the Web build of the displayed source.
 const examples = {
   hello: {
     "group": "入门",
@@ -135,7 +135,7 @@ const examples = {
     "group": "函数与模块",
     "title": "给模块起别名",
     "desc": "通过 math.square 明确函数来自哪个模块。",
-    "note": "把两个文件放在同一目录。使用 alias 后，以别名限定模块中的名称。0.1.0 不支持在同一条别名导入中再写 export 或 except。",
+    "note": "把两个文件放在同一目录。使用 alias 后，以别名限定模块中的名称。别名导入不能与 export 或 except 写在同一条语句中。",
     "files": {
       "namespace.candle": "import numbers alias math;\n\nint main() {\n    print(math.square(6));\n    return 0;\n}",
       "numbers.candle": "export {square, cube};\n\nint square(int n) => n * n;\nint cube(int n) => n * n * n;"
@@ -276,7 +276,7 @@ const examples = {
     "group": "标准库与工具",
     "title": "解析 HTML 片段",
     "desc": "从一段 HTML 中提取链接地址和解码后的文字。",
-    "note": "html 随主分支 SDK 提供。Html.parse 创建一个文档树。elements 按标签名查找节点。attr 读取属性，textContent 解码实体并拼接文本。解析过程不会打开链接或执行脚本。",
+    "note": "html 随 Candle SDK 提供。Html.parse 创建一个文档树。elements 按标签名查找节点。attr 读取属性，textContent 解码实体并拼接文本。解析过程不会打开链接或执行脚本。",
     "files": {
       "html-fragment.candle": "import html;\n\nint main() {\n    HtmlNode doc = Html.parse(\n        \"<p><a href='/guide'>Candle &amp; Web</a></p>\"\n    );\n    HtmlNode link = doc.elements(\"a\")[0];\n    print(link.attr(\"href\"));\n    print(link.textContent());\n    return 0;\n}"
     },
@@ -311,7 +311,7 @@ const examples = {
     "files": {
       "mcp.candle": "/// 计算两个整数的和。\n/// @param a 第一个整数\n/// @param b 第二个整数\n/// @return 两数之和\n@register(timeout: 1000)\nint add(int a, int b) => a + b;"
     },
-    "out": "{\"id\":2,\"jsonrpc\":\"2.0\",\"result\":{\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"mcp\",\"version\":\"0.1.0\"}},\"content\":[{\"text\":\"42\",\"type\":\"text\"}],\"isError\":false,\"resultType\":\"complete\",\"structuredContent\":42}}",
+    "out": "{\"id\":2,\"jsonrpc\":\"2.0\",\"result\":{\"content\":[{\"text\":\"42\",\"type\":\"text\"}],\"isError\":false,\"resultType\":\"complete\",\"structuredContent\":42}}",
     "request": "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{}},\"name\":\"add\",\"arguments\":{\"a\":20,\"b\":22}}}",
     "discovery": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
     "tool": {
@@ -352,7 +352,7 @@ const examples = {
     "files": {
       "mcp-wrapper.candle": "/// 计算订单小计，金额以分为单位。\n/// @param price 单价，单位为分\n/// @param count 购买数量\n/// @return 小计，单位为分\nint subtotal(int price, int count) => price * count;\n\n@registerWrapper(name: \"order_total\", timeout: 2000)\nint orderTotal(int price, int count) => subtotal(price, count);\n\nint main() {\n    print(subtotal(250, 3));\n    return 0;\n}"
     },
-    "out": "{\"id\":2,\"jsonrpc\":\"2.0\",\"result\":{\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"mcp-wrapper\",\"version\":\"0.1.0\"}},\"content\":[{\"text\":\"750\",\"type\":\"text\"}],\"isError\":false,\"resultType\":\"complete\",\"structuredContent\":750}}",
+    "out": "{\"id\":2,\"jsonrpc\":\"2.0\",\"result\":{\"content\":[{\"text\":\"750\",\"type\":\"text\"}],\"isError\":false,\"resultType\":\"complete\",\"structuredContent\":750}}",
     "request": "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{}},\"name\":\"order_total\",\"arguments\":{\"price\":250,\"count\":3}}}",
     "discovery": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
     "tool": {
@@ -393,7 +393,7 @@ const examples = {
     "files": {
       "mcp-parallel.candle": "final class Summary {\n    /// 读数个数\n    final int count;\n    /// 所有读数的平方和\n    final int sumSquares;\n    Summary(this.count, this.sumSquares);\n}\n\n/// 统计整数读数的个数和平方和。\n/// @param values 要分析的整数列表\n/// @return 读数个数和平方和\n@register(name: \"summarize\", timeout: 5000)\nSummary summarize(List<int> values) {\n    int count = values.length;\n    int square(int i) {\n        int value = values[i];\n        return value * value;\n    }\n    int total = Parallel.sumInt(0, count, square);\n    return Summary(count, total);\n}"
     },
-    "out": "{\"id\":2,\"jsonrpc\":\"2.0\",\"result\":{\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"mcp-parallel\",\"version\":\"0.1.0\"}},\"content\":[{\"text\":\"{\\\"count\\\":3,\\\"sumSquares\\\":169}\",\"type\":\"text\"}],\"isError\":false,\"resultType\":\"complete\",\"structuredContent\":{\"count\":3,\"sumSquares\":169}}}",
+    "out": "{\"id\":2,\"jsonrpc\":\"2.0\",\"result\":{\"content\":[{\"text\":\"{\\\"count\\\":3,\\\"sumSquares\\\":169}\",\"type\":\"text\"}],\"isError\":false,\"resultType\":\"complete\",\"structuredContent\":{\"count\":3,\"sumSquares\":169}}}",
     "request": "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{}},\"name\":\"summarize\",\"arguments\":{\"values\":[3,4,12]}}}",
     "discovery": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{}}}}",
     "tool": {
