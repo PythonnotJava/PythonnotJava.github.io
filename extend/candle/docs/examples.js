@@ -1,4 +1,4 @@
-// Examples verified with both backends of Candle 0.1.0.
+// Console samples use Candle 0.1.0. Interactive pages run the Web build of the displayed source.
 const examples = {
   hello: {
     "group": "入门",
@@ -268,9 +268,39 @@ const examples = {
     "desc": "把一维数据变为矩阵，再与转置相乘。",
     "note": "两行分别为 [1, 2, 3] 和 [4, 5, 6]。第 1 行与第 2 行的点积是 4 + 10 + 18 = 32。get 的下标从 0 开始。",
     "files": {
-      "matrix.candle": "import panum.linalg_bootstrap;\n\nint main() {\n    Array<double> x = Array<double>.arange(\n        1.0, 7.0, 1.0\n    );\n    Array<double> a = x.reshape([2, 3]);\n    Array<double> g = LinAlg.matmul(\n        a, a.transpose()\n    );\n    print(g.get([0, 1]));\n    return 0;\n}"
+      "matrix.candle": "import panum;\n\nint main() {\n    Array<double> x = Array<double>.arange(\n        1.0, 7.0, 1.0\n    );\n    Array<double> a = x.reshape([2, 3]);\n    Array<double> g = LinAlg.matmul(\n        a, a.transpose()\n    );\n    print(g.get([0, 1]));\n    return 0;\n}"
     },
     "out": "32"
+  },
+  "html-fragment": {
+    "group": "标准库与工具",
+    "title": "解析 HTML 片段",
+    "desc": "从一段 HTML 中提取链接地址和解码后的文字。",
+    "note": "html 随主分支 SDK 提供。Html.parse 创建一个文档树。elements 按标签名查找节点。attr 读取属性，textContent 解码实体并拼接文本。解析过程不会打开链接或执行脚本。",
+    "files": {
+      "html-fragment.candle": "import html;\n\nint main() {\n    HtmlNode doc = Html.parse(\n        \"<p><a href='/guide'>Candle &amp; Web</a></p>\"\n    );\n    HtmlNode link = doc.elements(\"a\")[0];\n    print(link.attr(\"href\"));\n    print(link.textContent());\n    return 0;\n}"
+    },
+    "out": "/guide\nCandle & Web"
+  },
+  "web-counter": {
+    "group": "Web 与 Grandeur",
+    "title": "表达式布局与计数器",
+    "desc": "在浏览器中点击加减按钮，观察同一个文本控件如何更新。",
+    "note": "用 | 将三个控件横排。两个回调都保留对 label 的引用，点击时只更新数字。表达式布局由 Grandeur 的 grandeur_llm 子模块提供。",
+    "live": true,
+    "files": {
+      "web-counter.candle": "import grandeur.grandeur_llm;\nimport grandeur.widget.text;\n\n/// A small stateful leaf. Each closure captures the same control.\nint main() {\n    Text label = Text(\"0\");\n    label.role(28.0);\n    View minus = button(\"-\", onClick:lambda() {\n        label.content = (label.content.toIntOr(0) - 1).toString();\n    });\n    View count = view(label).center();\n    View plus = button(\"+\", onClick:lambda() {\n        label.content = (label.content.toIntOr(0) + 1).toString();\n    });\n    View row = (minus | count.width(80.0) | plus).gap(8.0).center();\n    show(row, title:\"Counter\", width:460.0, height:190.0);\n    return 0;\n}"
+    }
+  },
+  "dashboard": {
+    "group": "Web 与 Grandeur",
+    "title": "双序列交互折线图",
+    "desc": "用 Grandeur 图表绘制 24 小时模拟数据，隐藏一条曲线或恢复视图。",
+    "note": "图表来自 grandeur.chart。用 view(chart) 把图表嵌入表达式布局。斜杠表示纵向排列，grow() 让图表使用剩余高度。移动指针查看采样值，用滚轮缩放，点击复位恢复视图。",
+    "live": true,
+    "files": {
+      "dashboard.candle": "import grandeur.grandeur_llm;\nimport grandeur.chart;\nimport grandeur.widget.text;\n\n/// Reuse the actual chart and text controls across interactions.\nint main() {\n    Chart chart = Chart(ChartData(\"curve\"));\n    chart.height = 0.0;\n    chart.title = \"每小时处理量\";\n    ChartSeries gateway = chart.data.add(\"Gateway\");\n    ChartSeries worker = chart.data.add(\"Worker\");\n    for (int i = 0; i < 24; i++) {\n        gateway.add(i.toDouble(), 72.0 + 14.0 * (i * 0.36).sin() + i);\n        worker.add(i.toDouble(), 54.0 + 11.0 * (i * 0.52).cos() + i);\n    }\n\n    Text status = Text(\"两组模拟数据\");\n    View header = text(\"服务流量\", size:26.0, bold:true);\n    View first = button(\"复位\", onClick:lambda() {\n        chart.resetView();\n        status.content = \"已复位\";\n    });\n    View second = button(\"切换序列\", onClick:lambda() {\n        chart.toggle(1);\n        status.content = \"已切换 Worker\";\n    });\n    View third = view(status).center();\n    View actions = (first.width(62.0) | second.width(94.0) | third.grow()).gap(8.0).height(44.0);\n    show((header / view(chart).grow() / actions).gap(16.0).padding(10.0), title:\"Candle · Grandeur\");\n    return 0;\n}"
+    }
   },
   "mcp": {
     "group": "MCP 工具",

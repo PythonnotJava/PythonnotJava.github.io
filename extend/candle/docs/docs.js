@@ -110,7 +110,7 @@ function indices(which) {
   const keys=which==="keywords";
   const title=keys?"关键字索引":"在线示例库";
   let text='<div class="eyebrow">CANDLE / 0.1.0</div><h1>'+title+'</h1><p class="summary">'+
-    (keys?"按字母顺序查阅 "+words.length+" 个关键字。选择一个词，查看语法、注意事项和完整示例。":"共 "+exampleIds.length+" 个示例，均已使用 Candle 0.1.0 的解释器和原生后端验证。每个案例都提供源码、命令和实测输出。")+'</p>';
+    (keys?"按字母顺序查阅 "+words.length+" 个关键字。选择一个词，查看语法、注意事项和完整示例。":"共 "+exampleIds.length+" 个示例，均已使用 Candle 0.1.0 的解释器和原生后端验证。每个案例都提供源码、运行命令和结果，Grandeur 案例可直接交互。")+'</p>';
   if (keys) text+='<div class="allwords">'+words.map(w=>link(w,'<code>'+w+'</code><span>'+keywords[w][1]+'</span>')).join("")+'</div>';
   else for (const g of groups) text+='<h2>'+g+'</h2><div class="tiles">'+exampleIds.filter(k=>examples[k].group===g).map(topicLink).join("")+'</div>';
   return [title,text];
@@ -182,7 +182,7 @@ function mcpCall(id,ex) {
     httpExample(id,ex)+
     '<h2>注册范围与限制</h2><p>0.1.0 只公开入口文件中显式注册的同步、非泛型顶层函数。类、实例方法和 main 不能直接注册。工具内部仍可以调用方法、使用并行库，或把数据类作为输入和输出。</p>'+
     '<p>每个工具都需要非空说明。用 <code>@register()</code> 为工具编写文档，用 <code>@registerWrapper</code> 复用原函数的文档。超时按毫秒计算，传输方式和端口通过启动命令选择。</p>'+
-    '<a class="link" href="https://github.com/PythonnotJava/Candle/blob/v0.1.0/spec/MCP.md">查看类型映射、句柄、超时与取消 ↗</a>'+
+    '<a class="link" href="https://github.com/PythonnotJava/Candle/blob/main/spec/MCP.md">查看类型映射、句柄、超时与取消 ↗</a>'+
     '<h2>继续学习</h2><div class="tiles">'+exampleIds.filter(key=>key!==id && examples[key].tool).map(topicLink).join("")+'</div>';
 }
 
@@ -203,16 +203,28 @@ function article() {
   }
   text+='<p class="summary">'+ex.desc+'</p>';
   if (ex.tool) text+=mcpIntro(id,ex);
+  if (ex.live) {
+    const page="../live/"+(id==="web-counter"?"counter":id)+"/";
+    text+='<section class="demo"><div><strong>WebAssembly · 在线运行</strong><a class="link" href="'+page+'" target="_blank" rel="noopener">新窗口打开 ↗</a></div>'+
+      '<iframe title="'+ex.title+'" src="'+page+'" height="'+(id==="web-counter"?160:480)+'"></iframe></section><p>'+ex.note+'</p>';
+  }
+  if (id==="html-fragment" || id==="matrix") text+='<p class="hint">请使用 <a href="../#source-sdk">主分支 SDK</a> 运行当前标准库示例。</p>';
   if (id==="hello") text+='<p class="hint">还没有编译器？先<a href="../#start">安装 Windows SDK</a>，然后将下方代码保存为 <code>hello.candle</code>。</p>';
   if (Object.keys(ex.files).length>1) text+='<p class="hint">下载以下两个文件，放入同一目录。在第一个文件所在目录运行命令。</p>';
   text+=Object.entries(ex.files).map(([f,s],n)=>sourcePanel(f,s,n)).join("");
   if (id==="mcp-wrapper") text+=mcpLocal();
   if (ex.tool) text+='<p class="hint">保存后，在文件所在目录先检查工具声明。</p>'+codeRow("check","candlec check "+id+".candle --mcp","检查命令");
-  text+='<div class="run-header"><h2>'+(ex.tool?"2. 启动 stdio 服务":"在本地运行")+'</h2><div class="modes" role="group" aria-label="选择运行后端"><button data-mode="native" aria-pressed="'+nativeMode+'">原生</button><button data-mode="interp" aria-pressed="'+(!nativeMode)+'">解释器</button></div></div>';
-  text+=codeRow("cmd",command(id,nativeMode),"运行命令");
-  text+='<p class="runtime"><a href="../#start">环境要求</a> · <span id="dependencies"></span></p>';
-  if (ex.tool) text+=mcpCall(id,ex);
-  else text+=output(id)+'<h2>运行过程</h2><p>'+ex.note+'</p>';
+  if (ex.live) {
+    text+='<h2>在本地构建</h2><p class="hint">在 <a href="https://github.com/PythonnotJava/grandeur/blob/main/WEB.md">安装 Grandeur 的 Candle 源码目录</a> 中保存 '+id+'.candle。运行以下命令，在浏览器打开 <a href="http://127.0.0.1:8080/">本地页面</a>。</p>';
+    text+=codeRow("web-build","bin\\candlec.exe build "+id+".candle --target web --release -o build/"+id+"\npython scripts/serve-web.py build/"+id+" --port 8080","Web 构建命令");
+    text+='<h2>构建桌面程序</h2>'+codeRow("desktop-build","bin\\candlec.exe build "+id+".candle --release -o build/"+id+".exe\n.\\build\\"+id+".exe","桌面构建命令");
+  } else {
+    text+='<div class="run-header"><h2>'+(ex.tool?"2. 启动 stdio 服务":"在本地运行")+'</h2><div class="modes" role="group" aria-label="选择运行后端"><button data-mode="native" aria-pressed="'+nativeMode+'">原生</button><button data-mode="interp" aria-pressed="'+(!nativeMode)+'">解释器</button></div></div>';
+    text+=codeRow("cmd",command(id,nativeMode),"运行命令");
+    text+='<p class="runtime"><a href="../#start">环境要求</a> · <span id="dependencies"></span></p>';
+    if (ex.tool) text+=mcpCall(id,ex);
+    else text+=output(id)+'<h2>运行过程</h2><p>'+ex.note+'</p>';
+  }
   if (related.length) text+='<h2>代码中的关键字</h2><div class="tagged">'+related.map(wordLink).join("")+'</div>';
   if (word && word.length>4) text+='<h2>更多用法</h2><div class="tiles">'+word.slice(4).map(topicLink).join("")+'</div>';
   if (id==="hello") text+='<div class="guide">'+link("catalog","浏览全部示例 ↗")+link("keywords","查阅所有关键字 ↗")+'</div>';

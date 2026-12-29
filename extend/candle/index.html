@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Candle 编程语言 · 原生并行与异步编程</title>
+  <title>Candle 编程语言 · 原生并行与 WebAssembly</title>
   <meta name="description" content="Candle（烛）是一门支持原生并行、异步编程和 MCP 工具的编程语言。浏览可运行的代码示例、实测数据和 Grandeur 控件画廊，下载 Windows x64 SDK。">
   <link rel="canonical" href="https://www.robot-shadow.cn/extend/candle/">
   <meta property="og:title" content="Candle 编程语言">
@@ -11,7 +11,7 @@
   <meta property="og:url" content="https://www.robot-shadow.cn/extend/candle/">
   <meta property="og:image" content="https://www.robot-shadow.cn/extend/candle/images/candle.png">
   <link rel="icon" href="images/candle.png">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=web1">
   <script defer src="site.js"></script>
 </head>
 <body id="home">
@@ -31,7 +31,7 @@
       <div class="eyebrow">CANDLE LANGUAGE <a href="https://github.com/PythonnotJava/Candle/releases/tag/v0.1.0" class="version"><span></span> v0.1.0 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div>
       <h1>Candle<span>.</span></h1>
       <h2>把并行写进语法。</h2>
-      <p>Candle（烛）是一门多范式编程语言。用 <code>parallel</code> 把工作分给多个核心，用 <code>async</code> 和 <code>await</code> 处理等待，通过 LLVM 编译为原生程序。加上 <a class="tool-ref" href="#mcp-tools">@register()</a>，函数就能作为 MCP 工具被调用。</p>
+      <p>Candle（烛）是一门多范式编程语言。用 <code>parallel</code> 把工作分给多个核心，用 <code>async</code> 和 <code>await</code> 处理等待，编译为原生程序，或通过 <a class="tool-ref" href="#web">WebAssembly</a> 在浏览器中运行。加上 <a class="tool-ref" href="#mcp-tools">@register()</a>，函数就能作为 MCP 工具被调用。</p>
       <div class="actions">
         <a class="primary" href="https://github.com/PythonnotJava/Candle/releases/download/v0.1.0/Candle-0.1.0-windows-x86_64.zip"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>下载 Windows x64</a>
         <a class="secondary" href="#start">快速开始 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
@@ -163,7 +163,7 @@
   <div class="gtext">
     <div class="eyebrow">03 <b>/</b> BUILT WITH CANDLE</div>
     <h2><img src="images/grandeur.png" alt="" width="40" height="40">Grandeur</h2>
-    <p>用 Candle 编写的桌面控件画廊，展示 15 个分类中的 65 个控件。选择一个页面，查看 Grandeur 0.1.0 的实际运行截图。</p>
+    <p>一套 Candle 控件用于桌面和 Web。浏览桌面版的实际截图，或在浏览器中试用内置的 114 种图表之一。</p>
     <div class="views" role="group" aria-label="切换 Grandeur 截图">
       <button type="button" data-img="images/scene.png" data-desc="深色主题下的透视相机、网格与深度遮挡。" aria-pressed="true">三维场景</button>
       <button type="button" data-img="images/controls.png" data-desc="按钮、状态标签与键盘快捷键。" aria-pressed="false">基础控件</button>
@@ -171,7 +171,7 @@
       <button type="button" data-img="images/stream.png" data-desc="可折叠的思考区与持续更新的正文。" aria-pressed="false">流式内容</button>
       <button type="button" data-img="images/markdown.png" data-desc="载入 example.md 后的原生排版效果。" aria-pressed="false">Markdown</button>
     </div>
-    <p class="small">Grandeur 是独立项目，需单独安装。</p>
+    <div class="live-links"><a href="live/dashboard/">操作交互图表 ↗</a><a href="docs/#dashboard">查看源码</a></div>
     <a class="repo-link" href="https://github.com/PythonnotJava/grandeur">Grandeur GitHub <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
   </div>
   <figure class="shot">
@@ -179,9 +179,21 @@
     <figcaption aria-live="polite">深色主题下的透视相机、网格与深度遮挡。</figcaption>
   </figure>
 </div></section>
+<section id="web"><div class="wrap split">
+  <div><div class="eyebrow">04 <b>/</b> CANDLE ON THE WEB</div>
+    <h2>在浏览器里运行 Candle</h2>
+    <p>试着点按加减按钮。计数器由 Candle 编译为 WebAssembly，表达式 <code>minus | count | plus</code> 将三个控件排成一行。</p>
+    <p class="try-links"><a class="link" href="docs/#web-counter">查看计数器源码 ↗</a><a class="link" href="https://github.com/PythonnotJava/Candle/blob/main/spec/WEB.md">Web 构建指南 ↗</a></p>
+  </div>
+  <div class="live-counter">
+    <div class="filename"><span>web-counter.candle</span><a href="live/counter/" target="_blank" rel="noopener">新窗口运行 ↗</a></div>
+    <iframe src="live/counter/" loading="lazy" title="Candle Web 计数器" height="174"></iframe>
+  </div>
+</div></section>
 <section class="wrap split start" id="start">
-  <div><div class="eyebrow">04 <b>/</b> QUICK START</div><h2>写下第一段代码</h2>
+  <div><div class="eyebrow">05 <b>/</b> QUICK START</div><h2>写下第一段代码</h2>
     <p><a href="https://github.com/PythonnotJava/Candle/releases/download/v0.1.0/Candle-0.1.0-windows-x86_64.zip">下载 SDK</a>，将压缩包解压到一个独立目录，把其中的 <code>bin</code> 加到 <code>Path</code>。打开新的 PowerShell 窗口，运行 <code>candlec --version</code> 检查安装。</p>
+    <p class="small" id="source-sdk">使用 Web、HTML 和最新 Panum 接口时，请克隆 <a href="https://github.com/PythonnotJava/Candle">Candle 主分支</a>，安装 Rust stable 后运行 <code>.\scripts\install-sdk.ps1</code>。图形项目请参照 <a href="https://github.com/PythonnotJava/grandeur/blob/main/WEB.md">Grandeur 安装说明</a>。</p>
     <p>保存入门示例为 <code>hello.candle</code>。在文件所在目录用解释器运行，你会看到 <samp>Hello, Candle!</samp></p>
     <p class="small">构建原生程序还需要 LLVM Clang、MSVC 构建工具和 Windows SDK。使用解释器可以跳过这一步。</p>
   </div>
@@ -198,10 +210,10 @@
   </div>
 </section>
 <section class="wrap" id="docs">
-  <div class="eyebrow">05 <b>/</b> RESOURCES</div>
+  <div class="eyebrow">06 <b>/</b> RESOURCES</div>
   <h2>文档与示例</h2>
-  <p>查阅 43 个关键字，或从 30 个带实测输出的案例开始学习。</p>
-  <div class="links"><a href="docs/">中文手册 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="docs/#keywords">关键字索引 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="docs/#catalog">在线示例库 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="docs/#signals">并行与信号 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="docs/#future">异步编程 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="docs/#mcp">MCP 工具服务 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="docs/#matrix">Panum 数值计算 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="https://github.com/PythonnotJava/Candle/tree/main/lib">标准库源码 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="https://github.com/PythonnotJava/Candle/tree/main/examples">更多示例 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div>
+  <p>查阅 43 个关键字，或从 33 个可下载源码的案例开始学习。</p>
+  <div class="links"><a href="docs/">中文手册 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="docs/#keywords">关键字索引 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="docs/#catalog">在线示例库 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="docs/#signals">并行与信号 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="docs/#future">异步编程 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="docs/#mcp">MCP 工具服务 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="docs/#matrix">Panum 数值计算 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="https://github.com/PythonnotJava/Candle/tree/main/lib">标准库源码 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="docs/#html-fragment">HTML 解析 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div>
 </section>
 </main>
 <footer><div class="wrap"><a class="brand" href="#home"><img width="42" height="42" alt="" src="images/candle.png">Candle</a><a href="https://github.com/PythonnotJava/Candle/releases/tag/v0.1.0">v0.1.0</a><a href="https://github.com/PythonnotJava/Candle/issues">反馈问题 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="#home">回到顶部 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg></a></div></footer>
