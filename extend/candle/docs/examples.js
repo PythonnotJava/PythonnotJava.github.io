@@ -486,3 +486,70 @@ const keywords = {
   "when": ["countdown","在条件保持为真时循环","when (left > 0) { left--; }","先判断再执行，每次迭代前都会重新判断。如果第一次就不成立，循环体不会执行。"],
   "yield": ["generator","交出一个生成器元素","yield i;","在 sync* 或 async* 中发出当前元素，并保留继续生成的能力。需要结束整个函数时使用 return。","stream"],
 };
+
+// Keep source files and runnable requests shared between the two manuals.
+if (document.documentElement.lang === "en") {
+  const groups = {
+    "入门":"Getting started", "流程控制":"Control flow", "函数与模块":"Functions and modules",
+    "类型与对象":"Types and objects", "异步与并行":"Async and parallel code",
+    "标准库与工具":"Standard library", "Web 与 Grandeur":"Web and Grandeur", "MCP 工具":"MCP tools"
+  };
+  const lessons = {
+    hello: ["Your first program", "Print one line from main.", "Save the code as hello.candle and run it from the same directory. print writes a line of text. Returning 0 signals success."],
+    variables: ["Constants and variables", "Convert days to hours using three kinds of bindings.", "hours is a compile-time constant. Candle infers the type of days from 2 and lets you update it. The final variable total is assigned once at runtime."],
+    logic: ["Boolean conditions", "Check whether a task can start.", "Both sides of && must be true. Since paused is false, !paused is true. Change paused to true to see the other branch print wait."],
+    nullable: ["Null and default values", "Provide a fallback for a missing nickname.", "String? accepts null. The right side of ?? runs only when the left side is null. An empty string is still a value."],
+    cast: ["Narrow an Object", "Read a number and a string from the same row.", "Use assert to specify the type you expect. Applying assert int to a string does not parse it as a number."],
+    operators: ["Powers, division and remainders", "Try a chain of powers and divide a negative integer.", "Powers associate to the right, so 2 ** 3 ** 2 raises 2 to the ninth power. Floor division rounds down, giving -4 for -7 ~/ 2. Use % for the remainder."],
+    loops: ["Exit a loop early", "Skip even numbers and stop at 6.", "break ends the loop. continue moves to the update expression without executing the rest of the body. Only 1, 3 and 5 contribute to the sum."],
+    iterate: ["Iterate over a list", "Visit each element without managing an index.", "The variable before in receives each element of the iterable after it. An empty list skips the body entirely."],
+    countdown: ["Count down with when", "Repeat while the count is positive.", "Candle tests the condition before every iteration. Change the count inside the loop so the condition eventually becomes false, or exit with break."],
+    errors: ["Errors and cleanup", "Catch a negative input and run cleanup code.", "check throws a string for invalid input. catch receives the thrown value. The final block runs as control leaves the try statement."],
+    named: ["Named arguments", "Require a quantity and give the unit price a default.", "Declare named parameters in braces. The first call uses the default unit price of 5. The second supplies 7. Omitting the required count is a compile-time error."],
+    callbacks: ["Pass a function", "Define a callback type and pass a lambda.", "In int Function(int), the first int is the return type and the second is the parameter type. Transform gives that signature a reusable name."],
+    modules: ["Export and exclude names", "Define the public interface of a two-file program.", "Save both files together. The numbers module exports two functions. The entry file excludes cube with except, leaving square available."],
+    namespace: ["Alias an import", "Show where square comes from with math.square.", "Keep both files together. Qualify members with the alias after import. An alias import cannot be combined with export."],
+    docs: ["Read documentation", "Read a function’s /// comment with docOf.", "Place consecutive /// lines immediately above a declaration. Pass the symbol add to docOf. Adding parentheses to add would call the function."],
+    counter: ["Construct an object", "Keep a counter in a private field and update it through a public method.", "Counter(this.value) initializes the instance field from the argument. The private field belongs to the class, and each instance has its own value."],
+    shared: ["Class members", "Issue consecutive ticket numbers using a shared field.", "Access static members through the class name. The calls here run in sequence. Concurrent updates to the same counter require synchronization."],
+    inheritance: ["Inheritance and interfaces", "Reuse a parent method and call it through an interface.", "Dog inherits from Animal and implements Speaker. @override marks the method that replaces the parent implementation. super gives access to the original method."],
+    extension: ["Extend a type", "Add a square method to int.", "reflect adds methods and computed properties without changing the layout of an object. Existing members take precedence."],
+    generic: ["Generic containers", "Use a type parameter to store a value.", "The T in Box<T> stands for the type you choose when creating a box. The value stored in a Box<int> is an int."],
+    generator: ["Synchronous generators", "Produce odd numbers below a limit on demand.", "A sync* function returns an Iterable<int> in this example. Each yield supplies one value. Iteration resumes from that point when the caller asks for another."],
+    future: ["Await a result", "Represent work that finishes later with a Future.", "answer() returns a Future<int>. The await expression suspends the current async function until the result is available, then evaluates to an int."],
+    stream: ["Consume a stream", "Add events in order, with a pause between them.", "An async* generator returns a Stream<int>. Each yield sends a new event. The await for loop waits for events until the stream closes."],
+    sections: ["Run independent tasks", "Start two tasks and wait for both.", "Each section describes one task. A and B can appear in either order. The program prints joined after both finish. Test multicore execution with the native SDK."],
+    signals: ["Coordinate tasks", "Let other sections start as soon as their input is ready.", "When the signal(ready) block finishes successfully, sections waiting for ready can start. The producer can continue working at the same time."],
+    reduction: ["Parallel sums", "Add the integers from 1 to 100 and compute a weighted sum of floating-point values.", "Reductions work with int and double. The second loop reads a and scale without changing them. The initial 0.25 is added only once when partial sums are combined."],
+    matrix: ["Matrix multiplication", "Reshape a vector and multiply the matrix by its transpose with Panum.", "The rows are [1, 2, 3] and [4, 5, 6]. Their dot product is 4 + 10 + 18 = 32, which appears in both off-diagonal positions."],
+    "html-fragment": ["Parse HTML", "Read a link and its decoded text from an HTML fragment.", "The SDK includes html. Html.parse builds a document tree. Use elements to find matching tags and read the link’s attributes and text."],
+    "web-counter": ["An interactive counter", "Click the buttons to update one text widget.", "Use | to arrange the three widgets horizontally. Both callbacks retain a reference to label and update its text. The expression syntax comes from the Grandeur library."],
+    dashboard: ["An interactive line chart", "Plot two series of sample values. Toggle a series or reset the view.", "The chart comes from grandeur.chart. Embed it with view(chart). A slash stacks views vertically. The controls reuse the same chart between interactions."],
+    mcp: ["Register an MCP tool", "The Model Context Protocol lets AI clients discover and call tools. Document a top-level Candle function and add @register() to serve it.", "The client discovers add with tools/list. The two int parameters become required integers a and b. A tools/call request with 20 and 22 yields the number 42 in result.structuredContent.", "Save this as mcp.candle. No imports or main function are required. The default tool name is the function name. timeout is measured in milliseconds."],
+    "mcp-wrapper": ["Wrap an existing function", "Keep a function available to local callers. Use @registerWrapper on a forwarding function to reuse the original documentation.", "Three items at 250 cents each cost 750 cents. Local code calls subtotal. The client only sees order_total in the tool list.", "Save this as mcp-wrapper.candle. Forward every parameter in order with matching names, types and return type. For changes such as a unit conversion, use @register and document the new behavior."],
+    "mcp-parallel": ["Return structured data", "Call the parallel library from a tool that returns a count and a sum of squares.", "For 3, 4 and 12, the sum of squares is 9 + 16 + 144 = 169. Both public fields of Summary appear in outputSchema. Read the answer from result.structuredContent.sumSquares.", "Save this as mcp-parallel.candle. The local square function reads the list. Parallel.sumInt sums the results over [0, count). The runtime chooses the degree of parallelism."]
+  };
+  for (const [id, item] of Object.entries(examples)) {
+    item.group = groups[item.group];
+    const [title, desc, note, intro] = lessons[id];
+    Object.assign(item, {title, desc, note});
+    if (intro) item.intro = intro;
+  }
+
+  // The displayed doc comments, schema fields and expected output must agree.
+  const text = {
+    "计算两个整数的和。":"Add two integers.", "第一个整数":"First integer", "第二个整数":"Second integer", "两数之和":"Sum of the two integers",
+    "计算订单小计，金额以分为单位。":"Calculate the subtotal in cents.", "单价，单位为分":"Unit price in cents", "购买数量":"Quantity", "小计，单位为分":"Subtotal in cents",
+    "统计整数读数的个数和平方和。":"Count the values and sum their squares.", "要分析的整数列表":"List of integers", "读数个数和平方和":"Count and sum of squares", "读数个数":"Number of values", "所有读数的平方和":"Sum of squares",
+    "每小时处理量":"Hourly volume", "两组模拟数据":"Two sample series", "服务流量":"Traffic", "已复位":"View reset", "复位":"Reset", "切换序列":"Toggle series", "已切换 Worker":"Worker toggled"
+  };
+  const translate = value => typeof value === "string"
+    ? Object.entries(text).reduce((s,[original,en]) => s.replaceAll(original,en),value)
+    : value;
+  for (const id of ["docs","dashboard","mcp","mcp-wrapper","mcp-parallel"]) {
+    const item=examples[id];
+    for (const name of Object.keys(item.files)) item.files[name]=translate(item.files[name]);
+    if (item.out) item.out=translate(item.out);
+    if (item.tool) item.tool=JSON.parse(JSON.stringify(item.tool), (_,value)=>translate(value));
+  }
+}

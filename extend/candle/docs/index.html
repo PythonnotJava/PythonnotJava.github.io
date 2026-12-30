@@ -3,33 +3,50 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Candle 文档 · 关键字与示例</title>
-  <meta name="description" content="Candle 中文编程手册。查阅 43 个关键字，学习异步、并行、模块和 MCP，在浏览器中编辑并运行 33 个案例，体验 Grandeur。">
+  <script>
+    if (new URLSearchParams(location.search).get("lang") === "en") {
+      document.documentElement.lang = "en";
+    }
+  </script>
+  <title>Candle 文档 · 关键字、库与示例</title>
+  <meta name="description" content="Candle 编程手册。在线编辑和运行示例，学习关键字、异步、并行、MCP 和库的使用，了解如何用 SKILL.md 管理依赖。">
   <link rel="canonical" href="https://www.robot-shadow.cn/extend/candle/docs/">
+  <link rel="alternate" hreflang="zh-CN" href="https://www.robot-shadow.cn/extend/candle/docs/">
+  <link rel="alternate" hreflang="en" href="https://www.robot-shadow.cn/extend/candle/docs/?lang=en">
   <link rel="icon" href="../images/candle.png">
-  <link rel="stylesheet" href="../style.css?latest">
-  <link rel="stylesheet" href="docs.css?asset=8ccd3031dcd1">
-  <script defer src="examples.js?asset=e731f59d2d69"></script>
-  <script defer src="play.js?asset=d6e781ddf141"></script>
-  <script defer src="docs.js?asset=2950d276d030"></script>
+  <link rel="stylesheet" href="../style.css?asset=55cf95fdcc6b">
+  <link rel="stylesheet" href="docs.css?asset=afa70be9e0dd">
+  <script defer src="examples.js?asset=43f2252a190e"></script>
+  <script defer src="keywords-en.js?asset=2cdf84c8c267"></script>
+  <script defer src="play.js?asset=8e57a2726744"></script>
+  <script defer src="packages.js?asset=bdba553e1727"></script>
+  <script defer src="docs.js?asset=91560f72bd5b"></script>
 </head>
 <body>
-<a class="skip" href="#content">跳转到正文</a>
+<a class="skip" href="#content" data-en="Skip to content">跳转到正文</a>
 <header><div class="doc-head">
   <a class="brand" href="../"><img width="40" height="40" alt="" src="../images/candle.png">Candle</a>
-  <a class="manual" href="#hello">文档</a>
-  <div class="toplinks"><a href="#catalog">示例库</a><a href="#keywords">关键字</a><a href="#mcp">MCP 工具</a><a href="../#start">安装 SDK</a><a href="https://github.com/PythonnotJava/Candle">GitHub <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div>
-  <button type="button" id="directory" aria-label="打开文档目录" aria-controls="sidebar" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M3 7h18M3 17h18"/></svg> 目录</button>
+  <a class="manual" href="#hello" data-en="Docs">文档</a>
+  <nav class="toplinks">
+    <a href="#catalog" data-en="Examples">示例库</a>
+    <a href="#keywords" data-en="Keywords">关键字</a>
+    <a href="#packages" data-en="Packages">使用库</a>
+    <a href="#mcp" data-en="MCP tools">MCP 工具</a>
+    <a href="../#start" data-en="Install SDK">安装 SDK</a>
+    <a href="https://github.com/Spiritst/Candle">GitHub <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  </nav>
+  <a class="language" href="?lang=en" lang="en" hreflang="en">English</a>
+  <button type="button" id="directory" aria-label="打开文档目录" aria-controls="sidebar" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M3 7h18M3 17h18"/></svg><span data-en="Menu">目录</span></button>
 </div></header>
 <div class="layout">
   <aside id="sidebar">
-    <div class="searchbox"><label for="q">搜索文档</label>
-      <div class="searchinput"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg><input id="q" type="search" autocomplete="off" placeholder="搜索关键字或示例"><kbd>/</kbd></div>
+    <div class="searchbox"><label for="q" data-en="Search the manual">搜索文档</label>
+      <div class="searchinput"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg><input id="q" type="search" autocomplete="off" placeholder="搜索关键字、库或示例"><kbd>/</kbd></div>
     </div>
     <div id="list" aria-label="文档导航" role="navigation"></div>
   </aside>
   <main id="content" tabindex="-1">
-    <noscript>打开 JavaScript 即可浏览中文手册。也可直接访问 <a href="https://github.com/PythonnotJava/Candle/tree/main/lib">Candle 标准库文档</a>。</noscript>
+    <noscript>打开 JavaScript 即可浏览中文手册。也可直接访问 <a href="https://github.com/Spiritst/Candle/tree/main/lib">Candle 标准库文档</a>。 Enable JavaScript to browse the English manual.</noscript>
   </main>
 </div>
 <div role="status" id="toast"></div>

@@ -12,9 +12,13 @@
 </head>
 <body>
 <pre id="candle-output" aria-live="polite"></pre>
-<script src="candle.packages.js"></script>
+<script src="candle.packages.js?labels"></script>
 <script>
 "use strict";
+const english = new URLSearchParams(location.search).get("lang") === "en";
+if (english) document.documentElement.lang = "en";
+const pageTitle = english ? "Interactive chart · Grandeur" : document.title;
+document.title = pageTitle;
 const Candle = window.Candle = { exports: Object.create(null), exitCode: null };
 const hostImports = new Map();
 Candle.register = (name, fn) => {
@@ -74,9 +78,30 @@ function bindExport(wasm, name, signature) {
     }
   };
 }
+const labels = new Map(english ? [
+  ["服务流量", "Service traffic"],
+  ["每小时处理量", "Hourly throughput"],
+  ["两组模拟数据", "Two series"],
+  ["复位", "Reset"],
+  ["切换序列", "Toggle line"],
+  ["已复位", "View reset"],
+  ["已切换 Worker", "Worker toggled"]
+] : [
+  ["Pick", "单选"], ["Multi", "多选"], ["Box", "框选"],
+  ["Pan", "平移"], ["Reset", "复位"]
+]);
 var Module = {
   INITIAL_MEMORY: (12 + Candle.threads) * 1048576,
   candleThreads: Candle.threads,
+  // Localize only this page, leaving user programs in the editor untouched.
+  candleLabel(value) {
+    // The accessible chart label also carries the current selection count.
+    if (value.startsWith("每小时处理量 ")) {
+      const count = value.match(/(\d+) selected$/);
+      if (count) return english ? "Hourly throughput, " + count[1] + " selected" : "每小时处理量，已选 " + count[1] + " 项";
+    }
+    return labels.get(value) ?? value;
+  },
   candleScriptURL: new URL(Candle.threads > 1 ? 'main.mt.js' : 'main.js', location.href).href,
   candleWorkers: [],
   parallelWorkers: [],
@@ -97,6 +122,9 @@ var Module = {
       for (const name of Module.candleExports) Candle.exports[name] = bindExport(wasm, name, strings.get(name));
       window.dispatchEvent(new Event("candle:init"));
       const code = true ? wasm.candle_start() : 0;
+      // Grandeur sets its native window title while the WebAssembly module starts.
+      document.title = pageTitle;
+      document.getElementById("grandeur")?.setAttribute("aria-label", pageTitle);
       started(Candle);
       if (!Module.candlePending) Module.candleComplete(code);
     } catch (error) { fatal(error); }
@@ -106,11 +134,12 @@ Module.candleHost=window.candlePackageFactory(Module);
 
 
 if (location.protocol === "file:") {
-  fatal("Serve this directory over HTTP or HTTPS to load the WebAssembly module.");
+  fatal(english ? "Serve this directory over HTTP or HTTPS to load the WebAssembly module."
+                : "请通过 HTTP 或 HTTPS 打开此页面，以加载 WebAssembly 模块。");
 } else {
   const script = document.createElement("script");
   script.src = Module.candleScriptURL;
-  script.onerror = () => fatal("Cannot load " + script.src);
+  script.onerror = () => fatal((english ? "Cannot load " : "无法加载 ") + script.src);
   document.body.append(script);
 }
 </script>

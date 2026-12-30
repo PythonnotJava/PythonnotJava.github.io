@@ -9,6 +9,8 @@ window.candlePackageFactory = function(Module) {
    const heap=Module.cwHeap();
    return decoder.decode(heap.buffer instanceof ArrayBuffer ? heap.subarray(addr,addr+n) : heap.slice(addr,addr+n));
  }
+ // Paint, measurement and accessibility must use the same localized label.
+ const readLabel = Module.candleLabel ? ref => Module.candleLabel(read(ref)) : read;
  function write(str) {
    const w=instance(), bytes=encoder.encode(str ?? ""), addr=w.candle_string_alloc(bytes.length);
    if(!addr) throw new RangeError("Package string allocation failed");
@@ -483,13 +485,13 @@ imports.grandeur_cursor=(p0)=>host.cursor(read(p0));
 imports.grandeur_fill=(p0,p1,p2,p3,p4,p5)=>host.fill(p0,p1,p2,p3,p4,Number(p5));
 imports.grandeur_stroke=(p0,p1,p2,p3,p4,p5,p6)=>host.stroke(p0,p1,p2,p3,p4,p5,Number(p6));
 imports.grandeur_shadow=(p0,p1,p2,p3,p4,p5,p6)=>host.shadow(p0,p1,p2,p3,p4,p5,Number(p6));
-imports.grandeur_text=(p0,p1,p2,p3,p4,p5,p6)=>host.text(read(p0),p1,p2,p3,Number(p4),Number(p5),Number(p6));
-imports.grandeur_text_baseline=(p0,p1,p2,p3,p4,p5,p6)=>host.text_baseline(read(p0),p1,p2,p3,Number(p4),Number(p5),Number(p6));
-imports.grandeur_measure=(p0,p1,p2,p3)=>host.measure(read(p0),p1,Number(p2),Number(p3));
+imports.grandeur_text=(p0,p1,p2,p3,p4,p5,p6)=>host.text(readLabel(p0),p1,p2,p3,Number(p4),Number(p5),Number(p6));
+imports.grandeur_text_baseline=(p0,p1,p2,p3,p4,p5,p6)=>host.text_baseline(readLabel(p0),p1,p2,p3,Number(p4),Number(p5),Number(p6));
+imports.grandeur_measure=(p0,p1,p2,p3)=>host.measure(readLabel(p0),p1,Number(p2),Number(p3));
 imports.grandeur_line=(p0,p1,p2,p3,p4,p5)=>host.line(p0,p1,p2,p3,p4,Number(p5));
 imports.grandeur_take_closed_window=()=>BigInt(Math.trunc(host.take_closed_window()));
 imports.grandeur_a11y_reset=()=>host.a11y_reset();
-imports.grandeur_a11y_add=(p0,p1,p2,p3,p4,p5,p6,p7,p8)=>host.a11y_add(Number(p0),Number(p1),read(p2),p3,p4,p5,p6,Number(p7),Number(p8));
+imports.grandeur_a11y_add=(p0,p1,p2,p3,p4,p5,p6,p7,p8)=>host.a11y_add(Number(p0),Number(p1),readLabel(p2),p3,p4,p5,p6,Number(p7),Number(p8));
 imports.grandeur_width=()=>host.width();
 imports.grandeur_scale=()=>host.scale();
 imports.grandeur_height=()=>host.height();

@@ -1,4 +1,6 @@
 "use strict";
+const englishUI = new URLSearchParams(self.location.search).get("lang") === "en";
+const uiText = (zh, en) => englishUI ? en : zh;
 // The parent embeds this document in a sandbox without same-origin privileges.
 // Only the prebuilt Grandeur bindings can reach the DOM, inside this frame.
 let deadline=0, aborted=false;
@@ -18,7 +20,7 @@ window.requestAnimationFrame=fn=>nextFrame(time=>{
 function checkTime(){
   const now=performance.now();
   if(now>deadline) {
-    const message="图形预览单次执行超时，请检查循环。";
+    const message=uiText("图形预览单次执行超时，请检查循环。", "A preview frame timed out. Check your loops.");
     report(message);
     throw Error(message);
   }
@@ -52,7 +54,7 @@ window.addEventListener("message",function start(event){
   Module.candleHost=window.candlePackageFactory(Module);
   const runtime=document.createElement("script");
   runtime.src="../../live/dashboard/main.js";
-  runtime.onerror=()=>report("无法加载 Grandeur 运行时。");
+  runtime.onerror=()=>report(uiText("无法加载 Grandeur 运行时。", "Could not load the Grandeur runtime."));
   document.body.append(runtime);
 });
 parent.postMessage({ready:true},"*");

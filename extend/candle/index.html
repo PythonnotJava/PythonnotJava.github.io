@@ -3,46 +3,49 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Candle 编程语言 · 原生并行与 WebAssembly</title>
-  <meta name="description" content="Candle（烛）是一门支持原生并行、异步编程和 MCP 工具的编程语言。浏览可运行的代码示例、实测数据和 Grandeur 控件画廊，下载 Windows x64 SDK。">
+  <title data-en="Candle programming language · Native parallelism and WebAssembly">Candle 编程语言 · 原生并行与 WebAssembly</title>
+  <meta name="description" content="Candle（烛）支持原生并行、WebAssembly、MCP 和可以作为 Skill 分发的库。在线编写代码，浏览 Grandeur 与 Vitality 画廊，下载 Windows x64 SDK。" data-en-content="Run Candle in the browser, explore native parallelism and MCP tools, and share libraries as skills. Browse the Grandeur and Vitality gallery or download the Windows x64 SDK.">
+  <link rel="alternate" hreflang="zh-CN" href="https://www.robot-shadow.cn/extend/candle/">
+  <link rel="alternate" hreflang="en" href="https://www.robot-shadow.cn/extend/candle/?lang=en">
   <link rel="canonical" href="https://www.robot-shadow.cn/extend/candle/">
-  <meta property="og:title" content="Candle 编程语言">
-  <meta property="og:description" content="从第一行代码到多核并行，下载 Candle SDK 并试运行示例。">
+  <meta property="og:title" content="Candle 编程语言" data-en-content="Candle programming language">
+  <meta property="og:description" content="从第一行代码到多核并行，下载 Candle SDK 并试运行示例。" data-en-content="Write your first Candle program, run examples and try native parallelism.">
   <meta property="og:url" content="https://www.robot-shadow.cn/extend/candle/">
   <meta property="og:image" content="https://www.robot-shadow.cn/extend/candle/images/candle.png">
   <link rel="icon" href="images/candle.png">
-  <link rel="stylesheet" href="style.css?play">
-  <script defer src="site.js?play"></script>
+  <link rel="stylesheet" href="style.css?asset=55cf95fdcc6b">
+  <script defer src="site.js?asset=e04fe150826d"></script>
 </head>
 <body id="home">
-<a class="skip" href="#examples">跳到代码示例</a>
+<a class="skip" href="#examples" data-en="Skip to examples">跳到代码示例</a>
 <header><div class="wrap head">
   <a class="brand" href="#home"><img width="42" height="42" alt="" src="images/candle.png">Candle</a>
-  <nav id="nav" aria-label="主导航">
-    <a href="#examples">语言示例</a><a href="#performance">并行实测</a><a href="#mcp-tools">MCP</a><a href="#gallery">项目展示</a><a href="#start">快速开始</a><a href="docs/">文档</a>
+  <nav id="nav" aria-label="主导航" data-en-aria-label="Main navigation">
+    <a href="#examples" data-en="Examples">语言示例</a><a href="#performance" data-en="Benchmarks">并行实测</a><a href="#mcp-tools">MCP</a><a href="#packages" data-en="Packages">第三方库</a><a href="#gallery" data-en="Gallery">项目展示</a><a href="#start" data-en="Quick start">快速开始</a><a href="docs/" data-en="Docs">文档</a>
   </nav>
-  <a class="github" href="https://github.com/PythonnotJava/Candle">GitHub <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
-  <button type="button" id="menu" aria-label="导航菜单" aria-expanded="false" aria-controls="nav"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M3 7h18M3 17h18"/></svg></button>
+  <a id="language" class="language" href="?lang=en" lang="en" hreflang="en">English</a>
+  <a class="github" href="https://github.com/Spiritst/Candle">GitHub <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  <button type="button" id="menu" aria-label="导航菜单" aria-expanded="false" aria-controls="nav" data-en-aria-label="Menu"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M3 7h18M3 17h18"/></svg></button>
 </div></header>
 <main>
 <section class="mast">
   <div class="wrap intro">
     <div class="lead">
-      <div class="eyebrow">CANDLE LANGUAGE <a href="https://github.com/PythonnotJava/Candle/releases/latest" class="release-link"><span></span> 最新发布 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div>
+      <div class="eyebrow">CANDLE LANGUAGE <a href="https://github.com/Spiritst/Candle/releases/latest" class="release-link" data-en="Latest release"><span></span> 最新发布 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div>
       <h1>Candle<span>.</span></h1>
-      <h2>把并行写进语法。</h2>
-      <p>Candle（烛）是一门多范式编程语言。用 <code>parallel</code> 把工作分给多个核心，用 <code>async</code> 和 <code>await</code> 处理等待，编译为原生程序，或通过 <a class="tool-ref" href="#web">WebAssembly</a> 在浏览器中运行。加上 <a class="tool-ref" href="#mcp-tools">@register()</a>，函数就能作为 MCP 工具被调用。</p>
+      <h2 data-en="Parallelism built into the language.">把并行写进语法。</h2>
+      <p><span class="local" lang="zh-CN">Candle（烛）是一门多范式编程语言。用 <code>parallel</code> 把工作分给多个核心，用 <code>async</code> 和 <code>await</code> 处理等待，编译为原生程序，或通过 <a class="tool-ref" href="#web">WebAssembly</a> 在浏览器中运行。加上 <a class="tool-ref" href="#mcp-tools">@register()</a>，函数就能作为 MCP 工具被调用。带有 <a class="tool-ref" href="#packages">SKILL.md</a> 的库还能作为 Skill 分发。</span><span class="local" lang="en" hidden>Candle runs natively or in the browser via <a class="tool-ref" href="#web">WebAssembly</a>. Split work across cores with <code>parallel</code>. Use <code>async</code> and <code>await</code> to handle waits. Expose functions as MCP tools with <a class="tool-ref" href="#mcp-tools">@register()</a> and share a package as a skill with <a class="tool-ref" href="#packages">SKILL.md</a>.</span></p>
       <div class="actions">
-        <a class="primary" href="https://github.com/PythonnotJava/Candle/releases/latest/download/Candle-windows-x86_64.zip"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>下载 Windows x64</a>
-        <a class="secondary" href="docs/#hello">在线编程 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+        <a class="primary" href="https://github.com/Spiritst/Candle/releases/latest/download/Candle-windows-x86_64.zip" data-en="Get Windows x64"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>下载 Windows x64</a>
+        <a class="secondary" href="docs/#hello" data-en="Try online">在线编程 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
       </div>
     </div>
     <div id="examples" class="editor">
-      <div class="tabs" role="group" aria-label="切换语言示例">
-        <button type="button" data-sample="parallel" aria-pressed="true">并行</button><button type="button" data-sample="async" aria-pressed="false">异步</button><button type="button" data-sample="panum" aria-pressed="false">Panum</button><button type="button" data-sample="mcp" aria-pressed="false">MCP</button>
+      <div class="tabs" role="group" aria-label="切换语言示例" data-en-aria-label="Choose a code sample">
+        <button type="button" data-sample="parallel" aria-pressed="true" data-en="Parallel">并行</button><button type="button" data-sample="async" aria-pressed="false" data-en="Async">异步</button><button type="button" data-sample="panum" aria-pressed="false">Panum</button><button type="button" data-sample="mcp" aria-pressed="false">MCP</button>
       </div>
-      <article id="parallel" aria-label="信号与等待">
-        <div class="filename"><span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 3h12l4 4v14H4zM8 11h8M8 15h5"/></svg>parallel.candle</span><div class="editor-actions"><a class="try" href="docs/#run/signals"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 1.7v12.6L14 8z"/></svg>在线运行</a><button type="button" class="copy" data-copy="parallel-code" aria-label="复制代码" title="复制代码"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M8 8h12v13H8zM4 16H3V3h12v1"/></svg><span>复制</span></button></div></div>
+      <article id="parallel" aria-label="信号与等待" data-en-aria-label="Signals and waits">
+        <div class="filename"><span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 3h12l4 4v14H4zM8 11h8M8 15h5"/></svg>parallel.candle</span><div class="editor-actions"><a class="try" href="docs/#run/signals" data-en="Run online"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 1.7v12.6L14 8z"/></svg>在线运行</a><button type="button" class="copy" data-copy="parallel-code" aria-label="复制代码" title="复制代码" data-en-aria-label="Copy code" data-en-title="Copy code"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M8 8h12v13H8zM4 16H3V3h12v1"/></svg><span data-en="Copy">复制</span></button></div></div>
         <pre tabindex="0"><code id="parallel-code"><span class="line"><span class="type">int</span> main() {</span>
 <span class="line">    <span class="keyword">parallel</span> {</span>
 <span class="line">        <span class="keyword">section</span> {</span>
@@ -55,10 +58,10 @@
 <span class="line">    }</span>
 <span class="line">    <span class="keyword">return</span> <span class="num">0</span>;</span>
 <span class="line">}</span></code></pre>
-        <div class="note"><p>信号块执行成功后，消费者就能开始。它和生产者的后续代码可以并行执行。</p><a href="docs/#signals">信号与等待 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div>
+        <div class="note"><p data-en="Once the signal block succeeds, the consumer can run alongside the rest of the producer.">信号块执行成功后，消费者就能开始。它和生产者的后续代码可以并行执行。</p><a href="docs/#signals" data-en="Signals and waits">信号与等待 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div>
       </article>
-      <article id="async" hidden aria-label="异步与等待">
-        <div class="filename"><span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 3h12l4 4v14H4zM8 11h8M8 15h5"/></svg>async.candle</span><div class="editor-actions"><a class="try" href="docs/#run/future"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 1.7v12.6L14 8z"/></svg>在线运行</a><button type="button" class="copy" data-copy="async-code" aria-label="复制代码" title="复制代码"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M8 8h12v13H8zM4 16H3V3h12v1"/></svg><span>复制</span></button></div></div>
+      <article id="async" hidden aria-label="异步与等待" data-en-aria-label="Async and await">
+        <div class="filename"><span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 3h12l4 4v14H4zM8 11h8M8 15h5"/></svg>async.candle</span><div class="editor-actions"><a class="try" href="docs/#run/future" data-en="Run online"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 1.7v12.6L14 8z"/></svg>在线运行</a><button type="button" class="copy" data-copy="async-code" aria-label="复制代码" title="复制代码" data-en-aria-label="Copy code" data-en-title="Copy code"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M8 8h12v13H8zM4 16H3V3h12v1"/></svg><span data-en="Copy">复制</span></button></div></div>
         <pre tabindex="0"><code id="async-code"><span class="line"><span class="type">Future</span>&lt;<span class="type">int</span>&gt; answer() <span class="keyword">async</span> {</span>
 <span class="line">    <span class="keyword">await</span> <span class="type">Future</span>.delayed(</span>
 <span class="line">        <span class="type">Duration</span>(milliseconds: <span class="num">20</span>)</span>
@@ -71,10 +74,10 @@
 <span class="line">    <span class="keyword">print</span>(value);</span>
 <span class="line">    <span class="keyword">return</span> <span class="num">0</span>;</span>
 <span class="line">}</span></code></pre>
-        <div class="note"><p>等待计时器时，当前函数会挂起。计时器到期后，函数恢复执行并返回 42。</p><a href="docs/#future">异步与等待 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div>
+        <div class="note"><p data-en="The function pauses while the timer runs. When it expires, the function resumes and returns 42.">等待计时器时，当前函数会挂起。计时器到期后，函数恢复执行并返回 42。</p><a href="docs/#future" data-en="Async and await">异步与等待 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div>
       </article>
-      <article id="panum" hidden aria-label="矩阵乘法">
-        <div class="filename"><span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 3h12l4 4v14H4zM8 11h8M8 15h5"/></svg>matrix.candle</span><div class="editor-actions"><a class="try" href="docs/#run/matrix"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 1.7v12.6L14 8z"/></svg>在线运行</a><button type="button" class="copy" data-copy="panum-code" aria-label="复制代码" title="复制代码"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M8 8h12v13H8zM4 16H3V3h12v1"/></svg><span>复制</span></button></div></div>
+      <article id="panum" hidden aria-label="矩阵乘法" data-en-aria-label="Matrix multiplication">
+        <div class="filename"><span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 3h12l4 4v14H4zM8 11h8M8 15h5"/></svg>matrix.candle</span><div class="editor-actions"><a class="try" href="docs/#run/matrix" data-en="Run online"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 1.7v12.6L14 8z"/></svg>在线运行</a><button type="button" class="copy" data-copy="panum-code" aria-label="复制代码" title="复制代码" data-en-aria-label="Copy code" data-en-title="Copy code"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M8 8h12v13H8zM4 16H3V3h12v1"/></svg><span data-en="Copy">复制</span></button></div></div>
         <pre tabindex="0"><code id="panum-code"><span class="line"><span class="keyword">import</span> panum;</span>
 <span class="line"></span>
 <span class="line"><span class="type">int</span> main() {</span>
@@ -88,17 +91,17 @@
 <span class="line">    <span class="keyword">print</span>(g.get([<span class="num">0</span>, <span class="num">1</span>]));</span>
 <span class="line">    <span class="keyword">return</span> <span class="num">0</span>;</span>
 <span class="line">}</span></code></pre>
-        <div class="note"><p>将 1 到 6 排成两行三列，再与转置矩阵相乘。结果中第 1 行、第 2 列的值是 32。</p><a href="docs/#matrix">矩阵乘法 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div>
+        <div class="note"><p data-en="Arrange 1 through 6 in a 2 × 3 matrix. Multiply it by its transpose to get 32 in the first row and second column.">将 1 到 6 排成两行三列，再与转置矩阵相乘。结果中第 1 行、第 2 列的值是 32。</p><a href="docs/#matrix" data-en="Matrix multiplication">矩阵乘法 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div>
       </article>
-      <article id="mcp" hidden aria-label="MCP 工具">
-        <div class="filename"><span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 3h12l4 4v14H4zM8 11h8M8 15h5"/></svg>add.candle</span><div class="editor-actions"><a class="try" href="docs/#run/mcp"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 1.7v12.6L14 8z"/></svg>在线运行</a><button type="button" class="copy" data-copy="mcp-code" aria-label="复制代码" title="复制代码"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M8 8h12v13H8zM4 16H3V3h12v1"/></svg><span>复制</span></button></div></div>
-        <pre tabindex="0"><code id="mcp-code"><span class="line"><span class="comment">/// 计算两个整数的和。</span></span>
-<span class="line"><span class="comment">/// @param a 第一个整数</span></span>
-<span class="line"><span class="comment">/// @param b 第二个整数</span></span>
-<span class="line"><span class="comment">/// @return 两数之和</span></span>
+      <article id="mcp" hidden aria-label="MCP 工具" data-en-aria-label="MCP tools">
+        <div class="filename"><span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 3h12l4 4v14H4zM8 11h8M8 15h5"/></svg>add.candle</span><div class="editor-actions"><a class="try" href="docs/#run/mcp" data-en="Run online"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 1.7v12.6L14 8z"/></svg>在线运行</a><button type="button" class="copy" data-copy="mcp-code" aria-label="复制代码" title="复制代码" data-en-aria-label="Copy code" data-en-title="Copy code"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M8 8h12v13H8zM4 16H3V3h12v1"/></svg><span data-en="Copy">复制</span></button></div></div>
+        <pre tabindex="0"><code id="mcp-code"><span class="line"><span class="comment" data-en="/// Add two integers.">/// 计算两个整数的和。</span></span>
+<span class="line"><span class="comment" data-en="/// @param a The first integer">/// @param a 第一个整数</span></span>
+<span class="line"><span class="comment" data-en="/// @param b The second integer">/// @param b 第二个整数</span></span>
+<span class="line"><span class="comment" data-en="/// @return The sum">/// @return 两数之和</span></span>
 <span class="line"><span class="keyword">@register</span>(timeout: <span class="num">1000</span>)</span>
 <span class="line"><span class="type">int</span> add(<span class="type">int</span> a, <span class="type">int</span> b) =&gt; a + b;</span></code></pre>
-        <div class="note"><p>注册顶层函数后，工具说明来自文档注释。使用 stdio 启动时，服务会等待客户端发来请求。</p><a href="docs/#mcp">MCP 工具 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div>
+        <div class="note"><p data-en="Doc comments describe the registered function. When started over stdio, the server waits for a client request.">注册顶层函数后，工具说明来自文档注释。使用 stdio 启动时，服务会等待客户端发来请求。</p><a href="docs/#mcp" data-en="MCP tools">MCP 工具 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div>
       </article>
     </div>
   </div>
@@ -106,43 +109,43 @@
 <section class="wrap split bench" id="performance">
   <div>
     <div class="eyebrow">01 <b>/</b> PARALLEL</div>
-    <h2>从串行到多核</h2>
-    <p>总工作量固定为 16 组数值计算，共 9,600 万次迭代。每组运行 7 次，取耗时中位数。分成 8 个 <code>section</code> 后，耗时从 145 ms 降到 19 ms，结果与串行一致。</p>
-    <a class="link" href="https://github.com/PythonnotJava/Candle/blob/main/benchmarks/native/parallel_sections.py">查看基准脚本 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+    <h2 data-en="From one core to many">从串行到多核</h2>
+    <p><span class="local" lang="zh-CN">总工作量固定为 16 组数值计算，共 9,600 万次迭代。每组运行 7 次，取耗时中位数。分成 8 个 <code>section</code> 后，耗时从 145 ms 降到 19 ms，结果与串行一致。</span><span class="local" lang="en" hidden>The benchmark divides 96 million iterations into 16 equal jobs. With eight <code>section</code> blocks, median runtime across seven runs fell from 145 ms to 19 ms. The result matched the serial run.</span></p>
+    <a class="link" href="https://github.com/Spiritst/Candle/blob/main/benchmarks/native/parallel_sections.py" data-en="Benchmark script">查看基准脚本 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
   </div>
   <figure class="plot">
-    <figcaption>运行时间 <span>越短越快 · ms</span></figcaption>
-    <div class="bar"><span>串行</span><div><i style="width:100.00%"></i></div><strong>145 ms</strong></div>
+    <figcaption data-en="Runtime">运行时间 <span data-en="Shorter is faster · ms">越短越快 · ms</span></figcaption>
+    <div class="bar"><span data-en="Serial">串行</span><div><i style="width:100.00%"></i></div><strong>145 ms</strong></div>
     <div class="bar"><span>1 section</span><div><i style="width:100.00%"></i></div><strong>145 ms</strong></div>
     <div class="bar"><span>2 sections</span><div><i style="width:50.34%"></i></div><strong>73 ms</strong></div>
     <div class="bar"><span>4 sections</span><div><i style="width:25.52%"></i></div><strong>37 ms</strong></div>
     <div class="bar"><span>8 sections</span><div><i style="width:13.10%"></i></div><strong>19 ms</strong></div>
     <div class="bar"><span>16 sections</span><div><i style="width:13.10%"></i></div><strong>19 ms</strong></div>
-    <p class="small">Ryzen 7 5800H · 8 核 16 线程 · Windows x64 · Release</p>
+    <p class="small" data-en="Ryzen 7 5800H · 8 cores, 16 threads · Windows x64 · Release">Ryzen 7 5800H · 8 核 16 线程 · Windows x64 · Release</p>
   </figure>
 </section>
 <section id="mcp-tools">
   <div class="wrap split">
     <div>
       <div class="eyebrow">02 <b>/</b> MODEL CONTEXT PROTOCOL</div>
-      <h2>把函数变成 MCP 工具</h2>
-      <p>给顶层函数加上 <code>@register()</code>，Candle 就能从 <code>///</code> 注释和类型签名生成工具说明、输入参数和返回值的 JSON Schema。</p>
-      <p>已有函数也能复用。这里的 <code>subtotal</code> 既可由本地程序调用，也能通过 <code>@registerWrapper</code> 以 <code>order_total</code> 的名字提供给 MCP 客户端。</p>
+      <h2 data-en="Turn a function into an MCP tool">把函数变成 MCP 工具</h2>
+      <p><span class="local" lang="zh-CN">给顶层函数加上 <code>@register()</code>，Candle 就能从 <code>///</code> 注释和类型签名生成工具说明、输入参数和返回值的 JSON Schema。</span><span class="local" lang="en" hidden>Add <code>@register()</code> to a top-level function. Candle uses its <code>///</code> comments and type signature to generate the tool description and JSON schemas for its inputs and output.</span></p>
+      <p><span class="local" lang="zh-CN">已有函数也能复用。这里的 <code>subtotal</code> 既可由本地程序调用，也能通过 <code>@registerWrapper</code> 以 <code>order_total</code> 的名字提供给 MCP 客户端。</span><span class="local" lang="en" hidden>Call <code>subtotal</code> directly from your program. The <code>@registerWrapper</code> annotation also makes it available to MCP clients as <code>order_total</code>.</span></p>
       <div class="tool-links">
-        <a href="docs/#mcp">注册第一个工具 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
-        <a href="docs/#mcp-wrapper">复用已有函数 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
-        <a href="docs/#mcp-parallel">并行统计与结构化返回 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+        <a href="docs/#mcp" data-en="Register your first tool">注册第一个工具 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+        <a href="docs/#mcp-wrapper" data-en="Wrap an existing function">复用已有函数 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+        <a href="docs/#mcp-parallel" data-en="Parallel computation and structured results">并行统计与结构化返回 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
       </div>
     </div>
     <div class="tool-card">
       <div class="filename">
         <span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 3h12l4 4v14H4zM8 11h8M8 15h5"/></svg>mcp-wrapper.candle</span>
-        <div class="editor-actions"><a class="try" href="docs/#run/mcp-wrapper"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 1.7v12.6L14 8z"/></svg>在线运行</a><button type="button" class="copy" data-copy="wrapper-source" aria-label="复制订单工具源码"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M8 8h12v13H8zM4 16H3V3h12v1"/></svg>复制</button></div>
+        <div class="editor-actions"><a class="try" href="docs/#run/mcp-wrapper" data-en="Run online"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 1.7v12.6L14 8z"/></svg>在线运行</a><button type="button" class="copy" data-copy="wrapper-source" aria-label="复制订单工具源码" data-en-aria-label="Copy the order tool source" data-en="Copy"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M8 8h12v13H8zM4 16H3V3h12v1"/></svg>复制</button></div>
       </div>
-      <pre tabindex="0"><code id="wrapper-source"><span class="line"><span class="comment">/// 计算订单小计，金额以分为单位。</span></span>
-<span class="line"><span class="comment">/// @param price 单价，单位为分</span></span>
-<span class="line"><span class="comment">/// @param count 购买数量</span></span>
-<span class="line"><span class="comment">/// @return 小计，单位为分</span></span>
+      <pre tabindex="0"><code id="wrapper-source"><span class="line"><span class="comment" data-en="/// Calculate the subtotal in cents.">/// 计算订单小计，金额以分为单位。</span></span>
+<span class="line"><span class="comment" data-en="/// @param price Unit price in cents">/// @param price 单价，单位为分</span></span>
+<span class="line"><span class="comment" data-en="/// @param count Number of items">/// @param count 购买数量</span></span>
+<span class="line"><span class="comment" data-en="/// @return Subtotal in cents">/// @return 小计，单位为分</span></span>
 <span class="line"><span class="type">int</span> subtotal(<span class="type">int</span> price, <span class="type">int</span> count) =&gt; price * count;</span>
 <span class="line"></span>
 <span class="line"><span class="keyword">@registerWrapper</span>(name: <span class="string">"order_total"</span>, timeout: <span class="num">2000</span>)</span>
@@ -153,73 +156,122 @@
 <span class="line">    <span class="keyword">return</span> <span class="num">0</span>;</span>
 <span class="line">}</span></code></pre>
       <div class="tool-result">
-        <span>本地调用</span><code>subtotal(250, 3)</code><samp>750</samp>
-        <span>MCP 调用</span><code>order_total · {"price":250,"count":3}</code><samp>750</samp>
+        <span data-en="Local call">本地调用</span><code>subtotal(250, 3)</code><samp>750</samp>
+        <span data-en="MCP call">MCP 调用</span><code>order_total · {"price":250,"count":3}</code><samp>750</samp>
       </div>
     </div>
   </div>
 </section>
+<section id="packages" class="wrap split">
+  <div>
+    <div class="eyebrow">03 <b>/</b> PACKAGES &amp; SKILLS</div>
+    <h2 data-en="Share a library as a skill">一个库，也是一项 Skill</h2>
+    <p><span class="local" lang="zh-CN">把 <code>SKILL.md</code> 放在库的根目录。Candle 用文件头部的元数据检查依赖，支持 Skill 的助手则可以阅读正文中的使用说明和示例。</span><span class="local" lang="en" hidden>Put a <code>SKILL.md</code> file in the package root. Candle checks dependencies in its metadata. Assistants that support skills can read the instructions and examples in the body.</span></p>
+    <p><span class="local" lang="zh-CN">例如，程序通过 <code>import complex;</code> 调用复数库。助手阅读同一个包里的 <a class="tool-ref" href="https://github.com/Spiritst/pkgs/blob/main/complex/SKILL.md">complex/SKILL.md</a>，就能了解如何求模、开方和处理边界情况。</span><span class="local" lang="en" hidden>For example, your code imports a complex number library with <code>import complex;</code>. An assistant can read <a class="tool-ref" href="https://github.com/Spiritst/pkgs/blob/main/complex/SKILL.md">complex/SKILL.md</a> to learn how to calculate magnitudes and square roots and handle edge cases.</span></p>
+    <div class="tool-links">
+      <a href="docs/#packages" data-en="Install and use packages ↗">安装和调用库 ↗</a>
+      <a href="https://github.com/Spiritst/pkgs" data-en="Browse packages ↗">浏览第三方库 ↗</a>
+    </div>
+  </div>
+  <div class="tool-card">
+    <div class="filename"><span>main.candle</span><button type="button" class="copy" data-copy="complex-source" aria-label="复制代码" data-en-aria-label="Copy code" data-en="Copy">复制</button></div>
+    <pre tabindex="0"><code id="complex-source"><span class="line"><span class="keyword">import</span> complex;</span>
+<span class="line"></span>
+<span class="line"><span class="type">int</span> main() {</span>
+<span class="line">    <span class="type">Complex</span> z = <span class="type">Complex</span>(<span class="num">3.0</span>, <span class="num">4.0</span>);</span>
+<span class="line">    <span class="keyword">print</span>(z.abs());</span>
+<span class="line">    <span class="keyword">return</span> <span class="num">0</span>;</span>
+<span class="line">}</span></code></pre>
+    <div class="tool-result"><span data-en="Check dependencies">检查依赖</span><code>candle deps</code><samp>complex</samp>
+      <span data-en="Run locally">运行程序</span><code>candle run --backend interpreter</code><samp>5</samp></div>
+  </div>
+</section>
 <section id="gallery"><div class="wrap split gallery">
   <div class="gtext">
-    <div class="eyebrow">03 <b>/</b> BUILT WITH CANDLE</div>
+    <div class="eyebrow">04 <b>/</b> UI GALLERY</div>
     <h2><img src="images/grandeur.png" alt="" width="40" height="40">Grandeur</h2>
-    <p>一套 Candle 控件用于桌面和 Web。浏览桌面版的实际截图，或在浏览器中试用内置的 114 种图表之一。</p>
-    <div class="views" role="group" aria-label="切换 Grandeur 截图">
-      <button type="button" data-img="images/scene.png" data-desc="深色主题下的透视相机、网格与深度遮挡。" aria-pressed="true">三维场景</button>
-      <button type="button" data-img="images/controls.png" data-desc="按钮、状态标签与键盘快捷键。" aria-pressed="false">基础控件</button>
-      <button type="button" data-img="images/data.png" data-desc="表格与一万行数据的虚拟列表。" aria-pressed="false">数据列表</button>
-      <button type="button" data-img="images/stream.png" data-desc="可折叠的思考区与持续更新的正文。" aria-pressed="false">流式内容</button>
-      <button type="button" data-img="images/markdown.png" data-desc="载入 example.md 后的原生排版效果。" aria-pressed="false">Markdown</button>
+    <p data-en="Use the same Candle controls on desktop and web. Browse desktop screenshots or try an interactive chart in your browser.">一套 Candle 控件用于桌面和 Web。浏览桌面版的实际截图，或在浏览器中试用交互图表。</p>
+    <div class="views" role="group" aria-label="切换 Grandeur 截图" data-en-aria-label="Choose a Grandeur screenshot">
+      <button type="button" data-img="images/scene.png" data-desc="深色主题下的透视相机、网格与深度遮挡。" aria-pressed="true" data-en-desc="A perspective camera, grid and depth occlusion in dark mode." data-en="3D scene">三维场景</button>
+      <button type="button" data-img="images/controls.png" data-desc="按钮、状态标签与键盘快捷键。" aria-pressed="false" data-en-desc="Buttons, status labels and keyboard shortcuts." data-en="Controls">基础控件</button>
+      <button type="button" data-img="images/data.png" data-desc="表格与一万行数据的虚拟列表。" aria-pressed="false" data-en-desc="A table and a virtual list of 10,000 rows." data-en="Data">数据列表</button>
+      <button type="button" data-img="images/stream.png" data-desc="可折叠的思考区与持续更新的正文。" aria-pressed="false" data-en-desc="A collapsible reasoning panel and streaming response." data-en="Streaming">流式内容</button>
+      <button type="button" data-img="images/markdown.png" data-desc="载入 example.md 后的原生排版效果。" aria-pressed="false" data-en-desc="Native rendering of example.md.">Markdown</button>
     </div>
-    <div class="live-links"><a href="live/dashboard/">操作交互图表 ↗</a><a href="docs/#dashboard">查看源码</a></div>
-    <a class="repo-link" href="https://github.com/PythonnotJava/grandeur">Grandeur GitHub <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+    <div class="live-links"><a href="live/dashboard/" data-en="Explore the chart ↗">操作交互图表 ↗</a><a href="docs/#dashboard" data-en="View source">查看源码</a></div>
+    <a class="repo-link" href="https://github.com/Spiritst/grandeur">Grandeur GitHub <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
   </div>
   <figure class="shot">
-    <button type="button" id="expand" aria-label="放大查看截图"><img src="images/scene.png" id="preview" loading="lazy" alt="Grandeur 三维场景" width="1080" height="760"><span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M10 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12M15 15l6 6M7 10h6m-3-3v6"/></svg></span></button>
-    <figcaption aria-live="polite">深色主题下的透视相机、网格与深度遮挡。</figcaption>
+    <button type="button" id="expand" aria-label="放大查看截图" data-en-aria-label="Enlarge screenshot"><img src="images/scene.png" id="preview" loading="lazy" alt="Grandeur 三维场景" width="1080" height="760" data-en-alt="Grandeur 3D scene"><span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M10 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12M15 15l6 6M7 10h6m-3-3v6"/></svg></span></button>
+    <figcaption aria-live="polite" data-en="A perspective camera, grid and depth occlusion in dark mode.">深色主题下的透视相机、网格与深度遮挡。</figcaption>
+  </figure>
+</div>
+<div id="vitality" class="wrap split gallery">
+  <div class="gtext">
+    <div class="eyebrow">04 <b>/</b> MOTION GALLERY</div>
+    <h2><img src="images/vitality.ico" alt="" width="40" height="40" loading="lazy">Vitality</h2>
+    <p data-en="Animate a camera, draw a scene and export a video in Candle. In Sample Data, the camera zooms in on one of 21 bars and reveals a 2D comparison of two groups.">用 Candle 编排镜头、绘制动画和导出视频。在《Sample Data》中，镜头从 21 根立柱中选中一根，拉近后展开二维曲线，对比两组示例数据。</p>
+    <div class="chapters" role="group" aria-label="跳转到视频章节" data-en-aria-label="Jump to a chapter">
+      <button type="button" data-time="0" data-en="Overview"><time datetime="PT0S">00:00</time> 三维全景</button>
+      <button type="button" data-time="4.25" data-en="Selection"><time datetime="PT4.25S">00:04</time> 选中立柱</button>
+      <button type="button" data-time="8.6" data-en="Comparison"><time datetime="PT8.6S">00:08</time> 展开曲线</button>
+      <button type="button" data-time="17.45" data-en="Pullback"><time datetime="PT17.45S">00:17</time> 拉回全景</button>
+    </div>
+    <div class="live-links">
+      <a href="https://github.com/Spiritst/vitality/tree/main/examples/sample_data" data-en="View the source ↗">查看示例源码 ↗</a>
+      <a href="media/sample-data.mp4" download data-en="Download MP4">下载 MP4</a>
+    </div>
+    <a class="repo-link" href="https://github.com/Spiritst/vitality">Vitality GitHub ↗</a>
+  </div>
+  <figure class="film">
+    <video id="sample-data" width="1920" height="1080" poster="images/sample-data.png" controls playsinline preload="none" aria-label="Sample Data 动画演示" data-en-aria-label="Sample Data animation">
+      <source src="media/sample-data.mp4" type="video/mp4">
+      <a href="media/sample-data.mp4" data-en="Download MP4">下载 MP4</a>
+    </video>
+    <figcaption>Sample Data <span>00:22 &nbsp;·&nbsp; 1080p &nbsp;·&nbsp; 60 FPS</span></figcaption>
   </figure>
 </div></section>
 <section id="web"><div class="wrap split">
-  <div><div class="eyebrow">04 <b>/</b> CANDLE ON THE WEB</div>
-    <h2>在浏览器里运行 Candle</h2>
-    <p>试着点按加减按钮。计数器由 Candle 编译为 WebAssembly，表达式 <code>minus | count | plus</code> 将三个控件排成一行。</p>
-    <p class="try-links"><a class="link" href="docs/#web-counter">查看计数器源码 ↗</a><a class="link" href="https://github.com/PythonnotJava/Candle/blob/main/spec/WEB.md">Web 构建指南 ↗</a></p>
+  <div><div class="eyebrow">05 <b>/</b> CANDLE ON THE WEB</div>
+    <h2 data-en="Run Candle in your browser">在浏览器里运行 Candle</h2>
+    <p><span class="local" lang="zh-CN">试着点按加减按钮。计数器由 Candle 编译为 WebAssembly，表达式 <code>minus | count | plus</code> 将三个控件排成一行。</span><span class="local" lang="en" hidden>Try the plus and minus buttons. Candle compiles the counter to WebAssembly. The expression <code>minus | count | plus</code> arranges all three controls in one row.</span></p>
+    <p class="try-links"><a class="link" href="docs/#web-counter" data-en="Counter source ↗">查看计数器源码 ↗</a><a class="link" href="https://github.com/Spiritst/Candle/blob/main/spec/WEB.md" data-en="Web build guide ↗">Web 构建指南 ↗</a></p>
   </div>
   <div class="live-counter">
-    <div class="filename"><span>web-counter.candle</span><a href="live/counter/" target="_blank" rel="noopener">新窗口运行 ↗</a></div>
-    <iframe src="live/counter/" loading="lazy" title="Candle Web 计数器" height="174"></iframe>
+    <div class="filename"><span>web-counter.candle</span><a href="live/counter/" target="_blank" rel="noopener" data-en="Open in a new tab ↗">新窗口运行 ↗</a></div>
+    <iframe src="live/counter/" loading="lazy" title="Candle Web 计数器" height="174" data-en-title="Candle web counter"></iframe>
   </div>
 </div></section>
 <section class="wrap split start" id="start">
-  <div><div class="eyebrow">05 <b>/</b> QUICK START</div><h2>写下第一段代码</h2>
-    <p><a href="https://github.com/PythonnotJava/Candle/releases/latest/download/Candle-windows-x86_64.zip">下载 SDK</a>，将压缩包解压到一个独立目录，把其中的 <code>bin</code> 加到 <code>Path</code>。打开新的 PowerShell 窗口，运行 <code>candlec --version</code> 检查安装。</p>
-    <p class="small" id="source-sdk">SDK 已包含 Web 编译器和标准库。构建图形项目请参照 <a href="https://github.com/PythonnotJava/grandeur/blob/main/WEB.md">Grandeur 安装说明</a>。需要自行编译 SDK 时，可查看 <a href="https://github.com/PythonnotJava/Candle/blob/main/scripts/README.md">源码构建指南</a>。</p>
-    <p>保存入门示例为 <code>hello.candle</code>。在文件所在目录用解释器运行，你会看到 <samp>Hello, Candle!</samp></p>
-    <p class="small">构建原生程序还需要 LLVM Clang、MSVC 构建工具和 Windows SDK。使用解释器可以跳过这一步。</p>
+  <div><div class="eyebrow">06 <b>/</b> QUICK START</div><h2 data-en="Write your first program">写下第一段代码</h2>
+    <p><span class="local" lang="zh-CN"><a href="https://github.com/Spiritst/Candle/releases/latest/download/Candle-windows-x86_64.zip">下载 SDK</a>，将压缩包解压到一个独立目录，把其中的 <code>bin</code> 加到 <code>Path</code>。打开新的 PowerShell 窗口，运行 <code>candlec --version</code> 检查安装。</span><span class="local" lang="en" hidden><a href="https://github.com/Spiritst/Candle/releases/latest/download/Candle-windows-x86_64.zip">Download the SDK</a> and extract it to a new folder. Add its <code>bin</code> directory to your <code>Path</code>. Open a new PowerShell window and run <code>candlec --version</code> to check the installation.</span></p>
+    <p class="small" id="source-sdk"><span class="local" lang="zh-CN">SDK 已包含 Web 编译器和标准库。构建图形项目请参照 <a href="https://github.com/Spiritst/grandeur/blob/main/WEB.md">Grandeur 安装说明</a>。需要自行编译 SDK 时，可查看 <a href="https://github.com/Spiritst/Candle/blob/main/scripts/README.md">源码构建指南</a>。</span><span class="local" lang="en" hidden>The SDK includes the web compiler and the standard library. For UI projects, see the <a href="https://github.com/Spiritst/grandeur/blob/main/WEB.md">Grandeur setup guide</a>. To compile the SDK yourself, see the <a href="https://github.com/Spiritst/Candle/blob/main/scripts/README.md">source build guide</a>.</span></p>
+    <p><span class="local" lang="zh-CN">保存入门示例为 <code>hello.candle</code>。在文件所在目录用解释器运行，你会看到 <samp>Hello, Candle!</samp></span><span class="local" lang="en" hidden>Save the example as <code>hello.candle</code>. In the same directory, run it with the interpreter. You should see <samp>Hello, Candle!</samp></span></p>
+    <p class="small" data-en="Native builds also require LLVM Clang, MSVC Build Tools and the Windows SDK. The interpreter works without these tools.">构建原生程序还需要 LLVM Clang、MSVC 构建工具和 Windows SDK。使用解释器可以跳过这一步。</p>
   </div>
   <div class="quick">
-    <div class="filename"><span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 3h12l4 4v14H4zM8 11h8M8 15h5"/></svg>hello.candle</span><div class="editor-actions"><a class="try" href="docs/#run/hello"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 1.7v12.6L14 8z"/></svg>在线运行</a><button type="button" class="copy" data-copy="hello" aria-label="复制代码" title="复制代码"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M8 8h12v13H8zM4 16H3V3h12v1"/></svg><span>复制</span></button></div></div>
+    <div class="filename"><span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 3h12l4 4v14H4zM8 11h8M8 15h5"/></svg>hello.candle</span><div class="editor-actions"><a class="try" href="docs/#run/hello" data-en="Run online"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 1.7v12.6L14 8z"/></svg>在线运行</a><button type="button" class="copy" data-copy="hello" aria-label="复制代码" title="复制代码" data-en-aria-label="Copy code" data-en-title="Copy code"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M8 8h12v13H8zM4 16H3V3h12v1"/></svg><span data-en="Copy">复制</span></button></div></div>
     <pre tabindex="0"><code id="hello"><span class="line"><span class="type">int</span> main() {</span>
 <span class="line">    <span class="keyword">print</span>(<span class="string">"Hello, Candle!"</span>);</span>
 <span class="line">    <span class="keyword">return</span> <span class="num">0</span>;</span>
 <span class="line">}</span></code></pre>
-    <h3>使用解释器运行</h3>
-    <div class="cmd"><code id="interpret">candlec run hello.candle --backend interpreter</code><button type="button" class="copy" data-copy="interpret" aria-label="复制命令" title="复制命令"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M8 8h12v13H8zM4 16H3V3h12v1"/></svg><span>复制</span></button></div>
-    <h3>编译为原生程序</h3>
-    <div class="cmd"><code id="build">candlec build hello.candle --release -o hello.exe</code><button type="button" class="copy" data-copy="build" aria-label="复制命令" title="复制命令"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M8 8h12v13H8zM4 16H3V3h12v1"/></svg><span>复制</span></button></div>
+    <h3 data-en="Run with the interpreter">使用解释器运行</h3>
+    <div class="cmd"><code id="interpret">candlec run hello.candle --backend interpreter</code><button type="button" class="copy" data-copy="interpret" aria-label="复制命令" title="复制命令" data-en-aria-label="Copy command" data-en-title="Copy command"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M8 8h12v13H8zM4 16H3V3h12v1"/></svg><span data-en="Copy">复制</span></button></div>
+    <h3 data-en="Build a native executable">编译为原生程序</h3>
+    <div class="cmd"><code id="build">candlec build hello.candle --release -o hello.exe</code><button type="button" class="copy" data-copy="build" aria-label="复制命令" title="复制命令" data-en-aria-label="Copy command" data-en-title="Copy command"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M8 8h12v13H8zM4 16H3V3h12v1"/></svg><span data-en="Copy">复制</span></button></div>
   </div>
 </section>
 <section class="wrap" id="docs">
-  <div class="eyebrow">06 <b>/</b> RESOURCES</div>
-  <h2>文档与示例</h2>
-  <p>在线编辑并运行 33 个案例，或查阅 43 个关键字的用法。</p>
-  <div class="links"><a href="docs/">中文手册 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="docs/#keywords">关键字索引 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="docs/#catalog">在线示例库 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="docs/#signals">并行与信号 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="docs/#future">异步编程 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="docs/#mcp">MCP 工具服务 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="docs/#matrix">Panum 数值计算 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="https://github.com/PythonnotJava/Candle/tree/main/lib">标准库源码 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="docs/#html-fragment">HTML 解析 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div>
+  <div class="eyebrow">07 <b>/</b> RESOURCES</div>
+  <h2 data-en="Docs and examples">文档与示例</h2>
+  <p data-en="Run examples online, look up keywords and learn how to manage packages.">在线编辑并运行示例，查阅关键字，学习如何管理和调用库。</p>
+  <div class="links"><a href="docs/#packages" data-en="Packages and skills ↗">库与 Skill 指南 ↗</a><a href="https://github.com/Spiritst/pkgs" data-en="Package repository ↗">第三方库仓库 ↗</a><a href="#vitality" data-en="Vitality animation ↗">Vitality 动画 ↗</a><a href="docs/" data-en="Language guide">编程手册 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="docs/#keywords" data-en="Keyword index">关键字索引 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="docs/#catalog" data-en="Online examples">在线示例库 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="docs/#signals" data-en="Parallel sections and signals">并行与信号 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="docs/#future" data-en="Async programming">异步编程 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="docs/#mcp" data-en="MCP servers">MCP 工具服务 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="docs/#matrix" data-en="Numerics with Panum">Panum 数值计算 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="https://github.com/Spiritst/Candle/tree/main/lib" data-en="Standard library source">标准库源码 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="docs/#html-fragment" data-en="Parsing HTML">HTML 解析 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div>
 </section>
 </main>
-<footer><div class="wrap"><a class="brand" href="#home"><img width="42" height="42" alt="" src="images/candle.png">Candle</a><a href="https://github.com/PythonnotJava/Candle/releases/latest">最新发布</a><a href="https://github.com/PythonnotJava/Candle/issues">反馈问题 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="#home">回到顶部 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg></a></div></footer>
-<dialog aria-label="Grandeur 截图大图">
+<footer><div class="wrap"><a class="brand" href="#home"><img width="42" height="42" alt="" src="images/candle.png">Candle</a><a href="https://github.com/Spiritst/Candle/releases/latest" data-en="Latest release">最新发布</a><a href="https://github.com/Spiritst/Candle/issues" data-en="Report an issue">反馈问题 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="#home" data-en="Back to top">回到顶部 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg></a></div></footer>
+<dialog aria-label="Grandeur 截图大图" data-en-aria-label="Enlarged Grandeur screenshot">
   <div class="picture"><img id="full" alt="" width="1080" height="760"></div>
-  <div class="tools"><button type="button" id="prev" aria-label="上一张"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M20 12H4m6 6-6-6 6-6"/></svg></button><span aria-live="polite" id="count"></span><button type="button" id="next" aria-label="下一张"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button><button type="button" id="close" aria-label="关闭" autofocus><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button></div>
+  <div class="tools"><button type="button" id="prev" aria-label="上一张" data-en-aria-label="Previous"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M20 12H4m6 6-6-6 6-6"/></svg></button><span aria-live="polite" id="count"></span><button type="button" id="next" aria-label="下一张" data-en-aria-label="Next"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button><button type="button" id="close" aria-label="关闭" autofocus data-en-aria-label="Close"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button></div>
 </dialog>
 <div role="status" id="toast"></div>
 </body>

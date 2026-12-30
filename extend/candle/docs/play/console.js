@@ -1,4 +1,6 @@
 "use strict";
+const englishUI = new URLSearchParams(self.location.search).get("lang") === "en";
+const uiText = (zh, en) => englishUI ? en : zh;
 // A fresh Worker runs exactly one program. No source eval, DOM access or host packages.
 let output="", sent=false;
 function finish(code,error){
@@ -9,7 +11,7 @@ function finish(code,error){
 }
 function write(line){
   if (output.length+String(line).length > 65536) {
-    finish(1,"输出超过 64 KiB，已停止运行。");
+    finish(1,uiText("输出超过 64 KiB，已停止运行。", "Stopped after 64 KiB of output."));
     throw Error("Output limit");
   }
   output+=line+"\n";
@@ -33,5 +35,5 @@ onmessage = ({data})=>{
       } catch(e){ finish(1,e); }
     }
   };
-  try { importScripts("runtime.js?asset=655eb0dd88cd"); } catch(e){ finish(1,e); }
+  try { importScripts("runtime.js?asset=bfc43b7aa2b8"); } catch(e){ finish(1,e); }
 };

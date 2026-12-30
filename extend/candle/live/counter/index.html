@@ -15,6 +15,10 @@
 <script src="candle.packages.js"></script>
 <script>
 "use strict";
+const english = new URLSearchParams(location.search).get("lang") === "en";
+if (english) document.documentElement.lang = "en";
+const pageTitle = english ? "Counter · Grandeur" : document.title;
+document.title = pageTitle;
 const Candle = window.Candle = { exports: Object.create(null), exitCode: null };
 const hostImports = new Map();
 Candle.register = (name, fn) => {
@@ -97,6 +101,9 @@ var Module = {
       for (const name of Module.candleExports) Candle.exports[name] = bindExport(wasm, name, strings.get(name));
       window.dispatchEvent(new Event("candle:init"));
       const code = true ? wasm.candle_start() : 0;
+      // Grandeur sets its native window title while the WebAssembly module starts.
+      document.title = pageTitle;
+      document.getElementById("grandeur")?.setAttribute("aria-label", pageTitle);
       started(Candle);
       if (!Module.candlePending) Module.candleComplete(code);
     } catch (error) { fatal(error); }
@@ -106,11 +113,12 @@ Module.candleHost=window.candlePackageFactory(Module);
 
 
 if (location.protocol === "file:") {
-  fatal("Serve this directory over HTTP or HTTPS to load the WebAssembly module.");
+  fatal(english ? "Serve this directory over HTTP or HTTPS to load the WebAssembly module."
+                : "请通过 HTTP 或 HTTPS 打开此页面，以加载 WebAssembly 模块。");
 } else {
   const script = document.createElement("script");
   script.src = Module.candleScriptURL;
-  script.onerror = () => fatal("Cannot load " + script.src);
+  script.onerror = () => fatal((english ? "Cannot load " : "无法加载 ") + script.src);
   document.body.append(script);
 }
 </script>
