@@ -1,0 +1,5 @@
+/// Return remaining capacity in MiB. A negative result means over budget.
+/// @param budget Capacity in MiB.
+/// @param used Observed usage in MiB.
+/// @return Signed remaining capacity in MiB.
+int remaining(int budget, int used) => budget - used;

@@ -1,0 +1,7 @@
+swapped candlec: \\?\WORK\svc\main.candle:3:1: MCP: @registerWrapper must directly forward every parameter unchanged to a documented function
+undocumented candlec: \\?\WORK\svc\main.candle:7:1: MCP: tool 'remaining_many' requires a leading /// description
+duplicate candlec: \\?\WORK\svc\main.candle:7:1: MCP: duplicate tool name 'headroom'
+undeclared svc  SDK 0.1.2 (>=0.1.2)  windows
+candle: WORK\svc\SKILL.md: undeclared dependency 'packet' imported by WORK\svc\main.candle. Add to metadata.dependencies:
+    packet: 'WORK\packet'
+sdk candle: WORK\svc\SKILL.md: requires SDK >=9.0.0, found candlec 0.1.2

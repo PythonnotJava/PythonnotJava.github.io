@@ -1,0 +1,14 @@
+import packet;
+
+@registerWrapper(name: "headroom")
+int one(int budget, int used) => remaining(budget, used);
+
+/// Compute remaining capacity in MiB for each observation in order.
+@register(name: "remaining_many")
+List<int> many(int budget, List<int> used) {
+    List<int> result = [];
+    for (int i = 0; i < used.length; i++) {
+        result.add(remaining(budget, used[i]));
+    }
+    return result;
+}

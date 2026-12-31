@@ -1,0 +1,57 @@
+[
+  {
+    "description": "Return remaining capacity in MiB. A negative result means over budget.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "budget": {
+          "description": "Capacity in MiB.",
+          "type": "integer"
+        },
+        "used": {
+          "description": "Observed usage in MiB.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "budget",
+        "used"
+      ],
+      "type": "object"
+    },
+    "name": "headroom",
+    "outputSchema": {
+      "description": "Signed remaining capacity in MiB.",
+      "type": "integer"
+    }
+  },
+  {
+    "description": "Compute remaining capacity in MiB for each observation in order.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "budget": {
+          "type": "integer"
+        },
+        "used": {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "budget",
+        "used"
+      ],
+      "type": "object"
+    },
+    "name": "remaining_many",
+    "outputSchema": {
+      "items": {
+        "type": "integer"
+      },
+      "type": "array"
+    }
+  }
+]
