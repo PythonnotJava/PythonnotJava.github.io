@@ -299,6 +299,47 @@ nav {
   background: var(--bg);
   color: var(--text);
 }
+#rgb {
+  display: flex;
+  flex: none;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px 24px;
+  margin: 0;
+  padding: 10px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--edge);
+  background: var(--bar);
+  color: #c1cede;
+  font-size: 12px;
+  min-width: 0;
+}
+#rgb > div, #rgb label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+#rgb label {
+  gap: 2px;
+  font: 12px var(--mono);
+}
+#rgb label:nth-of-type(1) { color: #ff918c; }
+#rgb label:nth-of-type(2) { color: #78d5ab; }
+#rgb label:nth-of-type(3) { color: #88baff; }
+#rgb input {
+  height: 27px;
+  padding: 3px;
+  color: var(--text);
+  width: 37px;
+  text-align: center;
+  appearance: textfield;
+}
+#rgb input::-webkit-inner-spin-button { appearance: none; }
+#rgb input[type=color] { appearance: auto; cursor: pointer; width: 29px; }
+#rgb input::-webkit-color-swatch-wrapper { padding: 0; }
+#rgb input::-webkit-color-swatch { border: 0; border-radius: 3px; }
+#rgb input:invalid { border-color: #ff918c; }
+#rgb small { font-size: 12px; line-height: 1.55; }
 #area {
   display: flex;
   flex: 1;

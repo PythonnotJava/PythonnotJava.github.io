@@ -11,9 +11,9 @@
     />
     <title>Candle Micro · 嵌入式工作台</title>
     <link rel="icon" href="./mark.svg" />
-    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./style.css?rgb=1" />
     <link rel="stylesheet" href="./modes.css" />
-    <script type="module" src="./app.js?modes=1"></script>
+    <script type="module" src="./app.js?rgb=1"></script>
   </head>
   <body>
     <header>
@@ -70,6 +70,11 @@
               <i data-i="download"></i>
             </button>
           </nav>
+          <fieldset id="rgb" hidden aria-label="灯带 RGB 配色">
+            <div data-color="rise"><span>上升</span></div>
+            <div data-color="fall"><span>下降</span></div>
+            <small hidden>配色需要 Palette 中的两组 RGB 整数。旧版草稿可先下载备份，再点「恢复示例」。</small>
+          </fieldset>
           <div id="area">
             <pre id="nums"></pre>
             <div class="viewport">

@@ -97,6 +97,7 @@ function button(parent, label, icon, fn, active = false) {
 }
 function update() {
   const locked = !doc || !board || busy || connecting;
+  $("rgb").disabled = locked;
   for (const id of ["run", "build", "open", "folder"]) $(id).disabled = locked;
   select.disabled = !doc || busy || connecting;
   $("restore").hidden = !samples?.[which];
@@ -138,7 +139,74 @@ function invalidate() {
 function escape(s) {
   return s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 }
+// Only edit unambiguous RGB literals in this sample. Keep custom expressions intact.
+const palette = $("rgb");
+const controls = [...palette.querySelectorAll("[data-color]")].map((row) => {
+  const title = row.textContent;
+  function input(parent, type, name) {
+    const field = document.createElement("input");
+    field.type = type;
+    field.setAttribute("aria-label", title + name);
+    parent.append(field);
+    return field;
+  }
+  const swatch = input(row, "color", "颜色");
+  const channels = [..."RGB"].map((letter) => {
+    const label = document.createElement("label");
+    label.textContent = letter;
+    row.append(label);
+    const field = input(label, "number", letter);
+    Object.assign(field, { min: 0, max: 255, step: 1, required: true, inputMode: "numeric" });
+    return field;
+  });
+  const pattern = new RegExp(
+    "^([ \\t]*static\\s+final\\s+RGB\\s+" + row.dataset.color +
+    "\\s*=\\s*RGB\\(\\s*)(\\d{1,3}\\s*,\\s*\\d{1,3}\\s*,\\s*\\d{1,3})(?=\\s*\\)\\s*;)", "gm",
+  );
+  function read() {
+    const matches = [...source.value.matchAll(pattern)];
+    if (matches.length !== 1) return null;
+    const m = matches[0], values = m[2].split(",").map(Number);
+    if (values.some((v) => v > 255)) return null;
+    return { at: m.index + m[1].length, length: m[2].length, values };
+  }
+  function write(values) {
+    if (palette.hidden || palette.disabled || tab !== "source") return;
+    const literal = read();
+    if (!literal) return;
+    const top = source.scrollTop, left = source.scrollLeft;
+    source.setRangeText(values.join(", "), literal.at, literal.at + literal.length, "preserve");
+    source.scrollTop = top;
+    source.scrollLeft = left;
+    edit();
+  }
+  swatch.oninput = () => write(swatch.value.slice(1).match(/../g).map((hex) => parseInt(hex, 16)));
+  for (const field of channels) {
+    field.oninput = () => {
+      if (channels.every((c) => c.validity.valid)) write(channels.map((c) => c.valueAsNumber));
+    };
+    field.onblur = () => syncPalette();
+  }
+  return { row, swatch, channels, read };
+});
+function syncPalette() {
+  palette.hidden = which !== "cascade" || tab !== "source";
+  if (palette.hidden) return;
+  const entries = controls.map((control) => control.read());
+  const valid = entries.every(Boolean);
+  palette.querySelector("small").hidden = valid;
+  controls.forEach(({row, swatch, channels}, i) => {
+    row.hidden = !valid;
+    if (!valid) return;
+    const values = entries[i].values;
+    swatch.value = "#" + values.map((v) => v.toString(16).padStart(2, "0")).join("");
+    channels.forEach((field, j) => {
+      if (field.valueAsNumber !== values[j]) field.value = values[j];
+    });
+  });
+}
 function render() {
+  syncPalette();
   const s = source.value;
   const token =
     /(\/\/[^\n]*|#[^\n]*|\/\*[\s\S]*?\*\/)|(f?"(?:\\.|[^"\\\n])*"|'[^'\n]*')|(@\w+)|(\b(?:import|return|for|when|if|else|final|class|static|this|true|false|async|await|parallel|signal|section|throw|break|continue|void|export)\b)|(\b(?:int|double|bool|[A-Z]\w*)\b)|(\b[0-9]+(?:\.[0-9]+)?\b)|(\b\w+(?=\s*\())/g;
@@ -544,7 +612,16 @@ async function reset() {
 async function init() {
   decorate();
   update();
-  samples = { hello: initial, ...(await (await fetch("./examples.json?modes=1")).json()) };
+  samples = { hello: initial, ...(await (await fetch("./examples.json?rgb=1")).json()) };
+  // Opening an example saved a draft even when the user made no edits.
+  // Upgrade only the exact old sample source, preserving personal edits and SKILL.md.
+  const prior = load("doc:cascade");
+  if (prior?.source?.length === 7230 && globalThis.crypto?.subtle) {
+    const bytes = await crypto.subtle.digest("SHA-256", enc.encode(prior.source));
+    const hash = Array.from(new Uint8Array(bytes), (v) => v.toString(16).padStart(2, "0")).join("");
+    if (hash === "985ee6824e83de0484863534ab06643ab71e871eb6ba67e5db18f952ba695e3d")
+      store("doc:cascade", { ...prior, source: samples.cascade.source });
+  }
   for (const [k, [label, ico]] of Object.entries(names))
     button($("samples"), label, ico, () => choose(k)).dataset.sample = k;
   const previous = load("last");
