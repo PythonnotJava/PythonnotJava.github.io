@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title data-en="Candle programming language · Native parallelism and WebAssembly">Candle 编程语言 · 原生并行与 WebAssembly</title>
-  <meta name="description" content="Candle（烛）支持原生并行、WebAssembly、MCP 和可以作为 Skill 分发的库。在线编写代码，浏览 Grandeur 与 Vitality 画廊，下载 Windows x64 SDK。" data-en-content="Run Candle in the browser, explore native parallelism and MCP tools, and share libraries as skills. Browse the Grandeur and Vitality gallery or download the Windows x64 SDK.">
+  <title data-en="Candle programming language · Native, WebAssembly and embedded development">Candle 编程语言 · 原生并行、WebAssembly 与嵌入式</title>
+  <meta name="description" content="Candle（烛）支持嵌入式开发、原生并行、WebAssembly、MCP 和可以作为 Skill 分发的库。在线编写代码，浏览 Grandeur 与 Vitality 画廊，下载 Windows x64 SDK。" data-en-content="Program microcontrollers in the browser, explore native parallelism and MCP tools, and share libraries as skills. Browse the Grandeur and Vitality gallery or download the Windows x64 SDK.">
   <link rel="alternate" hreflang="zh-CN" href="https://www.robot-shadow.cn/extend/candle/">
   <link rel="alternate" hreflang="en" href="https://www.robot-shadow.cn/extend/candle/?lang=en">
   <link rel="canonical" href="https://www.robot-shadow.cn/extend/candle/">
@@ -13,7 +13,7 @@
   <meta property="og:url" content="https://www.robot-shadow.cn/extend/candle/">
   <meta property="og:image" content="https://www.robot-shadow.cn/extend/candle/images/candle.png">
   <link rel="icon" href="images/candle.png">
-  <link rel="stylesheet" href="style.css?asset=55cf95fdcc6b">
+  <link rel="stylesheet" href="style.css?asset=9d13a1d8953d">
   <script defer src="site.js?asset=e04fe150826d"></script>
 </head>
 <body id="home">
@@ -21,7 +21,7 @@
 <header><div class="wrap head">
   <a class="brand" href="#home"><img width="42" height="42" alt="" src="images/candle.png">Candle</a>
   <nav id="nav" aria-label="主导航" data-en-aria-label="Main navigation">
-    <a href="#examples" data-en="Examples">语言示例</a><a href="#performance" data-en="Benchmarks">并行实测</a><a href="#mcp-tools">MCP</a><a href="#packages" data-en="Packages">第三方库</a><a href="#gallery" data-en="Gallery">项目展示</a><a href="#start" data-en="Quick start">快速开始</a><a href="docs/" data-en="Docs">文档</a>
+    <a href="#examples" data-en="Examples">语言示例</a><a href="#embedded" data-en="Embedded">嵌入式</a><a href="#performance" data-en="Benchmarks">并行实测</a><a href="#mcp-tools">MCP</a><a href="#packages" data-en="Packages">第三方库</a><a href="#gallery" data-en="Gallery">项目展示</a><a href="#start" data-en="Quick start">快速开始</a><a href="docs/" data-en="Docs">文档</a>
   </nav>
   <a id="language" class="language" href="?lang=en" lang="en" hreflang="en">English</a>
   <a class="github" href="https://github.com/Spiritst/Candle">GitHub <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
@@ -34,11 +34,12 @@
       <div class="eyebrow">CANDLE LANGUAGE <a href="https://github.com/Spiritst/Candle/releases/latest" class="release-link" data-en="Latest release"><span></span> 最新发布 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div>
       <h1>Candle<span>.</span></h1>
       <h2 data-en="Parallelism built into the language.">把并行写进语法。</h2>
-      <p><span class="local" lang="zh-CN">Candle（烛）是一门多范式编程语言。用 <code>parallel</code> 把工作分给多个核心，用 <code>async</code> 和 <code>await</code> 处理等待，编译为原生程序，或通过 <a class="tool-ref" href="#web">WebAssembly</a> 在浏览器中运行。加上 <a class="tool-ref" href="#mcp-tools">@register()</a>，函数就能作为 MCP 工具被调用。带有 <a class="tool-ref" href="#packages">SKILL.md</a> 的库还能作为 Skill 分发。</span><span class="local" lang="en" hidden>Candle runs natively or in the browser via <a class="tool-ref" href="#web">WebAssembly</a>. Split work across cores with <code>parallel</code>. Use <code>async</code> and <code>await</code> to handle waits. Expose functions as MCP tools with <a class="tool-ref" href="#mcp-tools">@register()</a> and share a package as a skill with <a class="tool-ref" href="#packages">SKILL.md</a>.</span></p>
+      <p><span class="local" lang="zh-CN">Candle（烛）支持桌面、Web 和<a class="tool-ref" href="#embedded">嵌入式开发</a>。用 <code>parallel</code> 把工作分给多个核心，用 <code>async</code> 和 <code>await</code> 处理等待，编译为原生程序，或通过 <a class="tool-ref" href="#web">WebAssembly</a> 在浏览器中运行。加上 <a class="tool-ref" href="#mcp-tools">@register()</a>，函数就能作为 MCP 工具被调用。带有 <a class="tool-ref" href="#packages">SKILL.md</a> 的库还能作为 Skill 分发。</span><span class="local" lang="en" hidden>Candle runs on <a class="tool-ref" href="#embedded">microcontrollers</a>, on the desktop and in the browser via <a class="tool-ref" href="#web">WebAssembly</a>. Split work across cores with <code>parallel</code>. Use <code>async</code> and <code>await</code> to handle waits. Expose functions as MCP tools with <a class="tool-ref" href="#mcp-tools">@register()</a> and share a package as a skill with <a class="tool-ref" href="#packages">SKILL.md</a>.</span></p>
       <div class="actions">
         <a class="primary" href="https://github.com/Spiritst/Candle/releases/latest/download/Candle-windows-x86_64.zip" data-en="Get Windows x64"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>下载 Windows x64</a>
         <a class="secondary" href="docs/#hello" data-en="Try online">在线编程 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
       </div>
+      <a class="micro-entry" href="micro/"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 2v3m6-3v3m-6 14v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg><span data-en="Open Candle Micro · Web Serial ↗">体验 Candle Micro · 网页串口工作台 ↗</span></a>
     </div>
     <div id="examples" class="editor">
       <div class="tabs" role="group" aria-label="切换语言示例" data-en-aria-label="Choose a code sample">
@@ -171,6 +172,7 @@
     <div class="tool-links">
       <a href="docs/#packages" data-en="Install and use packages ↗">安装和调用库 ↗</a>
       <a href="https://github.com/Spiritst/pkgs" data-en="Browse packages ↗">浏览第三方库 ↗</a>
+      <a href="https://github.com/Spiritst/Loquat" data-en="Loquat optimization solver ↗">Loquat 优化求解器 ↗</a>
     </div>
   </div>
   <div class="tool-card">
@@ -242,8 +244,21 @@
     <iframe src="live/counter/" loading="lazy" title="Candle Web 计数器" height="174" data-en-title="Candle web counter"></iframe>
   </div>
 </div></section>
+<section id="embedded" aria-labelledby="micro-head">
+  <div class="wrap">
+    <div class="eyebrow">06 <b>/</b> CANDLE MICRO</div>
+    <div class="micro-lead">
+      <h2 id="micro-head" data-en="From the browser to your board">从浏览器到开发板</h2>
+      <a class="micro-open" href="micro/" target="_blank" rel="noopener" data-en="Open workbench ↗">全屏打开工作台 ↗</a>
+    </div>
+    <p class="micro-copy" data-en="Try the simulator without a board. Select Rainbow LEDs to see all 60 pixels, then pause or step through the program. With a supported board, use desktop Chrome or Edge to select its USB serial port, flash firmware and inspect the output. No SDK installation required.">没有开发板也可以试。选择「彩虹流水灯」，点击「仿真」，观察 60 颗灯珠的变化，试试暂停和单步。接入开发板后，用桌面 Chrome 或 Edge 选择 USB 串口，就能烧录固件、查看日志和调用设备上的 MCP 工具。无需安装 SDK。</p>
+    <div class="micro-family"><span>ESP32-C3 <b>RISC-V</b></span><span>STM32F103C6 / C8 <b>ARM</b></span><a href="https://github.com/Spiritst/Candle/blob/main/runtime/micro/README.md" data-en="Board setup and examples ↗">接线与示例 ↗</a></div>
+    <iframe class="micro-ide" title="Candle Micro 网页串口工作台" data-en-title="Candle Micro Web Serial workbench" src="micro/" loading="lazy" allow="serial 'self'"></iframe>
+    <p class="micro-note" data-en="Flashing overwrites the application on your device. Check the board and back up the firmware first. STM32 flashing uses its USART1 bootloader. Single stepping is available in the simulator.">烧录会覆盖板上应用，请先核对型号并备份。STM32 网页烧录使用 USART1 引导程序。单步执行仅限仿真。</p>
+  </div>
+</section>
 <section class="wrap split start" id="start">
-  <div><div class="eyebrow">06 <b>/</b> QUICK START</div><h2 data-en="Write your first program">写下第一段代码</h2>
+  <div><div class="eyebrow">07 <b>/</b> QUICK START</div><h2 data-en="Write your first program">写下第一段代码</h2>
     <p><span class="local" lang="zh-CN"><a href="https://github.com/Spiritst/Candle/releases/latest/download/Candle-windows-x86_64.zip">下载 SDK</a>，将压缩包解压到一个独立目录，把其中的 <code>bin</code> 加到 <code>Path</code>。打开新的 PowerShell 窗口，运行 <code>candlec --version</code> 检查安装。</span><span class="local" lang="en" hidden><a href="https://github.com/Spiritst/Candle/releases/latest/download/Candle-windows-x86_64.zip">Download the SDK</a> and extract it to a new folder. Add its <code>bin</code> directory to your <code>Path</code>. Open a new PowerShell window and run <code>candlec --version</code> to check the installation.</span></p>
     <p class="small" id="source-sdk"><span class="local" lang="zh-CN">SDK 已包含 Web 编译器和标准库。构建图形项目请参照 <a href="https://github.com/Spiritst/grandeur/blob/main/WEB.md">Grandeur 安装说明</a>。需要自行编译 SDK 时，可查看 <a href="https://github.com/Spiritst/Candle/blob/main/scripts/README.md">源码构建指南</a>。</span><span class="local" lang="en" hidden>The SDK includes the web compiler and the standard library. For UI projects, see the <a href="https://github.com/Spiritst/grandeur/blob/main/WEB.md">Grandeur setup guide</a>. To compile the SDK yourself, see the <a href="https://github.com/Spiritst/Candle/blob/main/scripts/README.md">source build guide</a>.</span></p>
     <p><span class="local" lang="zh-CN">保存入门示例为 <code>hello.candle</code>。在文件所在目录用解释器运行，你会看到 <samp>Hello, Candle!</samp></span><span class="local" lang="en" hidden>Save the example as <code>hello.candle</code>. In the same directory, run it with the interpreter. You should see <samp>Hello, Candle!</samp></span></p>
@@ -262,7 +277,7 @@
   </div>
 </section>
 <section class="wrap" id="docs">
-  <div class="eyebrow">07 <b>/</b> RESOURCES</div>
+  <div class="eyebrow">08 <b>/</b> RESOURCES</div>
   <h2 data-en="Docs and examples">文档与示例</h2>
   <p data-en="Run examples online, look up keywords and learn how to manage packages.">在线编辑并运行示例，查阅关键字，学习如何管理和调用库。</p>
   <div class="links"><a href="docs/#packages" data-en="Packages and skills ↗">库与 Skill 指南 ↗</a><a href="https://github.com/Spiritst/pkgs" data-en="Package repository ↗">第三方库仓库 ↗</a><a href="#vitality" data-en="Vitality animation ↗">Vitality 动画 ↗</a><a href="docs/" data-en="Language guide">编程手册 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="docs/#keywords" data-en="Keyword index">关键字索引 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="docs/#catalog" data-en="Online examples">在线示例库 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="docs/#signals" data-en="Parallel sections and signals">并行与信号 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="docs/#future" data-en="Async programming">异步编程 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="docs/#mcp" data-en="MCP servers">MCP 工具服务 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="docs/#matrix" data-en="Numerics with Panum">Panum 数值计算 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="https://github.com/Spiritst/Candle/tree/main/lib" data-en="Standard library source">标准库源码 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a><a href="docs/#html-fragment" data-en="Parsing HTML">HTML 解析 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div>
