@@ -1,4 +1,7 @@
 const icons = {
+  sliders: "M3 7h4m4 0h10M3 17h10m4 0h4M7 5h4v4H7zm6 10h4v4h-4z",
+  pause: "M7 5h3v14H7zm7 0h3v14h-3z",
+  trash: "M3 6h18M9 3h6m-9 3 1 15h10l1-15m-8 4v7m4-7v7",
   cpu: "M5 5H19V19H5ZM9 9H15V15H9ZM9 2V5M15 2V5M9 19V22M15 19V22M2 9H5M2 15H5M19 9H22M19 15H22",
   check: "M4 12L9 17L20 6",
   play: "M6 4L20 12L6 20Z",

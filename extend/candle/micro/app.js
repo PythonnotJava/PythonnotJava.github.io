@@ -1,5 +1,5 @@
 import { Wire } from "./wire.js";
-import { decorate, diagram } from "./art.js";
+import { decorate, diagram } from "./art.js?modes=1";
 const $ = (id) => document.getElementById(id),
   source = $("code"),
   select = $("board"),
@@ -9,6 +9,7 @@ const names = {
   console: ["串口交互", "term"],
   async: ["异步计时", "clock"],
   flow: ["彩虹流水灯", "wave"],
+  cascade: ["升空与坠落", "wave"],
   strip: ["单灯与追光", "sun"],
   device_tools: ["MCP 工具", "tools"],
   blink: ["GPIO 输出", "cpu"],
@@ -543,7 +544,7 @@ async function reset() {
 async function init() {
   decorate();
   update();
-  samples = { hello: initial, ...(await (await fetch("./examples.json")).json()) };
+  samples = { hello: initial, ...(await (await fetch("./examples.json?modes=1")).json()) };
   for (const [k, [label, ico]] of Object.entries(names))
     button($("samples"), label, ico, () => choose(k)).dataset.sample = k;
   const previous = load("last");
@@ -556,6 +557,27 @@ async function init() {
   if (!navigator.serial) log("此浏览器可编译和仿真。实板连接需要桌面 Chrome 或 Edge 及 HTTPS。", "USB");
 }
 select.onchange = act(configure);
+$("serialMode").onclick = async (event) => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (!busy && !connecting && !live) return;
+  event.preventDefault();
+  if (busy || connecting) {
+    log("请等待当前操作完成再切换模式。", "SYS");
+    return;
+  }
+  if (!confirm("切换模式将断开当前串口，编辑器会保留本地草稿。继续？")) return;
+  connecting = true;
+  update();
+  try {
+    await detach();
+    location.assign($("serialMode").href);
+  } catch (e) {
+    error(e);
+  } finally {
+    connecting = false;
+    update();
+  }
+};
 source.oninput = edit;
 source.onclick = source.onkeyup = cursor;
 source.onscroll = scroll;

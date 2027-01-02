@@ -291,7 +291,10 @@ body:has(dialog[open]){overflow:hidden}
 .micro-lead,.micro-family{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .micro-lead h2{margin:0;font-size:clamp(30px,3.35vw,48px);letter-spacing:-.04em;line-height:1.3}
 .micro-lead{margin:18px 0}
-.micro-open{padding:11px 20px;background:#20211e;color:white;border-radius:9px;font-size:15px;font-weight:600}
+.micro-actions{display:flex;gap:10px;flex-wrap:wrap}
+.micro-open{padding:11px 16px;background:#20211e;color:white;border-radius:9px;font-size:15px;font-weight:600}
+.micro-actions .serial-open{background:#f5e6d9;color:#88340e}
+.micro-actions .serial-open:hover{background:#ecd5c1}
 .micro-open:hover{background:#a33d15;color:white}
 .micro-copy{max-width:54em;font-size:17px;line-height:1.85;color:#46473e}
 .micro-family{justify-content:start;gap:8px 24px;margin:24px 0 16px;font:600 14px/1.65 var(--mono)}

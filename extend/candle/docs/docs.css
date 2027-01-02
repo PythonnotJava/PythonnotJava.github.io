@@ -88,6 +88,11 @@ main p{overflow-wrap:anywhere;line-height:1.95;font-size:16px;color:#43453e}
   .allwords{grid-template-columns:1fr}
   .allwords a{grid-template-columns:14ch 1fr}
 }
+@media(min-width:801px) and (max-width:920px){
+  .doc-head{gap:9px}
+  .doc-head .brand{font-size:22px}
+  .doc-head .toplinks{gap:10px;font-size:13px}
+}
 @media(max-width:800px){
   .doc-head,.layout{width:91%;max-width:710px}
   .doc-head{height:62px;gap:11px}

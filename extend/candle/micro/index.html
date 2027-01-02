@@ -12,11 +12,16 @@
     <title>Candle Micro · 嵌入式工作台</title>
     <link rel="icon" href="./mark.svg" />
     <link rel="stylesheet" href="./style.css" />
-    <script type="module" src="./app.js?init=2"></script>
+    <link rel="stylesheet" href="./modes.css" />
+    <script type="module" src="./app.js?modes=1"></script>
   </head>
   <body>
     <header>
       <div class="brand"><img src="./mark.svg" width="31" height="36" alt="" />Candle <b>Micro</b></div>
+      <div class="mode-switch" aria-label="工作模式" role="group">
+        <span aria-current="page"><i data-i="code"></i>Candle 开发</span>
+        <a href="./serial.html" id="serialMode"><i data-i="term"></i>通用串口</a>
+      </div>
       <div id="chip" class="select">
         <i data-i="cpu"></i
         ><select id="board" aria-label="编译目标" disabled>
@@ -162,6 +167,7 @@
     </footer>
     <dialog id="manual">
       <h2>在浏览器中开发 Candle</h2>
+      <p>只需收发数据、监看波形或调试其他设备时，请切换到「通用串口」。开发模式的板型决定编译和烧录目标，串口监视使用 115200 8N1。</p>
       <p>
         选择目标板和示例，在编辑器中修改源码。按 Ctrl + Enter
         编译，点击「仿真」可查看控制台、暂停、单步执行或调用 MCP。切换示例时分别保留本地草稿。

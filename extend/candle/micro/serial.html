@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#10151d" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'"
+    />
+    <title>通用串口 · Candle Micro</title>
+    <link rel="icon" href="./mark.svg" />
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./modes.css" />
+    <link rel="stylesheet" href="./serial.css" />
+    <script type="module" src="./serial.js"></script>
+  </head>
+  <body class="serial-ui">
+    <header>
+      <div class="brand"><img src="./mark.svg" width="31" height="36" alt="" />Candle <b>Micro</b></div>
+      <div class="mode-switch" role="group" aria-label="工作模式">
+        <a href="./" id="devMode"><i data-i="code"></i>Candle 开发</a>
+        <span aria-current="page"><i data-i="term"></i>通用串口</span>
+      </div>
+      <span class="flex"></span>
+      <span class="port-state" id="portState"><em></em><span id="portLabel">未连接</span></span>
+      <button id="demo" disabled><i data-i="play"></i><span>演示串口</span></button>
+      <button id="help" title="使用说明" aria-label="使用说明"><i data-i="help"></i></button>
+    </header>
+    <div id="desk" role="main" inert>
+      <section class="rail" aria-label="设备与统计">
+        <section class="setup">
+          <div class="heading">
+            <strong><i data-i="sliders"></i>串口设置</strong
+            ><button id="defaults" class="plain" title="恢复默认参数" aria-label="恢复默认参数">
+              <i data-i="reset"></i>默认
+            </button>
+          </div>
+          <fieldset id="settings">
+            <label class="span2"
+              >串口设备<select id="port">
+                <option value="new">连接时选择设备…</option>
+              </select></label
+            >
+            <label class="span2"
+              >波特率<span class="baud">
+                <input
+                  id="baud"
+                  inputmode="numeric"
+                  type="text"
+                  value="115200"
+                  maxlength="10"
+                  autocomplete="off"
+                  aria-label="自定义波特率"
+                />
+                <select id="preset" aria-label="常用波特率" title="常用波特率">
+                  <option value="">预设</option>
+                </select>
+              </span></label
+            >
+            <label
+              >数据位<select id="bits">
+                <option>8</option>
+                <option>7</option>
+              </select></label
+            >
+            <label
+              >停止位<select id="stopBits">
+                <option>1</option>
+                <option>2</option>
+              </select></label
+            >
+            <label
+              >校验位<select id="parity">
+                <option value="none">无</option>
+                <option value="even">偶校验</option>
+                <option value="odd">奇校验</option>
+              </select></label
+            >
+            <label
+              >流控<select id="flow">
+                <option value="none">无</option>
+                <option value="hardware">RTS/CTS</option>
+              </select></label
+            >
+          </fieldset>
+          <button id="connect" class="main" disabled><i data-i="usb"></i><span>连接串口</span></button>
+          <p id="resetHint">部分开发板会在打开串口时自动复位。</p>
+          <details id="signals" hidden>
+            <summary>串口控制信号</summary>
+            <p>改变 DTR 或 RTS 可能使设备复位。硬件流控开启时，由驱动管理 RTS。</p>
+            <div class="signal-row">
+              <select id="signalChange" aria-label="选择要设置的信号">
+                <option value="">选择操作…</option>
+                <option value="dataTerminalReady:1">置位 DTR</option>
+                <option value="dataTerminalReady:0">清除 DTR</option>
+                <option value="requestToSend:1">置位 RTS</option>
+                <option value="requestToSend:0">清除 RTS</option>
+              </select>
+              <button id="applySignal" disabled>应用</button>
+            </div>
+            <output id="controlStatus"></output>
+            <button id="readSignals" class="plain">读取输入信号</button>
+            <output id="inputSignals"></output>
+          </details>
+          <p id="support" hidden>
+            实板连接需要桌面 Chrome 或 Edge，通过 HTTPS 或 localhost 打开。仍可使用演示串口。
+          </p>
+        </section>
+        <section class="traffic">
+          <div class="heading">
+            <strong><i data-i="wave"></i>收发统计</strong><span id="elapsed">00:00:00</span>
+          </div>
+          <div class="counter rx">
+            <div><span>RX</span> 接收</div>
+            <b id="rxTotal">0 B</b
+            ><svg id="rxGraph" viewBox="0 0 112 26" preserveAspectRatio="none" aria-hidden="true">
+              <path /></svg
+            ><small id="rxRate">0 B/s</small>
+          </div>
+          <div class="counter tx">
+            <div><span>TX</span> 发送</div>
+            <b id="txTotal">0 B</b
+            ><svg id="txGraph" viewBox="0 0 112 26" preserveAspectRatio="none" aria-hidden="true">
+              <path /></svg
+            ><small id="txRate">0 B/s</small>
+          </div>
+          <div class="meter-row"><span>收 / 发次数</span><strong id="packets">0 / 0</strong></div>
+          <div class="meter-row"><span>已淘汰记录</span><strong id="dropped">0</strong></div>
+        </section>
+      </section>
+      <div class="monitor">
+        <div class="windowbar">
+          <div class="views" role="group" aria-label="监视视图">
+            <button id="logTab" aria-pressed="true"><i data-i="term"></i>收发日志</button>
+            <button id="scopeTab" aria-pressed="false"><i data-i="wave"></i>波形分析</button>
+          </div>
+          <span class="flex"></span>
+          <button class="plain" id="pauseView"><i data-i="pause"></i><span>暂停显示</span></button>
+          <button class="plain" id="clearAll"><i data-i="trash"></i>清空</button>
+          <button class="plain" id="saveData"><i data-i="download"></i><span>导出</span></button>
+        </div>
+        <div class="alert" hidden id="alert" role="status">
+          <span></span><button id="dismiss" aria-label="关闭通知">×</button>
+        </div>
+        <section id="terminal" aria-label="收发日志">
+          <div class="filters">
+            <div class="segment" role="group" aria-label="接收格式">
+              <button id="rxText" aria-pressed="true">文本</button
+              ><button id="rxHex" aria-pressed="false">HEX</button>
+            </div>
+            <select id="encoding" aria-label="接收字符集">
+              <option value="utf-8">UTF-8</option>
+              <option value="gb18030">GB18030</option>
+              <option value="iso-8859-1">Latin-1</option>
+            </select>
+            <select id="direction" aria-label="数据方向">
+              <option value="all">全部</option>
+              <option value="RX">RX 接收</option>
+              <option value="TX">TX 发送</option>
+            </select>
+            <input
+              id="filter"
+              type="search"
+              aria-label="搜索日志"
+              placeholder="搜索日志"
+              maxlength="128"
+              autocomplete="off"
+            />
+            <span class="flex"></span>
+            <label><input type="checkbox" id="timestamps" checked />时间戳</label>
+            <label><input type="checkbox" id="follow" checked />跟随</label>
+          </div>
+          <div class="paper">
+            <div id="terminalLog"></div>
+            <div id="blank">
+              <svg
+                viewBox="0 0 190 76"
+                width="190"
+                height="76"
+                fill="none"
+                aria-hidden="true"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+              >
+                <path
+                  d="M8 42h18m137 0h19M64 42h14l6-9 7 19 8-30 7 21h17"
+                  stroke="#67dfbc"
+                  stroke-width="2"
+                />
+                <rect
+                  x="25"
+                  y="23"
+                  width="40"
+                  height="38"
+                  rx="9"
+                  fill="#152932"
+                  stroke="#478b83"
+                  stroke-width="1.4"
+                />
+                <path d="m36 34 8 8-8 7m11 0h7" stroke="#78ebc9" stroke-width="2.6" />
+                <rect
+                  x="123"
+                  y="16"
+                  width="41"
+                  height="52"
+                  rx="8"
+                  fill="#2c2523"
+                  stroke="#93614a"
+                  stroke-width="1.4"
+                />
+                <path
+                  d="M136 29V17h15v12m-11-8v4m7-4v4m-15 11h5m-5 8h5m-5 8h5m15-16h4m-4 8h4m-4 8h4"
+                  stroke="#feb280"
+                  stroke-width="2"
+                />
+                <rect x="140" y="36" width="9" height="15" rx="2" fill="#ff9966" />
+                <circle cx="143.5" cy="59.5" r="2" fill="#ffbf8d" />
+              </svg>
+              <h1>等待串口数据</h1>
+              <p id="blankText">设置串口参数后连接设备，或先用演示数据体验波形。</p>
+              <button id="sample" class="play"><i data-i="wave"></i>体验实时波形</button>
+            </div>
+          </div>
+        </section>
+        <div id="scope" hidden></div>
+        <section id="transmit" aria-label="发送数据">
+          <div class="txTools">
+            <strong><i data-i="send"></i>发送</strong>
+            <div class="segment" role="group" aria-label="发送格式">
+              <button id="txText" aria-pressed="true">文本</button
+              ><button id="txHex" aria-pressed="false">HEX</button>
+            </div>
+            <select id="ending" aria-label="追加行尾">
+              <option value="none">无换行</option>
+              <option value="lf">LF</option>
+              <option value="crlf">CRLF</option>
+              <option value="cr">CR</option>
+            </select>
+            <span class="flex"></span>
+            <span class="interval"
+              ><input
+                id="interval"
+                type="number"
+                min="10"
+                max="86400000"
+                step="1"
+                value="1000"
+                aria-label="自动发送间隔（毫秒）"
+              />ms</span
+            >
+            <button id="auto" disabled><i data-i="clock"></i><span>自动发送</span></button>
+          </div>
+          <div class="message">
+            <textarea
+              id="payload"
+              rows="2"
+              aria-label="待发送内容"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="输入要发送的文本"
+            ></textarea
+            ><button id="txSend" class="main" disabled><i data-i="send"></i>发送</button>
+          </div>
+          <div class="txNote">
+            <span id="byteCount">0 B · UTF-8</span><span id="shortcut">Ctrl + Enter 发送</span>
+          </div>
+        </section>
+      </div>
+    </div>
+    <footer>
+      <span id="status" aria-live="polite">初始化中…</span><span class="flex"></span
+      ><span id="config">115200 · 8N1</span><span class="engine">Web Serial</span>
+    </footer>
+    <dialog id="exportBox">
+      <form method="dialog">
+        <h2>导出串口数据</h2>
+        <p>日志按接收和发送顺序导出，包含保留的记录，不受过滤和暂停显示影响。</p>
+        <label
+          >文件格式<select id="format">
+            <option value="text">文本日志 (.txt)</option>
+            <option value="hex">十六进制日志 (.txt)</option>
+            <option value="csv">收发明细 (.csv)</option>
+            <option value="binary">原始接收字节 (.bin)</option>
+            <option value="trace">波形采样数据 (.csv)</option>
+          </select></label
+        >
+        <p id="exportHint"></p>
+        <div class="dialogActions">
+          <button value="cancel">取消</button
+          ><button type="button" class="main" id="download"><i data-i="download"></i>下载</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="manual">
+      <h2>通用串口快速上手</h2>
+      <p>
+        使用桌面 Chrome 或 Edge 打开 HTTPS
+        页面。关闭其他占用串口的软件，按设备说明设置参数后，点击「连接串口」并授权。浏览器只列出系统可识别的串口设备。
+      </p>
+      <p>
+        接收可用文本或 HEX 显示。文本发送使用 UTF-8。HEX 支持 <code>70 0A</code> 或
+        <code>700A</code>，行尾选项会额外追加对应字节。自动发送立即发出第一条，切换到后台会停止自动发送。
+      </p>
+      <p>
+        波形默认读取以换行结束的数字、逗号分隔值、<code>x:3.1,y:7</code> 或 JSON
+        数值字段。二进制数据请先选对数值格式和字节序。时间以浏览器收包为准。切换采样格式会清空波形。
+      </p>
+      <p>
+        日志最多保留 2 MiB 或 8,192 次收发，波形最多保留 16,384
+        行。暂停只冻结显示，接收继续。要保留数据请及时导出，切换模式或离开页面会释放串口。
+      </p>
+      <p>
+        网页不会自动烧录或发送指令。演示串口的数据由本页生成，不访问硬件。<a
+          href="./NOTICE.txt"
+          target="_blank"
+          rel="noopener"
+          >开源声明 ↗</a
+        >
+      </p>
+      <form method="dialog" class="dialogActions"><button class="main">知道了</button></form>
+    </dialog>
+  </body>
+</html>

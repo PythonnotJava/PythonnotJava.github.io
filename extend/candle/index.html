@@ -13,7 +13,7 @@
   <meta property="og:url" content="https://www.robot-shadow.cn/extend/candle/">
   <meta property="og:image" content="https://www.robot-shadow.cn/extend/candle/images/candle.png">
   <link rel="icon" href="images/candle.png">
-  <link rel="stylesheet" href="style.css?asset=9d13a1d8953d">
+  <link rel="stylesheet" href="style.css?asset=78e2c4326853">
   <script defer src="site.js?asset=e04fe150826d"></script>
 </head>
 <body id="home">
@@ -249,9 +249,12 @@
     <div class="eyebrow">06 <b>/</b> CANDLE MICRO</div>
     <div class="micro-lead">
       <h2 id="micro-head" data-en="From the browser to your board">从浏览器到开发板</h2>
-      <a class="micro-open" href="micro/" target="_blank" rel="noopener" data-en="Open workbench ↗">全屏打开工作台 ↗</a>
+      <div class="micro-actions">
+        <a class="micro-open" href="micro/" target="_blank" rel="noopener" data-en="Candle IDE ↗">Candle 开发 ↗</a>
+        <a class="micro-open serial-open" href="micro/serial.html" target="_blank" rel="noopener" data-en="Serial terminal ↗">通用串口 ↗</a>
+      </div>
     </div>
-    <p class="micro-copy" data-en="Try the simulator without a board. Select Rainbow LEDs to see all 60 pixels, then pause or step through the program. With a supported board, use desktop Chrome or Edge to select its USB serial port, flash firmware and inspect the output. No SDK installation required.">没有开发板也可以试。选择「彩虹流水灯」，点击「仿真」，观察 60 颗灯珠的变化，试试暂停和单步。接入开发板后，用桌面 Chrome 或 Edge 选择 USB 串口，就能烧录固件、查看日志和调用设备上的 MCP 工具。无需安装 SDK。</p>
+    <p class="micro-copy" data-en="Use desktop Chrome or Edge to connect to a serial device, exchange text or hex bytes, plot signals and export logs. The device can run its existing firmware. Switch to the Candle IDE to compile, simulate, flash a supported board or call its MCP tools. Without hardware, try the demo port or simulate the 60 rainbow LEDs. No SDK installation required.">用桌面 Chrome 或 Edge 打开通用串口，保留设备现有固件，就能收发文本或 HEX 字节、查看实时波形、导出日志。切到「Candle 开发」，可以编译、仿真、为下列开发板烧录固件和调用设备上的 MCP 工具。没有硬件也能试用演示串口，或仿真 60 颗彩虹流水灯。无需安装 SDK。</p>
     <div class="micro-family"><span>ESP32-C3 <b>RISC-V</b></span><span>STM32F103C6 / C8 <b>ARM</b></span><a href="https://github.com/Spiritst/Candle/blob/main/runtime/micro/README.md" data-en="Board setup and examples ↗">接线与示例 ↗</a></div>
     <iframe class="micro-ide" title="Candle Micro 网页串口工作台" data-en-title="Candle Micro Web Serial workbench" src="micro/" loading="lazy" allow="serial 'self'"></iframe>
     <p class="micro-note" data-en="Flashing overwrites the application on your device. Check the board and back up the firmware first. STM32 flashing uses its USART1 bootloader. Single stepping is available in the simulator.">烧录会覆盖板上应用，请先核对型号并备份。STM32 网页烧录使用 USART1 引导程序。单步执行仅限仿真。</p>

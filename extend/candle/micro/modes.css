@@ -1,0 +1,163 @@
+header .brand {
+  white-space: nowrap;
+  margin-right: 10px;
+}
+.mode-switch {
+  display: flex;
+  align-items: stretch;
+  background: #0b1017;
+  border: 1px solid #313b48;
+  padding: 3px;
+  border-radius: 9px;
+  gap: 2px;
+  margin-right: 12px;
+  flex: none;
+}
+.mode-switch a,
+.mode-switch span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 6px 12px;
+  font-size: 13px;
+  line-height: 20px;
+  border-radius: 6px;
+  color: #afbccc;
+  text-decoration: none;
+  white-space: nowrap;
+  font-weight: 550;
+  transition: background 0.14s;
+}
+.mode-switch a:hover {
+  background: #202a37;
+  color: white;
+}
+.mode-switch [aria-current] {
+  background: #2a3543;
+  color: #f5f7fb;
+  box-shadow: 0 1px 4px #0003;
+}
+.mode-switch [aria-current] i {
+  color: var(--fire);
+}
+.mode-switch a:focus-visible {
+  outline: 2px solid var(--fire);
+}
+@media (max-width: 1150px) {
+  .mode-switch {
+    margin-right: 3px;
+  }
+  .mode-switch a,
+  .mode-switch span {
+    padding: 5px 8px;
+    gap: 4px;
+  }
+  header .brand {
+    margin-right: 2px;
+  }
+  header {
+    padding-inline: 10px;
+    gap: 6px;
+  }
+  header button {
+    padding-inline: 9px;
+  }
+}
+@media (min-width: 921px) and (max-width: 1030px) {
+  .mode-switch i,
+  #chip > i,
+  .divider {
+    display: none;
+  }
+  header .brand {
+    font-size: 17px;
+  }
+  header button {
+    gap: 4px;
+    font-size: 13px;
+  }
+  #chip {
+    padding-left: 0;
+  }
+  header .brand img {
+    width: 23px;
+  }
+}
+@media (max-width: 920px) {
+  header {
+    justify-content: flex-start;
+  }
+  .mode-switch {
+    margin-right: auto;
+  }
+  header > .flex {
+    display: none;
+  }
+  #chip {
+    margin-right: 0;
+  }
+  header button {
+    flex: 1;
+  }
+}
+@media (max-width: 720px) {
+  header .brand {
+    width: auto;
+  }
+  header {
+    gap: 7px 5px;
+    padding: 9px;
+  }
+  .mode-switch {
+    margin: 0 0 0 auto;
+  }
+  .mode-switch a,
+  .mode-switch span {
+    font-size: 12px;
+    padding: 4px 7px;
+  }
+  .mode-switch i {
+    display: none;
+  }
+  header #chip {
+    width: auto;
+    flex: 1;
+  }
+  header button {
+    padding: 6px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 660px) {
+  header #chip {
+    order: 1;
+    flex-basis: 100%;
+    background: var(--panel);
+    height: 30px;
+  }
+  header button {
+    order: 2;
+  }
+  #chip select {
+    padding: 4px;
+  }
+}
+@media (max-width: 375px) {
+  header .brand {
+    font-size: 14px;
+    gap: 3px;
+  }
+  header .brand img {
+    width: 22px;
+    margin-right: 0;
+  }
+  header button i {
+    display: none;
+  }
+  .mode-switch a,
+  .mode-switch span {
+    font-size: 11px;
+    padding: 3px 5px;
+  }
+}
